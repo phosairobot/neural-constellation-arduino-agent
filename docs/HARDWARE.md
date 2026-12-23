@@ -48,22 +48,19 @@ The diagnostic loop is nonblocking and uses elapsed time for animation. See [VIS
 
 The LCD wiring was physically verified by the owner, the M01 centered title was reported running on the Nano ESP32, and the current M02 star size, glow and `NEURAL_ENERGY` palette were physically approved. For M03, upload is intentionally a separate manual action. Review this checklist after an owner-authorized upload: observe whether clusters remain recognizable, stars move smoothly without jitter, temporary links appear and disappear gradually, node creation/removal fades cleanly, particles never jump to unrelated links, and the black background and M02 color hierarchy remain intact. Watch for overcrowding, flicker or tearing and compare cadence with the 40 ms render target. Keep M03 hardware validation pending until the owner reports results.
 
-From the project root on macOS, enable diagnostics, compile, and upload with:
+Build the normal M03 scene from the project root on macOS. This compile command does not upload:
 
 ```sh
-mkdir -p .pio/platforms .pio/packages .pio/platformio-core
-ln -s ~/.platformio/platforms/espressif32 .pio/platforms/espressif32
-for item in ~/.platformio/packages/*; do ln -s "$item" ".pio/packages/${item##*/}"; done
-sed -i '' 's/-DNC_DISPLAY_TEST_MODE=0/-DNC_DISPLAY_TEST_MODE=1/' platformio.ini
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages ~/.platformio/penv/bin/pio run -e arduino_nano_esp32
+```
+
+For physical M03 review, keep `NC_DISPLAY_TEST_MODE=0`, connect the Nano ESP32, confirm the selected port and invoke this upload command manually:
+
+```sh
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages ~/.platformio/penv/bin/pio run -e arduino_nano_esp32 -t upload
 ```
 
-The first three lines are one-time setup and should be skipped if those local symlinks already exist. Upload is intentionally a separate command. Connect the Nano ESP32 and confirm the selected upload port before running it. After testing, disable diagnostics with:
-
-```sh
-sed -i '' 's/-DNC_DISPLAY_TEST_MODE=1/-DNC_DISPLAY_TEST_MODE=0/' platformio.ini
-```
+Diagnostic mode can still be compiled by changing the build flag to `-DNC_DISPLAY_TEST_MODE=1`; it checks panel RGB/orientation but does not run M03 graph physics. Restore `0` before building or uploading the normal artwork. The workspace-local PlatformIO paths above assume the symlink setup described in the development log has already been completed.
 
 Validation checklist:
 

@@ -97,3 +97,11 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Decision:** Keep the small bright core, limit its white tint, preserve saturation in inner and outer halo bands through RGB565 conversion, and offer `COSMIC`, `NEURAL_ENERGY`, and `DEEP_SPACE` compile-time palette presets. Use `NEURAL_ENERGY` by default and apply warm accents sparsely.
 - **Rationale:** Distinct palette hues should survive the panel's RGB565 quantization without changing star geometry, animation, black background, or the renderer's bounded drawing path.
 - **Consequences:** Preserve the approved palette and color treatment during M03. Palette changes remain separate from LCD hardware and backlight settings.
+
+## ADR-013: Fixed-step bounded graph physics
+
+- **Status:** Accepted; implemented, physical validation pending
+- **Context:** M03 adds topology and movement while preserving deterministic resource limits and the owner-approved M02 appearance.
+- **Decision:** Keep graph nodes and connections in fixed arrays with monotonic 32-bit IDs; use a 30 Hz physics step with at most four catch-up iterations per update; drop excess whole steps; keep particles keyed by connection ID.
+- **Rationale:** Stable references and bounded work prevent topology changes from invalidating renderer/particle references or creating unbounded catch-up work.
+- **Consequences:** Host simulation validates logical stability, but on-board frame timing and the visual effect still require owner review. Diagnostic rendering remains independent.

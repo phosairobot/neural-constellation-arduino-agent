@@ -1,0 +1,15 @@
+# Native graph and physics tests
+
+The graph and physics modules do not depend on Arduino or LovyanGFX and can be
+tested on the host. From the project root, compile and run the bounded-capacity,
+reference-safety, lifecycle, catch-up, and ten-minute simulation checks with:
+
+```sh
+c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude \
+  src/GraphEngine.cpp src/PhysicsEngine.cpp src/ConstellationEngine.cpp \
+  test/native/test_graph_physics.cpp -o /tmp/neural-constellation-graph-tests
+/tmp/neural-constellation-graph-tests
+```
+
+This host harness complements, but does not replace, the normal/diagnostic
+firmware compilation or owner physical validation.

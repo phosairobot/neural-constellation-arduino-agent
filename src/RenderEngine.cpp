@@ -88,6 +88,9 @@ void RenderEngine::begin(uint32_t nowMs, uint32_t seed) {
 void RenderEngine::update(uint32_t nowMs) {
   const uint32_t elapsed = nowMs - previousMs_;
   previousMs_ = nowMs;
+#if !NC_DISPLAY_TEST_MODE
+  constellation_.update(elapsed * 0.001f);
+#endif
   frameRemainder_ += elapsed;
   if (frameRemainder_ < visual_config::kTargetFrameMs) return;
   const uint32_t frameMs = frameRemainder_;
@@ -103,7 +106,6 @@ void RenderEngine::update(uint32_t nowMs) {
   else drawDiagnosticScene(dt, sinceStart - kColorTestDurationMs);
 #else
   (void)sinceStart;
-  constellation_.update(dt);
   const float fade = animationTime_ / visual_config::kFadeInSeconds < 1.0f
                        ? animationTime_ / visual_config::kFadeInSeconds : 1.0f;
   drawConstellation(fade);
@@ -171,37 +173,41 @@ void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
   const StarNode* nodes = constellation_.nodes();
   const Connection* connections = constellation_.connections();
   const TravelingParticle* particles = constellation_.particles();
+  const GraphEngine& graph = constellation_.graph();
 
   // Connections stay fine and dim so the stars remain the visual focus.
   for (uint8_t i = 0; i < constellation_.connectionCount(); ++i) {
     const Connection& edge = connections[i];
-    if (!edge.active || edge.sourceNode >= constellation_.nodeCount() ||
-        edge.destinationNode >= constellation_.nodeCount()) continue;
-    const StarNode& from = nodes[edge.sourceNode];
-    const StarNode& to = nodes[edge.destinationNode];
-    if (!from.active || !to.active) continue;
-    const auto color = saturatedColor(visual_config::paletteColor(from.paletteIndex));
-    const float brightness = edge.energy * visual_config::kConnectionBrightness * fade;
-    canvas.drawLine(static_cast<int32_t>(from.position.x), static_cast<int32_t>(from.position.y),
-                    static_cast<int32_t>(to.position.x), static_cast<int32_t>(to.position.y),
+    if (!edge.active) continue;
+    const StarNode* from = graph.findNode(edge.sourceNodeId);
+    const StarNode* to = graph.findNode(edge.destinationNodeId);
+    if (from == nullptr || to == nullptr) continue;
+    const auto color = saturatedColor(visual_config::paletteColor(from->paletteIndex));
+    const float endpointOpacity = from->opacity < to->opacity ? from->opacity : to->opacity;
+    const float brightness = edge.energy * edge.opacity *
+                             visual_config::kConnectionBrightness * fade * endpointOpacity;
+    canvas.drawLine(static_cast<int32_t>(from->position.x), static_cast<int32_t>(from->position.y),
+                    static_cast<int32_t>(to->position.x), static_cast<int32_t>(to->position.y),
                     scaledColor(color, brightness));
   }
 
   // Traveling lights are rendered as tiny luminous packets over the quiet lines.
   for (uint8_t i = 0; i < constellation_.particleCount(); ++i) {
     const TravelingParticle& particle = particles[i];
-    if (!particle.active || particle.connectionIndex >= constellation_.connectionCount()) continue;
-    const Connection& edge = connections[particle.connectionIndex];
-    if (!edge.active || edge.sourceNode >= constellation_.nodeCount() ||
-        edge.destinationNode >= constellation_.nodeCount()) continue;
-    const StarNode& from = nodes[edge.sourceNode];
-    const StarNode& to = nodes[edge.destinationNode];
-    const int32_t x = static_cast<int32_t>(from.position.x + (to.position.x - from.position.x) * particle.progress);
-    const int32_t y = static_cast<int32_t>(from.position.y + (to.position.y - from.position.y) * particle.progress);
+    if (!particle.active) continue;
+    const Connection* edge = graph.findConnection(particle.connectionId);
+    if (edge == nullptr) continue;
+    const StarNode* from = graph.findNode(edge->sourceNodeId);
+    const StarNode* to = graph.findNode(edge->destinationNodeId);
+    if (from == nullptr || to == nullptr) continue;
+    const int32_t x = static_cast<int32_t>(from->position.x + (to->position.x - from->position.x) * particle.progress);
+    const int32_t y = static_cast<int32_t>(from->position.y + (to->position.y - from->position.y) * particle.progress);
+    const float particleFade = fade * edge->opacity *
+                               (from->opacity < to->opacity ? from->opacity : to->opacity);
     drawLuminousStar(canvas, x, y, particle.color, 1.0f,
                      1, 3, visual_config::kParticleGlow,
                      visual_config::kParticleCoreBrightness,
-                     static_cast<uint8_t>(i * 37U), fade, false);
+                     static_cast<uint8_t>(i * 37U), particleFade, false);
   }
 
   // The initial graph is stored in three contiguous five-node groups. One
@@ -211,8 +217,8 @@ void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
     if (!node.active) continue;
     const int32_t x = static_cast<int32_t>(node.position.x + 0.5f);
     const int32_t y = static_cast<int32_t>(node.position.y + 0.5f);
-    const bool background = i >= visual_config::kGraphNodes;
-    const bool primary = !background && (i % 5U) == 2U;
+    const bool background = node.role == NodeRole::BACKGROUND;
+    const bool primary = node.role == NodeRole::PRIMARY;
     const uint8_t coreRadius = background ? visual_config::kBackgroundCoreRadius
                                : primary ? visual_config::kPrimaryCoreRadius
                                          : visual_config::kSecondaryCoreRadius;
@@ -227,7 +233,8 @@ void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
                                             : visual_config::kSecondaryCoreBrightness;
     drawLuminousStar(canvas, x, y, node.color, node.energy, coreRadius,
                      glowRadius, glowIntensity, coreBrightness,
-                     node.paletteIndex * 53U + i * 19U, fade, primary);
+                     node.paletteIndex * 53U + static_cast<uint8_t>(node.id) * 19U,
+                     fade * node.opacity, primary);
   }
 }
 

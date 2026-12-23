@@ -64,8 +64,10 @@ The radial lookup occupies 17 bytes in `RenderEngine`; the reported static RAM r
 | Display diagnostics | 62,572 bytes | 520,543 bytes |
 | Normal constellation, chromatic refinement | 62,572 bytes | 522,523 bytes |
 | Display diagnostics, chromatic refinement | 62,572 bytes | 520,639 bytes |
+| Normal constellation with M03 | 64,988 bytes | 526,603 bytes |
+| Display diagnostics with M03 | 64,988 bytes | 522,331 bytes |
 
-The immediately preceding refined renderer builds were 62,572 bytes static RAM / 522,031 bytes flash in normal mode and 62,572 / 520,543 bytes in diagnostic mode. Static RAM does not include the optional sprite. Runtime free heap, actual sprite success, and render duration on the board have not been measured for the refined renderer.
+M03 adds 2,416 bytes of reported static RAM over the owner-approved M02 baseline. Static RAM does not include the optional sprite. Runtime free heap, actual sprite success, physics throughput, and render duration on the board have not been measured.
 
 The new pass makes roughly 180–210 small `fillCircle` calls in a typical frame, plus connections, cores and a single sprite push when buffering is available. The call count is bounded and there are no per-pixel transcendental operations, but the direct-render fallback may have higher bus overhead. `RenderEngine::stats()` continues to collect average and maximum render time; compare those values on hardware if available. The current build verifies resource accounting but cannot establish a 25 FPS physical result.
 
@@ -77,7 +79,7 @@ Normal mode is the default (`NC_DISPLAY_TEST_MODE=0`). Compile it with the works
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages ~/.platformio/penv/bin/pio run -e arduino_nano_esp32
 ```
 
-The project owner physically validated and approved the current M02 appearance, including star size, glow, and the `NEURAL_ENERGY` palette. On 2026-12-23, normal mode compiled at 62,572 bytes static RAM / 522,523 bytes flash; diagnostic mode compiled at 62,572 bytes / 520,639 bytes. The compile-time diagnostic flag was restored to `0` afterward. M03 changes must preserve these visual qualities and are not yet physically validated.
+The project owner physically validated and approved the current M02 appearance, including star size, glow, and the `NEURAL_ENERGY` palette. With M03, normal mode compiled at 64,988 bytes static RAM / 526,603 bytes flash; diagnostic mode compiled at 64,988 bytes / 522,331 bytes. The compile-time diagnostic flag was restored to `0` afterward. M03 changes must preserve the approved visual qualities and are not yet physically validated.
 
 For physical comparison, upload the normal build only after connecting the board and confirming the port. The upload is a separate manual action:
 
@@ -96,6 +98,14 @@ Compare the displayed refinement with the prior observed version, which showed s
 
 The project owner approved the current palette and glow appearance. Sprite allocation status, actual cadence, render duration and flicker remain unverified.
 
+## Graph and physics integration (M03)
+
+The renderer still uses the M02 star-role radii, halo profile, palette, global brightness, black background, fade-in and draw cadence. Dynamic nodes use the existing secondary-star treatment; the physics solver changes positions and graph topology without changing color or glow parameters.
+
+`GraphEngine` holds up to 35 nodes and 70 links with stable 32-bit IDs. `PhysicsEngine` runs at 30 Hz through the `ConstellationEngine` accumulator, independently of the 25 FPS render gate. Catch-up is limited to four physics steps; excess whole steps are dropped and counted. The demo has 27 initial nodes and caps its active population at 29. It periodically adds a fading-in child and temporary parent connection, then removes that child with a fade and immediate incident-link cleanup. Particles use connection IDs and deactivate safely if a link is removed or expires.
+
+Host tests cover graph capacity and invalid references, removal cleanup, stable IDs, parent relationships, temporary-link expiry, particle invalidation, bounded catch-up and ten simulated minutes of finite movement. This does not establish board-side physics duration, render cadence, flicker, or physical visual quality. See [GRAPH_ENGINE.md](GRAPH_ENGINE.md) and the M03 checklist in [HARDWARE.md](HARDWARE.md).
+
 ## Current limits
 
-The graph remains deterministic and static, with bounded drift, energy pulses and traveling lights. It does not create, remove, or rearrange graph topology, respond to external events, implement force-directed physics, or drive an LED ring. The glow is a software approximation made from nested RGB565 circles. Actual sprite allocation, direct-path performance, panel banding, frame cadence and flicker remain unmeasured. M02 is complete; M03 remains planned and has not started.
+The graph evolves through deterministic demo operations, but no external event input or event-driven graph control exists. It does not drive an LED ring. The glow is a software approximation made from nested RGB565 circles. Actual sprite allocation, direct-path performance, panel banding, M03 frame/physics timing and flicker remain unmeasured. M03 physical validation is pending.

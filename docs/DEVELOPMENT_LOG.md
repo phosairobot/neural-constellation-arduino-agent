@@ -114,3 +114,16 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - **Hardware validation:** Owner confirms physical validation and approval of star size, glow and `NEURAL_ENERGY` color palette.
 - **Known limitations:** Runtime sprite allocation, frame cadence, render duration and flicker are still unmeasured.
 - **Next action:** Begin the explicitly authorized M03 graph and physics implementation. Keep its physical validation pending.
+
+### 2026-12-23 - M03 - Graph engine and fixed-step physics
+
+- **Objective:** Add bounded dynamic topology and stable physics while preserving the owner-approved M02 star rendering and `NEURAL_ENERGY` palette.
+- **Implementation:** Added independent `GraphEngine` and `PhysicsEngine`; integrated both through `ConstellationEngine`; added stable node/connection IDs, cluster and parent links, dynamic create/removal, incident-edge cleanup, fading temporary connection expiry, node fades, spring attraction, short-range repulsion, cluster cohesion, damping, soft boundaries, energy recovery, and a 30 Hz fixed timestep capped at four catch-up steps. Particles resolve stable connection IDs. Normal mode includes sparse dynamic demo operations; diagnostic mode remains independent.
+- **Files created:** `include/GraphEngine.h`, `src/GraphEngine.cpp`, `include/PhysicsEngine.h`, `src/PhysicsEngine.cpp`, `include/PhysicsConfig.h`, `test/native/test_graph_physics.cpp`, `docs/GRAPH_ENGINE.md`.
+- **Files modified:** `include/ConstellationEngine.h`, `src/ConstellationEngine.cpp`, `src/RenderEngine.cpp`, `test/README`, `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/HARDWARE.md`, `docs/VISUAL_ENGINE.md`, `docs/DEVELOPMENT_LOG.md`.
+- **Technical decisions:** Keep 35 node, 70 connection and 20 particle slots; use monotonic 32-bit IDs independent of slots; cap demonstration population at 29; perform fixed work without recurring heap allocation; drop excess whole physics steps after four catch-up iterations.
+- **Build results:** Normal mode compiled successfully: 64,988 bytes static RAM and 526,603 bytes flash. Diagnostic mode compiled successfully: 64,988 bytes static RAM and 522,331 bytes flash. Normal mode is restored in `platformio.ini`.
+- **Test results:** Native C++ harness passed capacity, slot reuse/stable ID, invalid references, parent cycle/reparenting, incident connection cleanup, fading, temporary expiry, particle invalidation, bounded catch-up, deterministic replay and ten simulated minutes of finite/bounded movement. Built with `-Wall -Wextra -Werror -pedantic`.
+- **Hardware validation:** M02 appearance is owner-approved. M03 firmware was not uploaded; its motion, visual density, fade, sprite performance and frame cadence remain physically unvalidated.
+- **Known limitations:** Host stability is not board performance. Physics CPU time, actual render cadence, sprite allocation, flicker, and appearance under dynamic motion require on-device owner review.
+- **Next action:** Owner-authorized manual upload and review using `docs/HARDWARE.md`. Keep M04 unstarted.
