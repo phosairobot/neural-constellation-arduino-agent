@@ -8,15 +8,16 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M03 - Graph Engine and Physics: IMPLEMENTED; awaiting owner hardware validation**
+**M03 - Graph Engine and Physics: COMPLETED**
 
 - M02: **COMPLETED**; owner-approved physical baseline preserved.
 - M03 implementation: **COMPLETED** with bounded graph lifecycle and independent 30 Hz physics stepping.
 - M03 compilation: **VERIFIED** in normal and diagnostic firmware modes.
 - M03 automated checks: **PASSED** in the native graph/physics harness, including a ten-minute simulated run.
-- M03 hardware validation: **PENDING** owner review; no firmware upload was performed.
+- M03 hardware validation: **OWNER CONFIRMED**; the project owner physically tested M03 and reports that it works correctly.
+- Validated implementation baseline: **`24134d2`**; this documentation update does not amend it.
 
-Do not start M04 until separately authorized.
+M03 implementation baseline `24134d2` is preserved unchanged; this owner-validation record is committed separately.
 
 ## Latest implementation summary
 
@@ -37,6 +38,7 @@ Do not start M04 until separately authorized.
 - M02 normal and diagnostic firmware configurations compiled with PlatformIO and LovyanGFX 1.3.1.
 - The previous constellation rendering was physically displayed. Owner feedback: stars and connections were visible, but stars looked too small and point-like, glow was not perceptible, and the composition looked like connected dots.
 - The project owner physically validated and approved the current refined renderer, including star size, glow, and the `NEURAL_ENERGY` palette. Runtime performance and sprite allocation were not reported as measured.
+- The project owner physically tested the M03 graph and physics firmware and confirmed it works correctly. No quantitative physics or render timing, sprite allocation or flicker measurements were reported.
 - The M03 native graph/physics harness is in `test/native/test_graph_physics.cpp`; no on-device test framework is configured.
 
 ## Latest M02 build results
@@ -64,7 +66,7 @@ M03 normal and diagnostic configurations both compiled successfully. Static RAM 
 - Runtime sprite allocation success, measured frame rate/render duration and flicker have not been checked or measured on physical hardware.
 - The direct-render fallback uses the same radial drawing routine and may be slower or show tearing/flicker; no board-side timing was measured for this refinement.
 - M03 fixed-step throughput and render cadence have not been measured on the Nano ESP32. The native ten-minute simulation is a host stability check, not an MCU performance result.
-- M03 motion, fading, dynamic topology and continued M02 visual quality have not yet been reviewed on the physical LCD.
+- M03 motion and dynamic graph behavior have owner-confirmed physical validation; measured MCU physics throughput, render cadence, sprite allocation and flicker remain unverified.
 - No event input, USB Serial protocol, Python collector, agent integration or LED effects are implemented.
 - LED ring model, wiring and GPIO remain unconfirmed. No LED GPIO is assigned.
 - No touch controller, IMU, audio hardware or persistent settings are established.
@@ -91,7 +93,7 @@ M03 normal and diagnostic configurations both compiled successfully. Static RAM 
 
 ## Next recommended task
 
-Physically review the M03 firmware using the checklist in `docs/HARDWARE.md`, preserving the approved M02 appearance. Keep M03 hardware validation pending until owner confirmation. M04 remains unstarted and requires authorization.
+M03 is complete and owner-validated. M04 is the next milestone. Do not start M05.
 
 ## Repository and history inspection
 

@@ -33,7 +33,8 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Implementation status:** COMPLETED.
 - **Compilation status:** VERIFIED in normal and diagnostic modes (64,988 bytes RAM / 526,603 bytes flash normal; 64,988 / 522,331 diagnostic).
 - **Automated validation status:** Native tests passed capacity, lifecycle, reference safety, catch-up, deterministic replay and ten-minute simulation checks.
-- **Hardware validation status:** PENDING owner review. No M03 firmware upload was performed; M02 visual approval remains the baseline.
+- **Hardware validation status:** OWNER CONFIRMED. The project owner physically tested M03 and reports that it works correctly. No quantitative MCU performance metrics were reported; M02 visual approval remains the baseline.
+- **Validated implementation baseline:** `24134d2` (preserved; documentation is committed separately).
 
 ## M04 - Event Engine
 

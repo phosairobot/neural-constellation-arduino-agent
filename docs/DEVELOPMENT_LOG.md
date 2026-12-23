@@ -127,3 +127,14 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - **Hardware validation:** M02 appearance is owner-approved. M03 firmware was not uploaded; its motion, visual density, fade, sprite performance and frame cadence remain physically unvalidated.
 - **Known limitations:** Host stability is not board performance. Physics CPU time, actual render cadence, sprite allocation, flicker, and appearance under dynamic motion require on-device owner review.
 - **Next action:** Owner-authorized manual upload and review using `docs/HARDWARE.md`. Keep M04 unstarted.
+
+### 2026-12-23 - M03 - Owner physical validation
+
+- **Objective:** Record the project owner's physical validation of the M03 graph and physics firmware.
+- **Implementation:** Documentation-only update. Marked M03 hardware validation owner-confirmed and M03 completed; preserved implementation baseline commit `24134d2`.
+- **Files modified:** `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/HARDWARE.md`, `docs/VISUAL_ENGINE.md`, `docs/DEVELOPMENT_LOG.md`.
+- **Build results:** No build run; firmware source and build configuration were unchanged. Latest M03 results remain 64,988 bytes static RAM / 526,603 bytes flash normal and 64,988 / 522,331 diagnostic.
+- **Test results:** No tests run; this entry records hardware feedback only.
+- **Hardware validation:** Project owner reports physically testing M03 and confirms it works correctly.
+- **Known limitations:** The owner did not report quantitative MCU physics time, render cadence, sprite allocation or flicker measurements; these remain unverified.
+- **Next action:** M04 scope is based on the roadmap unless additional requirements are supplied. Do not start M05.

@@ -2,7 +2,7 @@
 
 ## Confirmed LCD configuration
 
-The project owner physically verified the ILI9341 module and wiring. The LCD foundation has since run on the Nano ESP32 and shown its centered title. The owner has physically validated and approved the current M02 constellation appearance, including the `NEURAL_ENERGY` palette. M03 physics changes still require physical review.
+The project owner physically verified the ILI9341 module and wiring. The LCD foundation has since run on the Nano ESP32 and shown its centered title. The owner has physically validated and approved the current M02 constellation appearance, including the `NEURAL_ENERGY` palette, and reports that M03 works correctly on hardware. Quantitative physics timing, frame cadence, sprite allocation and flicker remain unmeasured.
 
 | LCD signal / setting | ESP32-S3 GPIO / value |
 |---|---:|
@@ -46,7 +46,7 @@ The diagnostic loop is nonblocking and uses elapsed time for animation. See [VIS
 
 ## Physical validation procedure
 
-The LCD wiring was physically verified by the owner, the M01 centered title was reported running on the Nano ESP32, and the current M02 star size, glow and `NEURAL_ENERGY` palette were physically approved. For M03, upload is intentionally a separate manual action. Review this checklist after an owner-authorized upload: observe whether clusters remain recognizable, stars move smoothly without jitter, temporary links appear and disappear gradually, node creation/removal fades cleanly, particles never jump to unrelated links, and the black background and M02 color hierarchy remain intact. Watch for overcrowding, flicker or tearing and compare cadence with the 40 ms render target. Keep M03 hardware validation pending until the owner reports results.
+The LCD wiring was physically verified by the owner, the M01 centered title was reported running on the Nano ESP32, and the current M02 star size, glow and `NEURAL_ENERGY` palette were physically approved. The owner has since physically tested M03 and confirmed that it works correctly. The following checklist records the validation points for future regression checks: verify that clusters remain recognizable, stars move smoothly without jitter, temporary links appear and disappear gradually, node creation/removal fades cleanly, particles never jump to unrelated links, and the black background and M02 color hierarchy remain intact. Quantitative physics timing, cadence, sprite allocation and flicker were not included in the owner's report.
 
 Build the normal M03 scene from the project root on macOS. This compile command does not upload:
 

@@ -100,8 +100,8 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 
 ## ADR-013: Fixed-step bounded graph physics
 
-- **Status:** Accepted; implemented, physical validation pending
+- **Status:** Accepted; implemented and owner-validated physically
 - **Context:** M03 adds topology and movement while preserving deterministic resource limits and the owner-approved M02 appearance.
 - **Decision:** Keep graph nodes and connections in fixed arrays with monotonic 32-bit IDs; use a 30 Hz physics step with at most four catch-up iterations per update; drop excess whole steps; keep particles keyed by connection ID.
 - **Rationale:** Stable references and bounded work prevent topology changes from invalidating renderer/particle references or creating unbounded catch-up work.
-- **Consequences:** Host simulation validates logical stability, but on-board frame timing and the visual effect still require owner review. Diagnostic rendering remains independent.
+- **Consequences:** The owner reports M03 works correctly on hardware. Quantitative physics/render timing, sprite allocation and flicker measurements remain unverified. Diagnostic rendering remains independent.

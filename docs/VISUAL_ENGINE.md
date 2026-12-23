@@ -79,7 +79,7 @@ Normal mode is the default (`NC_DISPLAY_TEST_MODE=0`). Compile it with the works
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages ~/.platformio/penv/bin/pio run -e arduino_nano_esp32
 ```
 
-The project owner physically validated and approved the current M02 appearance, including star size, glow, and the `NEURAL_ENERGY` palette. With M03, normal mode compiled at 64,988 bytes static RAM / 526,603 bytes flash; diagnostic mode compiled at 64,988 bytes / 522,331 bytes. The compile-time diagnostic flag was restored to `0` afterward. M03 changes must preserve the approved visual qualities and are not yet physically validated.
+The project owner physically validated and approved the current M02 appearance, including star size, glow, and the `NEURAL_ENERGY` palette. With M03, normal mode compiled at 64,988 bytes static RAM / 526,603 bytes flash; diagnostic mode compiled at 64,988 bytes / 522,331 bytes. The compile-time diagnostic flag was restored to `0` afterward. The owner has physically tested M03 and reports it works correctly; measured physics timing, render cadence, sprite allocation and flicker remain unverified.
 
 For physical comparison, upload the normal build only after connecting the board and confirming the port. The upload is a separate manual action:
 
@@ -108,4 +108,4 @@ Host tests cover graph capacity and invalid references, removal cleanup, stable 
 
 ## Current limits
 
-The graph evolves through deterministic demo operations, but no external event input or event-driven graph control exists. It does not drive an LED ring. The glow is a software approximation made from nested RGB565 circles. Actual sprite allocation, direct-path performance, panel banding, M03 frame/physics timing and flicker remain unmeasured. M03 physical validation is pending.
+The graph evolves through deterministic demo operations, but no external event input or event-driven graph control exists. It does not drive an LED ring. The glow is a software approximation made from nested RGB565 circles. Actual sprite allocation, direct-path performance, panel banding, M03 frame/physics timing and flicker remain unmeasured. The owner has physically confirmed M03 works correctly.
