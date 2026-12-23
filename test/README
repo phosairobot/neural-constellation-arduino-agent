@@ -1,4 +1,4 @@
-# Native graph and physics tests
+# Native graph, physics, and event tests
 
 The graph and physics modules do not depend on Arduino or LovyanGFX and can be
 tested on the host. From the project root, compile and run the bounded-capacity,
@@ -11,5 +11,20 @@ c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude \
 /tmp/neural-constellation-graph-tests
 ```
 
-This host harness complements, but does not replace, the normal/diagnostic
-firmware compilation or owner physical validation.
+The event harness also compiles `src/EventEngine.cpp` and
+`test/native/test_event_engine.cpp` with the same compiler flags. The serial
+protocol harness compiles `src/SerialProtocol.cpp` and
+`test/native/test_serial_protocol.cpp` with the installed ArduinoJson include:
+
+```sh
+c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude \
+  -I.pio/libdeps/arduino_nano_esp32/ArduinoJson/src \
+  src/GraphEngine.cpp src/PhysicsEngine.cpp src/ConstellationEngine.cpp \
+  src/EventEngine.cpp src/SerialProtocol.cpp test/native/test_serial_protocol.cpp \
+  -o /tmp/neural-constellation-serial-tests
+/tmp/neural-constellation-serial-tests
+```
+
+See `docs/EVENT_PROTOCOL.md` for build, fixture and manual serial instructions.
+These host harnesses complement, but do not replace, normal/diagnostic firmware
+builds or owner physical validation.

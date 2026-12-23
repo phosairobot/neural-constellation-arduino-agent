@@ -15,6 +15,10 @@ flowchart TD
   Visual --> Graph[GraphEngine: bounded IDs and lifecycle]
   Visual --> Physics[PhysicsEngine: fixed 30 Hz solver]
   Visual --> Particle[Fixed particle array keyed by connection ID]
+  Events[EventEngine: typed bounded correlation] --> Visual
+  Events --> Graph
+  Main[main.cpp: bounded CDC poll] --> Protocol[SerialProtocol: bounded JSON Lines]
+  Protocol --> Events
   Graph --> State[Fixed node and connection slots]
   Render --> Sprite[RGB565 sprite when safe allocation succeeds]
   Render --> Direct[Direct-render fallback]
@@ -33,8 +37,10 @@ flowchart TD
 - **`ConstellationEngine`:** Orchestrates the graph, physics accumulator, deterministic pulses and particle progress. Physics uses fixed 1/30-second steps with no more than four catch-up steps per update; excess whole steps are dropped and counted. It does not own display calls.
 - **`GraphEngine`:** Owns fixed-capacity node and connection arrays. Monotonic 32-bit IDs identify nodes and links independently of storage slots. It validates endpoints/parents, manages cluster and parent-child metadata, cleans incident links on removal, fades nodes and temporary links, and expires temporary connections.
 - **`PhysicsEngine`:** Applies spring attraction, short-range repulsion, cluster cohesion, soft boundary forces, velocity damping, speed limits and energy recovery. Force scratch arrays are fixed-size stack storage; no frame-loop allocation occurs.
+- **`EventEngine`:** Accepts typed normalized lifecycle events, correlates bounded session/agent/tool entities by internal IDs, rejects duplicate or invalid references, and maps accepted activity to graph nodes, temporary links, semantic colors and energy pulses. It owns no input protocol.
+- **`SerialProtocol`:** Incrementally consumes USB CDC bytes into bounded JSON Lines records, validates protocol v1 and maps provider-scoped string identities into exact fixed-capacity internal ID tables before delivering typed events to `EventEngine`. It does not update graph, physics or rendering state directly.
 - **`VisualConfig`:** Holds artistic capacities, palette, timing, brightness and movement parameters, separate from hardware configuration.
-- **`main.cpp`:** Initializes `DisplayDriver`, validates geometry and calls `RenderEngine::update(millis())`. It does not block or read USB Serial.
+- **`main.cpp`:** Initializes `DisplayDriver`, validates geometry and calls `RenderEngine::update(millis())`. SERIAL builds read at most 64 available CDC bytes per loop; startup never waits for a host.
 
 ### Rendering pipeline
 
@@ -54,19 +60,19 @@ The sprite is 320 × 240 × 2 bytes = 153,600 bytes and uses internal RAM only. 
 
 The following components are roadmap design, not implemented modules:
 
-- **EventEngine:** Normalized internal vocabulary and event-to-visual mapping.
-- **SerialProtocol:** Versioned JSON Lines parser with bounded buffers and validation.
 - **Python collector:** Sole owner of USB Serial, reconnect logic, bounded queues and normalized provider events.
 - **Claude Code adapter:** Provider-specific source using verified official hooks and privacy-preserving metadata.
-- **OpenAI Codex adapter:** Provider-specific source using verified supported mechanisms and normalized events.
+- **OpenAI Codex adapter:** Provider-specific source using verified supported mechanisms and normalized provider events.
 - **LedEngine:** Non-blocking 16-LED ring behavior, after hardware is identified and verified.
+
+M04 implements the EventEngine and the in-process synthetic source. M05 adds the firmware SerialProtocol and a development fixture sender; the host collector and provider integrations above remain planned.
 
 ```mermaid
 flowchart LR
   Claude[Planned Claude adapter] --> Collector[Planned Python collector]
   Codex[Planned Codex adapter] --> Collector
-  Collector --> Protocol[Planned JSON Lines SerialProtocol]
-  Protocol --> Events[Planned firmware EventEngine]
+  Collector --> Protocol[Implemented USB SerialProtocol]
+  Protocol --> Events[Implemented firmware EventEngine]
   Events --> Graph[Implemented GraphEngine]
   Graph --> Physics[Implemented PhysicsEngine]
   Physics --> Render[Implemented RenderEngine]
@@ -74,4 +80,4 @@ flowchart LR
   Events -. planned effects .-> LED[Planned LedEngine]
 ```
 
-The future Python collector is intended to be the single serial-port owner. Provider adapters should emit only approved minimal normalized metadata. These are accepted roadmap decisions, not present functionality.
+The future Python collector is intended to be the single host serial-port owner. Provider adapters should emit only approved minimal normalized metadata. The current firmware protocol accepts normalized metadata from a development utility; no collector or provider adapter is present.

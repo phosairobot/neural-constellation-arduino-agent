@@ -44,6 +44,14 @@ The diagnostic renderer is independent of USB Serial, agent integrations, and th
 
 The diagnostic loop is nonblocking and uses elapsed time for animation. See [VISUAL_ENGINE.md](VISUAL_ENGINE.md) for the active renderer's buffering strategy, memory report and build instructions.
 
+## M04 event visualization review
+
+M04 is not physically validated yet. Build normal mode with `pio run -e arduino_nano_esp32`. The normal standalone scene injects a synthetic session/agent/tool sequence after about six seconds; review the cyan session, electric-blue agent, violet tool, mint completion pulse, temporary links and gradual fades while checking that the M02 star size/glow/palette and M03 motion remain intact. Diagnostic mode can be compiled with `NC_DISPLAY_TEST_MODE=1`; restore `0` afterward. No upload is performed by either build command. See [EVENT_ENGINE.md](EVENT_ENGINE.md) for exact scenario and native-test details.
+
+## M05 USB CDC protocol review
+
+The installed Nano ESP32 board definition enables CDC on boot and the framework maps `Serial` to USB CDC; the firmware uses 115200 baud and does not wait for the host. Build DEMO with `pio run -e arduino_nano_esp32` or SERIAL with `pio run -e arduino_nano_esp32_serial`. For manual testing, identify the USB CDC port and use `python3 tools/send_fixture.py /dev/cu.usbmodemXXXX` after manually uploading a SERIAL build. The test utility waits two seconds after opening the port for a possible CDC-triggered reset, then sends the fixture. Verify event-driven nodes/links, prompt pulse, nested subagent and parallel tool activity while the base artwork remains animated. M05 has not received physical serial validation; no firmware upload was performed as part of implementation. See [EVENT_PROTOCOL.md](EVENT_PROTOCOL.md).
+
 ## Physical validation procedure
 
 The LCD wiring was physically verified by the owner, the M01 centered title was reported running on the Nano ESP32, and the current M02 star size, glow and `NEURAL_ENERGY` palette were physically approved. The owner has since physically tested M03 and confirmed that it works correctly. The following checklist records the validation points for future regression checks: verify that clusters remain recognizable, stars move smoothly without jitter, temporary links appear and disappear gradually, node creation/removal fades cleanly, particles never jump to unrelated links, and the black background and M02 color hierarchy remain intact. Quantitative physics timing, cadence, sprite allocation and flicker were not included in the owner's report.

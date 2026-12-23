@@ -1,4 +1,5 @@
 #include "RenderEngine.h"
+#include "EventSourceConfig.h"
 
 #include <Arduino.h>
 #include <math.h>
@@ -50,7 +51,8 @@ visual_config::RGB tintedCore(visual_config::RGB color) {
 }
 
 RenderEngine::RenderEngine(lgfx::LGFX_Device& display)
-    : display_(display), sprite_(&display) {
+    : display_(display), sprite_(&display), eventEngine_(constellation_),
+      serialProtocol_(eventEngine_) {
   // Fixed, deterministic positions keep the preserved hardware diagnostic bounded.
   for (uint8_t i = 0; i < kStarCount; ++i) {
     stars_[i] = {static_cast<int16_t>((i * 73 + 19) % 320),
@@ -70,6 +72,11 @@ void RenderEngine::begin(uint32_t nowMs, uint32_t seed) {
   animationTime_ = 0.0f;
   stats_ = RenderStats{};
   constellation_.begin(seed);
+  eventEngine_.reset();
+  serialProtocol_.reset();
+  nextSyntheticEvent_ = 6.0f;
+  syntheticSessionId_ = 0;
+  syntheticStage_ = 0;
   initializeRadialLookup();
   stats_.activeNodes = constellation_.activeNodeCount();
   stats_.activeConnections = constellation_.activeConnectionCount();
@@ -106,12 +113,41 @@ void RenderEngine::update(uint32_t nowMs) {
   else drawDiagnosticScene(dt, sinceStart - kColorTestDurationMs);
 #else
   (void)sinceStart;
+#if NC_EVENT_SOURCE_MODE == 0
+  runSyntheticScenario();
+#endif
   const float fade = animationTime_ / visual_config::kFadeInSeconds < 1.0f
                        ? animationTime_ / visual_config::kFadeInSeconds : 1.0f;
   drawConstellation(fade);
 #endif
   const uint32_t renderUs = micros() - renderStart;
   updateStats(nowMs, renderUs);
+}
+
+void RenderEngine::runSyntheticScenario() {
+#if NC_EVENT_SOURCE_MODE == 0
+  if (animationTime_ < nextSyntheticEvent_) return;
+  if (syntheticStage_ == 0) ++syntheticSessionId_;
+  const uint32_t agent = syntheticSessionId_ * 10U + 1U;
+  const uint32_t tool = agent * 10U + 1U;
+  NormalizedEvent event{};
+  event.eventId = syntheticSessionId_ * 16U + syntheticStage_ + 1U;
+  event.sessionId = syntheticSessionId_;
+  event.agentId = agent;
+  event.toolId = tool;
+  switch (syntheticStage_) {
+    case 0: event.kind = EventKind::SESSION_STARTED; event.agentId = event.toolId = 0; break;
+    case 1: event.kind = EventKind::AGENT_STARTED; event.toolId = 0; break;
+    case 2: event.kind = EventKind::TOOL_STARTED; break;
+    case 3: event.kind = EventKind::TOOL_COMPLETED; break;
+    case 4: event.kind = EventKind::AGENT_COMPLETED; event.toolId = 0; break;
+    default: event.kind = EventKind::SESSION_COMPLETED; event.agentId = event.toolId = 0; break;
+  }
+  eventEngine_.process(event);
+  ++syntheticStage_;
+  if (syntheticStage_ > 5) { syntheticStage_ = 0; nextSyntheticEvent_ += 8.0f; }
+  else nextSyntheticEvent_ += syntheticStage_ == 2 ? 1.8f : 1.5f;
+#endif
 }
 
 void RenderEngine::drawColorTest(uint32_t elapsedMs) {

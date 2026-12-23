@@ -1,0 +1,11 @@
+{"v":1,"seq":1,"event_id":"demo-001","agent":"example-provider","session":"session-01","event":"session_start","timestamp":1797984000000}
+{"v":1,"seq":2,"event_id":"demo-002","agent":"example-provider","session":"session-01","agent_id":"root-agent","event":"agent_start","timestamp":1797984000100}
+{"v":1,"seq":3,"event_id":"demo-003","agent":"example-provider","session":"session-01","agent_id":"root-agent","event":"prompt_received","timestamp":1797984000200}
+{"v":1,"seq":4,"event_id":"demo-004","agent":"example-provider","session":"session-01","agent_id":"root-agent","tool":"read","tool_id":"tool-01","event":"tool_start","timestamp":1797984000300}
+{"v":1,"seq":5,"event_id":"demo-005","agent":"example-provider","session":"session-01","agent_id":"root-agent","tool":"shell","tool_id":"tool-02","event":"tool_start","timestamp":1797984000400}
+{"v":1,"seq":6,"event_id":"demo-006","agent":"example-provider","session":"session-01","agent_id":"root-agent","tool":"read","tool_id":"tool-01","event":"tool_complete","timestamp":1797984000500}
+{"v":1,"seq":7,"event_id":"demo-007","agent":"example-provider","session":"session-01","agent_id":"root-agent","tool":"shell","tool_id":"tool-02","event":"tool_error","timestamp":1797984000600}
+{"v":1,"seq":8,"event_id":"demo-008","agent":"example-provider","session":"session-01","agent_id":"sub-agent","parent_id":"root-agent","event":"agent_start","timestamp":1797984000700}
+{"v":1,"seq":9,"event_id":"demo-009","agent":"example-provider","session":"session-01","agent_id":"sub-agent","event":"agent_complete","timestamp":1797984000800}
+{"v":1,"seq":10,"event_id":"demo-010","agent":"example-provider","session":"session-01","agent_id":"root-agent","event":"agent_complete","timestamp":1797984000900}
+{"v":1,"seq":11,"event_id":"demo-011","agent":"example-provider","session":"session-01","event":"session_complete","timestamp":1797984001000}

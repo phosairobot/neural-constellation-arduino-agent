@@ -66,8 +66,13 @@ The radial lookup occupies 17 bytes in `RenderEngine`; the reported static RAM r
 | Display diagnostics, chromatic refinement | 62,572 bytes | 520,639 bytes |
 | Normal constellation with M03 | 64,988 bytes | 526,603 bytes |
 | Display diagnostics with M03 | 64,988 bytes | 522,331 bytes |
+| Normal constellation with M04 | 65,660 bytes | 528,667 bytes |
+| Display diagnostics with M04 | 65,660 bytes | 522,551 bytes |
+| M05 normal, DEMO source | 69,964 bytes | 529,123 bytes |
+| M05 normal, SERIAL source | 69,964 bytes | 534,919 bytes |
+| M05 display diagnostics | 69,964 bytes | 522,819 bytes |
 
-M03 adds 2,416 bytes of reported static RAM over the owner-approved M02 baseline. Static RAM does not include the optional sprite. Runtime free heap, actual sprite success, physics throughput, and render duration on the board have not been measured.
+M03 adds 2,416 bytes of reported static RAM over the owner-approved M02 baseline; M04 adds 672 more; M05 adds 4,304 more for the bounded JSON receive and exact ID-map state. Static RAM does not include the optional sprite. Runtime free heap, actual sprite success, physics/event throughput and render duration on the board have not been measured.
 
 The new pass makes roughly 180–210 small `fillCircle` calls in a typical frame, plus connections, cores and a single sprite push when buffering is available. The call count is bounded and there are no per-pixel transcendental operations, but the direct-render fallback may have higher bus overhead. `RenderEngine::stats()` continues to collect average and maximum render time; compare those values on hardware if available. The current build verifies resource accounting but cannot establish a 25 FPS physical result.
 
@@ -106,6 +111,14 @@ The renderer still uses the M02 star-role radii, halo profile, palette, global b
 
 Host tests cover graph capacity and invalid references, removal cleanup, stable IDs, parent relationships, temporary-link expiry, particle invalidation, bounded catch-up and ten simulated minutes of finite movement. This does not establish board-side physics duration, render cadence, flicker, or physical visual quality. See [GRAPH_ENGINE.md](GRAPH_ENGINE.md) and the M03 checklist in [HARDWARE.md](HARDWARE.md).
 
+## Event-driven graph accents (M04)
+
+The normal artwork now injects a synthetic typed session/agent/tool sequence through `EventEngine`. Correlated entities become small secondary nodes with temporary links and semantic cyan/blue/violet colors. Completion uses a mint energy pulse, while failure uses amber; completed entities fade out. Existing star radii, glow parameters, base palette, background, render timing and M03 force solver are unchanged. The diagnostic mode does not inject synthetic events. Firmware event path, render cadence under load and physical color quality remain unverified; see [EVENT_ENGINE.md](EVENT_ENGINE.md).
+
+## USB event input (M05)
+
+SERIAL builds deliver bounded v1 JSON Lines input through `SerialProtocol` to the same `EventEngine`; DEMO builds retain synthetic M04 input. Serial processing reads at most 64 bytes per main-loop pass and does not print on CDC or place counters in the artwork. Both modes retain the same M02 rendering parameters and M03 physics path. Physical serial reliability and event-driven display behavior remain unverified; see [EVENT_PROTOCOL.md](EVENT_PROTOCOL.md).
+
 ## Current limits
 
-The graph evolves through deterministic demo operations, but no external event input or event-driven graph control exists. It does not drive an LED ring. The glow is a software approximation made from nested RGB565 circles. Actual sprite allocation, direct-path performance, panel banding, M03 frame/physics timing and flicker remain unmeasured. The owner has physically confirmed M03 works correctly.
+DEMO mode evolves through deterministic synthetic activity; SERIAL mode accepts external normalized events over USB CDC. No Python collector, provider adapter or LED ring integration exists. The glow is a software approximation made from nested RGB565 circles. Actual sprite allocation, direct-path performance, panel banding, M03 frame/physics timing, serial burst throughput and flicker remain unmeasured. The owner has physically confirmed M03 works correctly; M05 serial validation is pending.

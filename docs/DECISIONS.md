@@ -105,3 +105,19 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Decision:** Keep graph nodes and connections in fixed arrays with monotonic 32-bit IDs; use a 30 Hz physics step with at most four catch-up iterations per update; drop excess whole steps; keep particles keyed by connection ID.
 - **Rationale:** Stable references and bounded work prevent topology changes from invalidating renderer/particle references or creating unbounded catch-up work.
 - **Consequences:** The owner reports M03 works correctly on hardware. Quantitative physics/render timing, sprite allocation and flicker measurements remain unverified. Diagnostic rendering remains independent.
+
+## ADR-014: Typed bounded event mapping inside firmware
+
+- **Status:** Accepted; implemented in M04
+- **Context:** Normalized activity must create meaningful graph operations while USB transport and provider adapters remain later milestones.
+- **Decision:** Use an enum-based `NormalizedEvent` with opaque internal correlation IDs and a 32-entry recent-event deduplication window. Store at most 4 sessions, 12 agents and 16 tools in fixed arrays. Map lifecycle events to deterministic graph nodes, temporary links, semantic colors and energy pulses.
+- **Rationale:** The event-to-art path can be tested without provider coupling, serialized input or recurring allocation.
+- **Consequences:** Duplicate IDs are suppressed within the recent window; unknown references and capacity exhaustion are counted and rejected. The synthetic source is deterministic and normal-mode only. No external event input or hardware validation is implied.
+
+## ADR-015: Incremental USB CDC JSON Lines protocol
+
+- **Status:** Accepted; implemented in M05
+- **Context:** The external host needs a bounded way to deliver normalized events without blocking artwork updates or coupling transport to graph logic.
+- **Decision:** Use the Nano ESP32 board's CDC-on-boot Arduino `Serial` at 115200 baud. Parse one JSON object per LF/CRLF line with ArduinoJson 6.21.5 and a fixed 384-byte content limit. Read at most 64 bytes per main-loop pass. Keep exact, bounded string-to-internal-ID maps and reject overlong identifiers rather than truncate or hash them.
+- **Rationale:** JSON Lines is easy to inspect and fixture-test, while fixed buffers and the loop budget bound memory and work.
+- **Consequences:** Sequence/timestamp are validated but advisory; event IDs drive deduplication. No acknowledgement or debug text is emitted on CDC. DEMO and SERIAL are separate builds; diagnostic rendering skips protocol input. CDC physical behavior is not yet owner-validated.

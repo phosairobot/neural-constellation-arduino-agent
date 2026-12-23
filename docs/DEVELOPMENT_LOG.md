@@ -138,3 +138,23 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - **Hardware validation:** Project owner reports physically testing M03 and confirms it works correctly.
 - **Known limitations:** The owner did not report quantitative MCU physics time, render cadence, sprite allocation or flicker measurements; these remain unverified.
 - **Next action:** M04 scope is based on the roadmap unless additional requirements are supplied. Do not start M05.
+
+### 2026-12-23 - M04 - Bounded event engine
+
+- **Objective:** Implement the explicitly approved normalized event vocabulary, entity correlation, deterministic graph/visual effects, native coverage, firmware builds and manual review instructions.
+- **Implementation:** Added typed session/agent/tool lifecycle events and fixed entity tables (4/12/16) with a 32-event duplicate window. Added safe missing/invalid/capacity handling, session-agent-tool correlation, deterministic secondary nodes and temporary links, semantic color/energy effects and cascading completion cleanup. The normal standalone scene periodically sends a synthetic lifecycle sequence. No M05 transport or later integration was added; LCD and backlight configuration were untouched.
+- **Documentation:** Added `docs/EVENT_ENGINE.md`; updated roadmap acceptance criteria, project state, architecture, decisions, hardware review steps and visual-engine notes.
+- **Automated validation:** Event tests passed duplicate suppression, invalid and missing references, entity capacity/no-leak rejection, deterministic lifecycle mapping and bounded graph state. Existing graph/physics tests passed again, including ten simulated minutes.
+- **Build results:** Normal firmware compiled at 65,660 bytes static RAM / 528,667 bytes flash. Diagnostic firmware compiled at 65,660 / 522,551. `platformio.ini` was restored to `NC_DISPLAY_TEST_MODE=0` after both builds.
+- **Hardware validation:** Not performed in this task. M04 remains pending owner review. Existing M02 and M03 owner validations remain recorded. Runtime event cost, sprite allocation, frame cadence, flicker and physical semantic color quality are unverified.
+- **Next action:** Owner can manually review M04 using `docs/EVENT_ENGINE.md`. Do not start M05.
+
+### 2026-12-23 - M05 - USB CDC JSON Lines protocol
+
+- **Objective:** Receive normalized v1 events through the Nano ESP32 USB CDC port using bounded incremental parsing and deliver them through the existing EventEngine.
+- **Implementation:** Added ArduinoJson 6.21.5 with a fixed document, 384-byte line limit, LF/CRLF framing, discard-to-newline recovery, strict schema/type/identifier validation, exact provider-scoped string-to-internal-ID maps, counters, 64-byte loop budget and separate DEMO/SERIAL builds. SERIAL mode starts CDC at 115200 without waiting and disables debug text on the data stream. Added prompt-received and parent-agent metadata to the M04 typed path. Added JSONL fixtures and one-shot serial sender only; no collector was implemented.
+- **Hardware inspection:** The installed `arduino_nano_esp32` board definition enables `ARDUINO_USB_CDC_ON_BOOT=1`; installed Arduino-ESP32 `HardwareSerial.h` maps `Serial` to CDC when enabled. The board definition also has DFU on boot. No USB mode flags, LCD pins or unrelated board flags were changed. Official Arduino Nano ESP32 and Espressif CDC documentation is linked from `docs/EVENT_PROTOCOL.md`.
+- **Automated validation:** Native tests passed fragmented input, multiple lines, LF/CRLF, maximum line, oversized recovery, malformed recovery, unsupported version, missing/wrong fields, identifier limits, unknown event, provider/session separation, nested agents, parallel tools, EventEngine delivery and sequence reset behavior. Existing M04 and graph/physics suites passed.
+- **Build results:** DEMO and SERIAL normal firmware and display diagnostics compiled successfully; exact static RAM/flash figures are in `docs/PROJECT_STATE.md`.
+- **Hardware validation:** Not performed. No serial firmware upload or physical host-to-board test occurred. CDC runtime behavior, throughput under burst load and visual response remain pending owner review.
+- **Next action:** Owner may manually test a SERIAL build with `test/fixtures/m05_events.jsonl` and `tools/send_fixture.py`. Do not start M06.

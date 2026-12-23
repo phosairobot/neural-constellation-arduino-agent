@@ -38,23 +38,26 @@ The repository's initial local Git baseline captures the current LCD foundation 
 
 ## M04 - Event Engine
 
-- **Objective:** Define a provider-independent vocabulary and map events to visual behavior.
+- **Objective:** Define a strongly typed provider-independent vocabulary and map normalized events to deterministic graph and visual behavior.
 - **Dependencies:** M03.
-- **Deliverables:** Normalized internal event vocabulary; agent and session entities; tool activity; error and completion effects; synthetic event validation.
-- **Acceptance criteria:** Synthetic events map deterministically to bounded visual changes and do not require provider-specific firmware logic.
-- **Implementation status:** PLANNED.
-- **Compilation status:** NOT STARTED.
-- **Hardware validation status:** NOT STARTED.
+- **Deliverables:** Strongly typed normalized internal events; fixed-capacity `EventEngine`; bounded session, agent and tool entity management; internal-ID correlation; deterministic graph/physics/constellation integration; semantic colors and energy effects; duplicate, missing and invalid-event handling; deterministic synthetic scenarios; native tests; firmware builds and manual validation instructions.
+- **Acceptance criteria:** Entity and event storage is fixed-capacity with explicit overflow behavior; IDs correlate sessions, agents and tools without provider-specific logic; duplicate events are idempotent and missing/invalid references fail safely; accepted events produce deterministic bounded graph/energy/color changes; synthetic scenarios and native tests cover lifecycle, correlation, capacity, duplicates and invalid events; normal and diagnostic firmware compile; M02 appearance and M03 graph/physics behavior remain preserved.
+- **Scope exclusions:** USB Serial, JSON parsing/serialization, Python collector, real provider adapters, Claude Code, OpenAI Codex and LED ring effects remain later milestones.
+- **Implementation status:** COMPLETED; hardware validation pending.
+- **Compilation status:** VERIFIED in normal and diagnostic modes (65,660 bytes RAM / 528,667 bytes flash normal; 65,660 / 522,551 diagnostic).
+- **Automated validation status:** Native EventEngine and graph/physics tests passed, including correlation, duplicate/missing/invalid events, capacity rejection, deterministic lifecycle scenarios and existing ten-minute physics checks.
+- **Hardware validation status:** PENDING owner review. Build success and native scenarios are not physical validation.
 
 ## M05 - USB Serial Protocol
 
-- **Objective:** Define a bounded, versioned JSON Lines link for normalized events.
+- **Objective:** Receive bounded, versioned normalized events over the Nano ESP32 USB CDC link and deliver them to M04 `EventEngine`.
 - **Dependencies:** M04 event vocabulary.
-- **Deliverables:** Protocol versioning; incremental parsing; validation; bounded buffers; malformed-message handling.
-- **Acceptance criteria:** Valid messages round-trip through fixtures; fragmented and malformed input is safely handled within fixed limits.
-- **Implementation status:** PLANNED.
-- **Compilation status:** NOT STARTED.
-- **Hardware validation status:** NOT STARTED.
+- **Deliverables:** USB CDC at 115200 baud; incremental JSON Lines v1 parsing and strict field validation; 384-byte maximum line; fixed exact-string identity maps; DEMO/SERIAL source builds; bounded per-loop byte budget; in-memory protocol counters; manual JSONL fixture and one-shot sender; native protocol tests; firmware builds and manual validation instructions.
+- **Acceptance criteria:** Fragmented, multi-line, LF/CRLF, malformed, oversized, invalid, unsupported-version, duplicate, missing-reference and burst inputs recover or fail safely within fixed limits; no identifier truncation or provider/agent conflation; EventEngine receives accepted typed events; demo and serial builds compile; diagnostics remain independent; serial startup does not wait for a host.
+- **Implementation status:** COMPLETED; physical serial validation pending.
+- **Compilation status:** VERIFIED for DEMO, SERIAL and display diagnostics (sizes recorded in `PROJECT_STATE.md`).
+- **Automated validation status:** Native serial parser, M04 EventEngine and graph/physics tests passed.
+- **Hardware validation status:** NOT PHYSICALLY VALIDATED. No serial firmware upload or host-to-board test was performed.
 
 ## M06 - Python Event Collector
 

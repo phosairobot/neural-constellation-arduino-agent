@@ -2,6 +2,8 @@
 
 #include <LovyanGFX.hpp>
 #include "ConstellationEngine.h"
+#include "EventEngine.h"
+#include "SerialProtocol.h"
 #include <stdint.h>
 
 struct RenderStats {
@@ -19,6 +21,8 @@ public:
   explicit RenderEngine(lgfx::LGFX_Device& display);
   void begin(uint32_t nowMs, uint32_t seed = visual_config::kRandomSeed);
   void update(uint32_t nowMs);
+  void feedSerialByte(uint8_t byte) { serialProtocol_.feedByte(byte); }
+  const SerialProtocolStats& protocolStats() const { return serialProtocol_.stats(); }
   const RenderStats& stats() const { return stats_; }
 
 private:
@@ -35,10 +39,13 @@ private:
                         uint8_t phase, float fade, bool primary);
   void initializeRadialLookup();
   void updateStats(uint32_t nowMs, uint32_t renderUs);
+  void runSyntheticScenario();
 
   lgfx::LGFX_Device& display_;
   lgfx::LGFX_Sprite sprite_;
   ConstellationEngine constellation_;
+  EventEngine eventEngine_;
+  SerialProtocol serialProtocol_;
   RenderStats stats_;
   uint32_t previousMs_ = 0;
   uint32_t startMs_ = 0;
@@ -48,6 +55,9 @@ private:
   uint64_t renderTimeTotalUs_ = 0;
   uint32_t renderedFrames_ = 0;
   float animationTime_ = 0.0f;
+  float nextSyntheticEvent_ = 6.0f;
+  uint32_t syntheticSessionId_ = 0;
+  uint8_t syntheticStage_ = 0;
   uint8_t radialLookup_[visual_config::kRadialLookupSteps + 1]{};
   static constexpr uint8_t kStarCount = 36;
   static constexpr uint8_t kNodeCount = 5;

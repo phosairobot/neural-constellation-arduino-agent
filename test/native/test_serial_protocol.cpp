@@ -1,0 +1,113 @@
+#include "SerialProtocol.h"
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+static_assert(SerialProtocol::kMaximumBytesPerLoop == 64, "main-loop serial budget changed");
+
+static void feed(SerialProtocol& protocol, const char* text) {
+  while (*text) protocol.feedByte(static_cast<uint8_t>(*text++));
+}
+
+static void testFragmentedAndMultipleLines() {
+  ConstellationEngine scene; scene.begin(42);
+  EventEngine engine(scene); SerialProtocol protocol(engine);
+  const char* first = "{\"v\":1,\"seq\":1,\"event_id\":\"e1\",\"agent\":\"codex\",\"session\":\"s1\",\"event\":\"session_start\",\"timestamp\":1000}";
+  for (size_t i = 0; i < strlen(first); ++i) protocol.feedByte(first[i]);
+  assert(protocol.stats().validEvents == 0);
+  feed(protocol, "\r\n{\"v\":1,\"seq\":2,\"event_id\":\"e2\",\"agent\":\"codex\",\"session\":\"s1\",\"agent_id\":\"root\",\"event\":\"agent_start\",\"timestamp\":1001}\n");
+  assert(protocol.stats().validEvents == 2);
+  assert(protocol.stats().receivedLines == 2);
+  assert(engine.sessionCount() == 1 && engine.agentCount() == 1);
+  feed(protocol, first); feed(protocol, "\n");
+  assert(protocol.stats().eventEngineRejected == 1 && protocol.stats().validEvents == 2);
+  feed(protocol, "\n\r\n");
+  assert(protocol.stats().receivedLines == 5); // Duplicate plus empty LF and CRLF lines.
+}
+
+static void testLifecycleCorrelationAndProviders() {
+  ConstellationEngine scene; scene.begin(43);
+  EventEngine engine(scene); SerialProtocol protocol(engine);
+  feed(protocol,
+    "{\"v\":1,\"seq\":1,\"event_id\":\"s-a\",\"agent\":\"provider-a\",\"session\":\"same\",\"event\":\"session_start\",\"timestamp\":1}\n"
+    "{\"v\":1,\"seq\":1,\"event_id\":\"s-b\",\"agent\":\"provider-b\",\"session\":\"same\",\"event\":\"session_start\",\"timestamp\":1}\n"
+    "{\"v\":1,\"seq\":2,\"event_id\":\"a-a\",\"agent\":\"provider-a\",\"session\":\"same\",\"agent_id\":\"root\",\"event\":\"agent_start\",\"timestamp\":2}\n"
+    "{\"v\":1,\"seq\":3,\"event_id\":\"p-a\",\"agent\":\"provider-a\",\"session\":\"same\",\"agent_id\":\"root\",\"event\":\"prompt_received\",\"timestamp\":3}\n"
+    "{\"v\":1,\"seq\":4,\"event_id\":\"t1\",\"agent\":\"provider-a\",\"session\":\"same\",\"agent_id\":\"root\",\"tool\":\"read\",\"tool_id\":\"tool-a\",\"event\":\"tool_start\",\"timestamp\":4}\n"
+    "{\"v\":1,\"seq\":5,\"event_id\":\"t2\",\"agent\":\"provider-a\",\"session\":\"same\",\"agent_id\":\"root\",\"tool\":\"shell\",\"tool_id\":\"tool-b\",\"event\":\"tool_start\",\"timestamp\":5}\n"
+    "{\"v\":1,\"seq\":6,\"event_id\":\"t3\",\"agent\":\"provider-a\",\"session\":\"same\",\"agent_id\":\"root\",\"tool\":\"read\",\"tool_id\":\"tool-a\",\"event\":\"tool_complete\",\"timestamp\":6}\n"
+    "{\"v\":1,\"seq\":7,\"event_id\":\"t4\",\"agent\":\"provider-a\",\"session\":\"same\",\"agent_id\":\"root\",\"tool\":\"shell\",\"tool_id\":\"tool-b\",\"event\":\"tool_error\",\"timestamp\":7}\n"
+    "{\"v\":1,\"seq\":8,\"event_id\":\"a-child\",\"agent\":\"provider-a\",\"session\":\"same\",\"agent_id\":\"child\",\"parent_id\":\"root\",\"event\":\"agent_start\",\"timestamp\":8}\n"
+    "{\"v\":1,\"seq\":9,\"event_id\":\"a-done\",\"agent\":\"provider-a\",\"session\":\"same\",\"agent_id\":\"child\",\"event\":\"agent_complete\",\"timestamp\":9}\n"
+    "{\"v\":1,\"seq\":10,\"event_id\":\"s-done\",\"agent\":\"provider-a\",\"session\":\"same\",\"event\":\"session_complete\",\"timestamp\":10}\n");
+  assert(protocol.stats().validEvents == 11);
+  assert(engine.sessionCount() == 1); // provider-b/same remains distinct.
+  assert(engine.agentCount() == 0 && engine.toolCount() == 0);
+  feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"restart-1\",\"agent\":\"provider-b\",\"session\":\"new-session\",\"event\":\"session_start\",\"timestamp\":1}\n");
+  assert(protocol.stats().validEvents == 12); // Collector sequence may restart.
+}
+
+static void testValidationAndRecovery() {
+  ConstellationEngine scene; scene.begin(44);
+  EventEngine engine(scene); SerialProtocol protocol(engine);
+  feed(protocol, "{bad json}\n");
+  feed(protocol, "{\"v\":2,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":1}\n");
+  feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"future\",\"timestamp\":1}\n");
+  feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":1,\"payload\":\"secret\"}\n");
+  feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"agent_id\":9,\"event\":\"session_start\",\"timestamp\":1}\n");
+  feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"event\":\"session_start\",\"timestamp\":1}\n");
+  char oversized[SerialProtocol::kMaximumLineBytes + 40];
+  memset(oversized, 'x', sizeof(oversized)-1); oversized[sizeof(oversized)-1] = '\0';
+  feed(protocol, oversized); feed(protocol, "\n");
+  feed(protocol, "{\"v\":1,\"seq\":2,\"event_id\":\"e2\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":2}\n");
+  assert(protocol.stats().invalidEvents == 5);
+  assert(protocol.stats().unsupportedVersions == 1);
+  assert(protocol.stats().oversizedMessages == 1 && protocol.stats().droppedEvents == 7);
+  assert(protocol.stats().validEvents == 1 && engine.sessionCount() == 1);
+}
+
+static void testMaximumLengthAndIdentifierRejection() {
+  ConstellationEngine scene; scene.begin(45);
+  EventEngine engine(scene); SerialProtocol protocol(engine);
+  char line[SerialProtocol::kMaximumLineBytes + 2];
+  const char* prefix = "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"ssssssssssssssssssssssssssssssss\",\"event\":\"session_start\",\"timestamp\":1}";
+  const size_t length = strlen(prefix);
+  memcpy(line, prefix, length);
+  memset(line + length, ' ', SerialProtocol::kMaximumLineBytes - length);
+  line[SerialProtocol::kMaximumLineBytes] = '\r'; line[SerialProtocol::kMaximumLineBytes+1] = '\0';
+  feed(protocol, line); feed(protocol, "\n");
+  assert(protocol.stats().validEvents == 1);
+  protocol.reset(); engine.reset(); scene.begin(46);
+  char tooLong[40]; memset(tooLong, 'a', 33); tooLong[33] = '\0';
+  char invalid[256];
+  snprintf(invalid, sizeof(invalid), "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"%s\",\"event\":\"session_start\",\"timestamp\":1}\n", tooLong);
+  feed(protocol, invalid);
+  assert(protocol.stats().validEvents == 0 && protocol.stats().invalidEvents == 1);
+}
+
+static void testBurstInLoopSizedChunks() {
+  ConstellationEngine scene; scene.begin(47);
+  EventEngine engine(scene); SerialProtocol protocol(engine);
+  const char* burst =
+    "{\"v\":1,\"seq\":1,\"event_id\":\"b1\",\"agent\":\"p\",\"session\":\"s1\",\"event\":\"session_start\",\"timestamp\":1}\n"
+    "{\"v\":1,\"seq\":2,\"event_id\":\"b2\",\"agent\":\"p\",\"session\":\"s2\",\"event\":\"session_start\",\"timestamp\":2}\n"
+    "{\"v\":1,\"seq\":3,\"event_id\":\"b3\",\"agent\":\"p\",\"session\":\"s3\",\"event\":\"session_start\",\"timestamp\":3}\n";
+  const size_t total = strlen(burst);
+  for (size_t offset = 0; offset < total; offset += SerialProtocol::kMaximumBytesPerLoop) {
+    size_t count = total - offset;
+    if (count > SerialProtocol::kMaximumBytesPerLoop) count = SerialProtocol::kMaximumBytesPerLoop;
+    for (size_t i = 0; i < count; ++i) protocol.feedByte(static_cast<uint8_t>(burst[offset + i]));
+  }
+  assert(protocol.stats().receivedBytes == total);
+  assert(protocol.stats().receivedLines == 3 && protocol.stats().validEvents == 3);
+  assert(engine.sessionCount() == 3);
+}
+
+int main() {
+  testFragmentedAndMultipleLines();
+  testLifecycleCorrelationAndProviders();
+  testValidationAndRecovery();
+  testMaximumLengthAndIdentifierRejection();
+  testBurstInLoopSizedChunks();
+  puts("SerialProtocol native tests passed");
+}
