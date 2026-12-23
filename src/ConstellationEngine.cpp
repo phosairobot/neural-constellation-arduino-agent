@@ -16,6 +16,17 @@ const float kLocalX[5] = {-18.0f, 12.0f, 21.0f, -1.0f, -20.0f};
 const float kLocalY[5] = {-8.0f, -17.0f, 4.0f, 19.0f, 6.0f};
 const float kGroupX[3] = {66.0f, 160.0f, 254.0f};
 const float kGroupY[3] = {82.0f, 158.0f, 82.0f};
+
+uint8_t choosePaletteIndex(uint8_t preferred, uint8_t nodeIndex) {
+  if (visual_config::kWarmAccentFrequency != 0 &&
+      (nodeIndex + 1U) % visual_config::kWarmAccentFrequency == 0) {
+    if (visual_config::kActivePalettePreset == visual_config::PalettePreset::DEEP_SPACE) {
+      return ((nodeIndex / visual_config::kWarmAccentFrequency) & 1U) ? 3 : 1;
+    }
+    return 3;
+  }
+  return preferred;
+}
 }
 
 void ConstellationEngine::begin(uint32_t seed) {
@@ -27,8 +38,9 @@ void ConstellationEngine::begin(uint32_t seed) {
   for (uint8_t group = 0; group < 3; ++group) {
     for (uint8_t local = 0; local < 5; ++local) {
       if (nodeCount_ >= visual_config::kMaxNodes) break;
-      const uint8_t palette = static_cast<uint8_t>((group + local / 2 + (random32() & 1U)) % visual_config::kPaletteSize);
-      const auto color = visual_config::kPalette[palette];
+      const uint8_t preferred = static_cast<uint8_t>((group + local / 2 + (random32() & 1U)) % 3U);
+      const uint8_t palette = choosePaletteIndex(preferred, nodeCount_);
+      const auto color = visual_config::paletteColor(palette);
       const float jitterX = (randomUnit() - 0.5f) * 7.0f;
       const float jitterY = (randomUnit() - 0.5f) * 7.0f;
       const float drift = visual_config::kMovementSpeed * (0.32f + randomUnit() * 0.42f);
@@ -49,8 +61,9 @@ void ConstellationEngine::begin(uint32_t seed) {
 
   // Unconnected field stars add depth without increasing graph density.
   for (uint8_t i = 0; i < visual_config::kAmbientStars && nodeCount_ < visual_config::kMaxNodes; ++i) {
-    const uint8_t palette = static_cast<uint8_t>((i + 2) % visual_config::kPaletteSize);
-    const auto color = visual_config::kPalette[palette];
+    const uint8_t preferred = static_cast<uint8_t>((i + 2) % 3U);
+    const uint8_t palette = choosePaletteIndex(preferred, nodeCount_);
+    const auto color = visual_config::paletteColor(palette);
     const float angle = randomUnit() * 2.0f * kPi;
     const float speed = visual_config::kMovementSpeed * (0.08f + randomUnit() * 0.14f);
     const float energy = 0.16f + randomUnit() * 0.20f;
@@ -83,8 +96,8 @@ void ConstellationEngine::begin(uint32_t seed) {
                      ? visual_config::kInitialParticles : visual_config::kMaxParticles;
   for (uint8_t i = 0; i < particleCount_; ++i) {
     const uint8_t edge = static_cast<uint8_t>((static_cast<uint16_t>(i) * connectionCount_) / particleCount_);
-    const uint8_t palette = static_cast<uint8_t>((i + 1) % visual_config::kPaletteSize);
-    const auto color = visual_config::kPalette[palette];
+    const uint8_t palette = nodes_[connections_[edge].sourceNode].paletteIndex;
+    const auto color = visual_config::paletteColor(palette);
     particles_[i] = {edge, randomUnit(), visual_config::kParticleSpeed * (0.7f + randomUnit() * 0.7f),
                      color, true};
   }

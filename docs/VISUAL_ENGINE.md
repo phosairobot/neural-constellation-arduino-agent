@@ -12,9 +12,9 @@ Normal mode runs a self-contained generative constellation. It does not depend o
 
 ## Luminous rendering
 
-Each node is drawn by the reusable `RenderEngine::drawLuminousStar` routine. It paints one-pixel radial bands from the outside inward, then a saturated colored inner shell, optional short diffraction rays for primary stars, and a near-white core. As intensity decreases toward the edge, the colored bands approach black. This gives a soft radial impression without relying on display readback or a native bloom shader.
+Each node is drawn by the reusable `RenderEngine::drawLuminousStar` routine. It paints one-pixel radial bands from the outside inward, then a saturated colored inner shell, optional short diffraction rays for primary stars, and a small bright core tinted toward white. It does not blend the whole star toward white. The inner halo keeps more of the selected palette hue; the outer halo is dimmer but has an intensity floor so RGB565 quantization is less likely to erase its color. This gives a soft radial impression without display readback or a native bloom shader.
 
-`RenderEngine::initializeRadialLookup` builds a fixed 17-entry exponential profile at startup using `exp(-falloff * distance²)`. Frame rendering uses integer radius steps and this lookup rather than per-pixel floating-point calculations. RGB565 still quantizes low-intensity colors, so very faint outer bands can disappear on the panel; the tuned intensity and gradual profile aim to leave a visible intermediate halo while keeping black space.
+`RenderEngine::initializeRadialLookup` builds a fixed 17-entry exponential profile at startup using `exp(-falloff * distance²)`. Frame rendering uses integer radius steps and this lookup rather than per-pixel transcendental calculations. `saturatedColor` adjusts palette chroma once per star, before RGB565 conversion. `scaledColor` then applies brightness uniformly to each channel; it does not introduce white. The core is the only layer mixed toward white. RGB565 still quantizes low-intensity channels, so the outer intensity floor and saturated palette colors help retain hue while leaving the background black.
 
 The renderer scales halo radius and brightness with node energy. A small, per-node phase and slightly different breathing rate prevent synchronized pulses. Breathing is restrained; energy and pulse do not change the simulation or connection lifecycle. Each particle uses the same routine at a small radius to read as a packet of light rather than a single hard pixel.
 
@@ -38,10 +38,19 @@ Edit `include/VisualConfig.h` for these initial 320 × 240 RGB565 values:
 | Unsynchronized pulse amplitude | 0.09 |
 | Connection brightness | 0.34 |
 | Particle glow / core brightness | 0.78 / 0.84 |
+| Color saturation | 1.12 |
+| Core whiteness (mix toward white) | 0.18 |
+| Inner halo intensity | 0.96 |
+| Outer halo intensity floor | 0.32 |
+| Global visual brightness | 1.00 |
+| Warm accent frequency | 1 per 9 scene nodes |
+| Active palette | `NEURAL_ENERGY` |
 | Diffraction effect | Disabled by default; `kEnableDiffraction` |
 | Diffraction brightness | 0.15 |
 
-The primary/secondary/background category sizes and brightness can be tuned independently. The 15 graph nodes are currently grouped in contiguous sets of five; index 2 within each group is the primary. Ambient nodes are the background stars. Diffraction remains off by default to preserve the restrained visual style.
+The primary/secondary/background category sizes and brightness can be tuned independently. Palette presets and exact RGB values are defined in `include/VisualConfig.h`; change `kActivePalettePreset` to select a preset. `COSMIC` uses blue, cyan, violet and cool white: `#387BFF`, `#00CFFF`, `#903DFF`, `#E2F0FF`. `NEURAL_ENERGY` uses electric blue, cyan, violet and amber: `#007BFF`, `#00E5FF`, `#B52BFF`, `#FFAD32`. `DEEP_SPACE` uses cyan, orange, violet and gold: `#00C9FF`, `#FF5830`, `#A855F7`, `#FFD166`. The active initial preset is `NEURAL_ENERGY`.
+
+Warm accents are assigned at the configured node interval (one per nine nodes by default), rather than rotating every star through the whole palette. The default preset uses amber for those accents. `DEEP_SPACE` alternates orange and gold accents; other stars use its cyan and violet. Traveling particles and connections inherit their source star's hue. This keeps most of the artwork cool-toned. Diffraction remains off by default.
 
 ## Buffering, memory, and performance
 
@@ -53,8 +62,10 @@ The radial lookup occupies 17 bytes in `RenderEngine`; the reported static RAM r
 |---|---:|---:|
 | Normal constellation | 62,572 bytes | 522,031 bytes |
 | Display diagnostics | 62,572 bytes | 520,543 bytes |
+| Normal constellation, chromatic refinement | 62,572 bytes | 522,523 bytes |
+| Display diagnostics, chromatic refinement | 62,572 bytes | 520,639 bytes |
 
-The prior reported builds were 62,556 bytes static RAM / 521,487 bytes flash in normal mode and 62,556 / 519,695 bytes in diagnostic mode. Static RAM does not include the optional sprite. Runtime free heap, actual sprite success, and render duration on the board have not been measured for the refined renderer.
+The immediately preceding refined renderer builds were 62,572 bytes static RAM / 522,031 bytes flash in normal mode and 62,572 / 520,543 bytes in diagnostic mode. Static RAM does not include the optional sprite. Runtime free heap, actual sprite success, and render duration on the board have not been measured for the refined renderer.
 
 The new pass makes roughly 180–210 small `fillCircle` calls in a typical frame, plus connections, cores and a single sprite push when buffering is available. The call count is bounded and there are no per-pixel transcendental operations, but the direct-render fallback may have higher bus overhead. `RenderEngine::stats()` continues to collect average and maximum render time; compare those values on hardware if available. The current build verifies resource accounting but cannot establish a 25 FPS physical result.
 
@@ -66,7 +77,7 @@ Normal mode is the default (`NC_DISPLAY_TEST_MODE=0`). Compile it with the works
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages ~/.platformio/penv/bin/pio run -e arduino_nano_esp32
 ```
 
-The renderer was rebuilt successfully on 2026-12-23 in normal mode at 62,572 bytes static RAM and 522,031 bytes flash. Diagnostic mode also built successfully at 62,572 bytes and 520,543 bytes. Diagnostics remain a separate compile-time path; no luminous-rendering calls are used by its RGB/boundary scene. The project owner has physically tested the refined constellation and confirmed that its visual appearance is significantly improved.
+The project owner physically validated and approved the current M02 appearance, including star size, glow, and the `NEURAL_ENERGY` palette. On 2026-12-23, normal mode compiled at 62,572 bytes static RAM / 522,523 bytes flash; diagnostic mode compiled at 62,572 bytes / 520,639 bytes. The compile-time diagnostic flag was restored to `0` afterward. M03 changes must preserve these visual qualities and are not yet physically validated.
 
 For physical comparison, upload the normal build only after connecting the board and confirming the port. The upload is a separate manual action:
 
@@ -83,7 +94,7 @@ Compare the displayed refinement with the prior observed version, which showed s
 5. Stars near edges remain clipped cleanly. Watch for tearing or flicker and record whether the sprite path is enabled if `RenderEngine::stats()` is observable.
 6. Check actual frame cadence against the 40 ms target. Record average/max render time and whether direct fallback was used if those stats can be observed.
 
-The project owner has confirmed the refined appearance was physically tested and is significantly improved. Sprite allocation status, actual cadence, render duration and flicker were not included in that confirmation and remain unverified.
+The project owner approved the current palette and glow appearance. Sprite allocation status, actual cadence, render duration and flicker remain unverified.
 
 ## Current limits
 

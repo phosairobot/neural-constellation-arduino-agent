@@ -38,17 +38,34 @@ constexpr float kRadialFalloff = 2.20f;
 constexpr float kPulseAmplitude = 0.09f;
 constexpr float kParticleGlow = 0.78f;
 constexpr float kParticleCoreBrightness = 0.84f;
+constexpr float kColorSaturation = 1.12f;
+constexpr float kCoreWhiteness = 0.18f;
+constexpr float kInnerHaloIntensity = 0.96f;
+constexpr float kOuterHaloIntensity = 0.32f;
+constexpr float kGlobalVisualBrightness = 1.00f;
+constexpr uint8_t kWarmAccentFrequency = 9; // one warm star per nine scene nodes
 constexpr bool kEnableDiffraction = false;
 constexpr float kDiffractionBrightness = 0.15f;
 constexpr uint8_t kMaxGlowRadius = 14;
 constexpr uint8_t kRadialLookupSteps = 16;
 
 struct RGB { uint8_t r, g, b; };
-constexpr RGB kPalette[] = {
-  {74, 139, 255},  // blue
-  {54, 220, 244},  // cyan
-  {144, 105, 255}, // violet
-  {204, 229, 255}, // cool white
-};
-constexpr uint8_t kPaletteSize = sizeof(kPalette) / sizeof(kPalette[0]);
+enum class PalettePreset : uint8_t { COSMIC, NEURAL_ENERGY, DEEP_SPACE };
+struct Palette { RGB colors[4]; };
+constexpr Palette kCosmicPalette = {{{0x38, 0x7B, 0xFF}, {0x00, 0xCF, 0xFF},
+                                     {0x90, 0x3D, 0xFF}, {0xE2, 0xF0, 0xFF}}};
+constexpr Palette kNeuralEnergyPalette = {{{0x00, 0x7B, 0xFF}, {0x00, 0xE5, 0xFF},
+                                           {0xB5, 0x2B, 0xFF}, {0xFF, 0xAD, 0x32}}};
+constexpr Palette kDeepSpacePalette = {{{0x00, 0xC9, 0xFF}, {0xFF, 0x58, 0x30},
+                                        {0xA8, 0x55, 0xF7}, {0xFF, 0xD1, 0x66}}};
+constexpr PalettePreset kActivePalettePreset = PalettePreset::NEURAL_ENERGY;
+constexpr Palette kActivePalette = kActivePalettePreset == PalettePreset::COSMIC
+    ? kCosmicPalette
+    : kActivePalettePreset == PalettePreset::DEEP_SPACE
+        ? kDeepSpacePalette : kNeuralEnergyPalette;
+constexpr uint8_t kPaletteSize = 4;
+
+inline RGB paletteColor(uint8_t index) {
+  return kActivePalette.colors[index % kPaletteSize];
+}
 }

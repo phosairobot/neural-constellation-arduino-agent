@@ -2,7 +2,7 @@
 
 ## Confirmed LCD configuration
 
-The project owner physically verified the ILI9341 module and wiring. The LCD foundation has since run on the Nano ESP32 and shown its centered title. The new constellation firmware still needs physical visual validation.
+The project owner physically verified the ILI9341 module and wiring. The LCD foundation has since run on the Nano ESP32 and shown its centered title. The owner has physically validated and approved the current M02 constellation appearance, including the `NEURAL_ENERGY` palette. M03 physics changes still require physical review.
 
 | LCD signal / setting | ESP32-S3 GPIO / value |
 |---|---:|
@@ -46,7 +46,7 @@ The diagnostic loop is nonblocking and uses elapsed time for animation. See [VIS
 
 ## Physical validation procedure
 
-The LCD wiring was physically verified by the owner, and the M01 centered title was reported running on the Nano ESP32. The M02 constellation firmware has compiled but still needs physical visual validation; do not treat the following checks as completed until performed on that firmware.
+The LCD wiring was physically verified by the owner, the M01 centered title was reported running on the Nano ESP32, and the current M02 star size, glow and `NEURAL_ENERGY` palette were physically approved. For M03, upload is intentionally a separate manual action. Review this checklist after an owner-authorized upload: observe whether clusters remain recognizable, stars move smoothly without jitter, temporary links appear and disappear gradually, node creation/removal fades cleanly, particles never jump to unrelated links, and the black background and M02 color hierarchy remain intact. Watch for overcrowding, flicker or tearing and compare cadence with the 40 ms render target. Keep M03 hardware validation pending until the owner reports results.
 
 From the project root on macOS, enable diagnostics, compile, and upload with:
 
@@ -71,5 +71,6 @@ Validation checklist:
 - RGB: confirm the first three full-screen phases are red, green, and blue, with no swapped channels or unexpected inversion.
 - Boundaries: verify the thin inset border and all four corner markers are visible without clipping or wrapping.
 - Animation: observe stars twinkle, particles move along connections, and nodes pulse smoothly after the color phases.
+- Chromatic refinement: verify blue, cyan, violet and amber stars remain distinguishable; most stars should remain cool-toned, with warm accents appearing occasionally. Check that the inner halo remains saturated, the outer halo is dim but colored, and only the small core is pale.
 - Flicker: watch for tearing, flashes, or full-screen instability during the black-background scene. The direct-draw path has not yet been assessed on-panel.
 - Frame timing: use a high-frame-rate camera to record the animated scene and inspect consecutive visible update intervals; the target is about 40 ms per frame (25 FPS). USB Serial is not needed by this renderer.

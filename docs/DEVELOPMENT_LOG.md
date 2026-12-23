@@ -91,3 +91,26 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - **Hardware validation:** Project owner reports physically testing the refined constellation and confirms its visual appearance is significantly improved. No firmware upload was performed during this task.
 - **Known limitations:** Runtime sprite allocation success, measured render duration/frame cadence, and flicker remain unverified. No new hardware performance claims are made.
 - **Next action:** M03 Graph Engine and Physics is recommended, but requires explicit owner authorization. No M03 work was started.
+
+### 2026-12-23 - M02 - Chromatic intensity and palette presets
+
+- **Objective:** Address owner feedback that the physically improved constellation still looked muted and its blue, cyan and violet hues were hard to distinguish.
+- **Implementation:** Added configurable `COSMIC`, `NEURAL_ENERGY` (default), and `DEEP_SPACE` palettes; saturation and global brightness controls; a limited core white tint; stronger inner halo and dimmer outer halo floor; and sparse warm accents. Particles inherit source-star color. Existing star dimensions, glow radii, animation, background, buffer path and frame pacing are preserved.
+- **Files modified:** `include/VisualConfig.h`, `src/ConstellationEngine.cpp`, `src/RenderEngine.cpp`, `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/DECISIONS.md`, `docs/HARDWARE.md`, `docs/VISUAL_ENGINE.md`, `docs/DEVELOPMENT_LOG.md`.
+- **Technical decisions:** Saturate palette RGB channels before brightness scaling and RGB565 conversion; mix only the small core toward white. Apply an outer halo intensity floor to retain chromatic presence after RGB565 quantization. Warm accents default to one per nine scene nodes.
+- **Build results:** Normal mode compiled successfully: 62,572 bytes static RAM and 522,523 bytes flash. Diagnostic mode compiled successfully: 62,572 bytes static RAM and 520,639 bytes flash. `platformio.ini` restored to `NC_DISPLAY_TEST_MODE=0`.
+- **Test results:** No automated tests are present or run. `git diff --check` passed.
+- **Hardware validation:** The previous refined rendering was owner-confirmed as significantly improved. The new chromatic balance has not yet been physically validated. No upload was performed.
+- **Known limitations:** RGB565 channel quantization and runtime display performance should be reviewed on the panel; sprite allocation, frame cadence, render duration and flicker remain unverified.
+- **Next action:** Physically review palette separation, saturated inner glow, dim colored outer glow, and sparse warm accents using `docs/VISUAL_ENGINE.md`. Do not start M03 without explicit authorization.
+
+### 2026-12-23 - M02 - Owner approval and baseline finalization
+
+- **Objective:** Record owner physical approval of the completed M02 appearance and establish a committed visual baseline before M03.
+- **Implementation:** Recorded the owner's approval of star size, glow, and the `NEURAL_ENERGY` palette. Preserved the current visual configuration and recorded the latest successful normal and diagnostic build sizes.
+- **Files modified:** `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/HARDWARE.md`, `docs/VISUAL_ENGINE.md`, `docs/DECISIONS.md`, `docs/DEVELOPMENT_LOG.md`.
+- **Build results:** Latest M02 baseline results: normal 62,572 bytes static RAM / 522,523 bytes flash; diagnostic 62,572 bytes / 520,639 bytes.
+- **Test results:** No tests run; no source behavior changed during this documentation finalization.
+- **Hardware validation:** Owner confirms physical validation and approval of star size, glow and `NEURAL_ENERGY` color palette.
+- **Known limitations:** Runtime sprite allocation, frame cadence, render duration and flicker are still unmeasured.
+- **Next action:** Begin the explicitly authorized M03 graph and physics implementation. Keep its physical validation pending.

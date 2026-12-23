@@ -12,7 +12,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 - Implementation: **COMPLETED; luminous visual refinement preserved**
 - Compilation: **VERIFIED** in normal and diagnostic build modes (2026-12-23)
-- Physical visual validation: **OWNER CONFIRMED** the refined constellation was physically tested and its appearance is significantly improved.
+- Physical visual validation: **OWNER APPROVED** the refined M02 visualization, including star size, glow, and the `NEURAL_ENERGY` palette.
 - Runtime sprite allocation, measured frame cadence/render duration and flicker are still unverified performance details.
 
 M03 Graph Engine and Physics is the next recommended milestone and requires separate owner authorization before work begins.
@@ -23,6 +23,7 @@ M03 Graph Engine and Physics is the next recommended milestone and requires sepa
 - Visual state is held in fixed-capacity arrays. Positions use a reproducible seed; animation uses bounded delta time and a 40 ms frame target.
 - The normal renderer tries one internal-RAM RGB565 sprite and falls back to direct drawing if the free-heap reserve check or allocation fails.
 - The renderer now draws three primary focal stars, secondary cluster stars and dim background stars with an exponential radial glow, near-white cores and unsynchronized energy-driven breathing.
+- The active `NEURAL_ENERGY` palette uses saturated RGB565-aware halos, a limited white tint on the small core, and one warm accent per nine scene nodes. `COSMIC` and `DEEP_SPACE` presets are also configurable.
 - `NC_DISPLAY_TEST_MODE=0` is the current default. Diagnostic mode preserves the RGB test screens and display animation.
 - The verified LCD hardware configuration is unchanged.
 
@@ -31,7 +32,7 @@ M03 Graph Engine and Physics is the next recommended milestone and requires sepa
 - M01's centered Neural Constellation title has run on the Arduino Nano ESP32 and LCD, as reported by the project owner.
 - M02 normal and diagnostic firmware configurations compiled with PlatformIO and LovyanGFX 1.3.1.
 - The previous constellation rendering was physically displayed. Owner feedback: stars and connections were visible, but stars looked too small and point-like, glow was not perceptible, and the composition looked like connected dots.
-- The project owner subsequently physically tested the refined renderer and confirmed its visual appearance is significantly improved. This validates the appearance refinement; the owner did not report measured runtime performance or sprite allocation results.
+- The project owner physically validated and approved the current refined renderer, including star size, glow, and the `NEURAL_ENERGY` palette. Runtime performance and sprite allocation were not reported as measured.
 - No automated tests exist in the current repository. `test/README` is PlatformIO's placeholder; no test source files are present.
 
 ## Latest M02 build results
@@ -42,12 +43,14 @@ Board: Arduino Nano ESP32. Display library: LovyanGFX 1.3.1. Diagnostics are dis
 |---|---:|---:|
 | Normal constellation, refined renderer | 62,572 bytes | 522,031 bytes |
 | Display diagnostics, refined renderer | 62,572 bytes | 520,543 bytes |
+| Normal constellation, owner-approved M02 baseline | 62,572 bytes | 522,523 bytes |
+| Display diagnostics, owner-approved M02 baseline | 62,572 bytes | 520,639 bytes |
 
 For comparison, the prior reported builds used 62,556 bytes static RAM and 521,487 bytes flash in normal mode, and 62,556 bytes static RAM and 519,695 bytes flash in diagnostic mode. The radial lookup adds 16 bytes of reported static RAM. These are build-time static figures, not runtime free-heap measurements.
 
 The normal build may conditionally allocate a 320 × 240 RGB565 sprite: 153,600 bytes of pixel storage. It requires a 48 KiB free-heap reserve beyond the sprite size, uses internal RAM only, checks allocation, and has a direct-render fallback. PlatformIO's static RAM figure does not include that runtime allocation.
 
-Both configurations were rebuilt successfully during this task. `platformio.ini` is restored to diagnostics off; the ignored `.pio` firmware artifact is from the last successful diagnostics-on build. Rebuild before uploading so the artifact matches the selected build flag.
+Both configurations compiled successfully for the owner-approved M02 baseline. `platformio.ini` is restored to diagnostics off; the ignored `.pio` firmware artifact is from the last successful diagnostics-on build. Rebuild before uploading so the artifact matches the selected build flag.
 
 ## Known limitations and pending validation
 
@@ -79,7 +82,7 @@ Both configurations were rebuilt successfully during this task. `platformio.ini`
 
 ## Next recommended task
 
-Begin M03 Graph Engine and Physics only after explicit owner authorization. M02 is complete; its unmeasured runtime buffering and performance metrics may be recorded during later authorized hardware work.
+Implement M03 Graph Engine and Physics as currently authorized. Preserve the owner-approved M02 rendering and keep M03 physical validation pending until owner confirmation.
 
 ## Repository and history inspection
 

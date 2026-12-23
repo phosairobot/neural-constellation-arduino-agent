@@ -21,8 +21,8 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Deliverables:** Persistent stars, connections and particles; RGB565 rendering; conditional sprite buffering with fallback; bounded visual state; configurable visual parameters.
 - **Acceptance criteria:** Normal and diagnostic modes compile; bounded scene animates without external events, blocking delays or per-frame allocation; physical appearance is checked on display. The optional buffer allocation and fallback are bounded and checked in firmware; runtime allocation, cadence and flicker remain measured-performance follow-ups.
 - **Implementation status:** COMPLETED; luminous rendering refinement retained.
-- **Compilation status:** VERIFIED in normal and diagnostic modes on 2026-12-23.
-- **Hardware validation status:** OWNER CONFIRMED the refined constellation was physically tested and its visual appearance is significantly improved. Runtime sprite allocation, frame timing and flicker remain unverified.
+- **Compilation status:** VERIFIED in normal and diagnostic modes for the owner-approved baseline (62,572 bytes RAM / 522,523 bytes flash normal; 62,572 / 520,639 diagnostic; 2026-12-23).
+- **Hardware validation status:** OWNER APPROVED the physical M02 visualization, including star size, glow and `NEURAL_ENERGY` palette. Runtime sprite allocation, frame timing and flicker remain unverified.
 
 ## M03 - Graph Engine and Physics
 
@@ -30,9 +30,9 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Dependencies:** M02 completed; explicit owner authorization to start M03.
 - **Deliverables:** Dynamic graph management; node and connection lifecycle; cluster relationships; force-directed physics; attraction and repulsion; energy decay; stable animation.
 - **Acceptance criteria:** Bounded graph lifecycle and stable movement are validated in repeatable runs; no out-of-range references or blocking animation.
-- **Implementation status:** PLANNED.
-- **Compilation status:** NOT STARTED.
-- **Hardware validation status:** NOT STARTED.
+- **Implementation status:** IN PROGRESS.
+- **Compilation status:** NOT YET VERIFIED.
+- **Hardware validation status:** PENDING owner review; no M03 firmware upload has been performed.
 
 ## M04 - Event Engine
 

@@ -22,9 +22,30 @@ constexpr uint32_t kHeapReserveAfterSprite = 48 * 1024;
 uint16_t scaledColor(visual_config::RGB color, float brightness) {
   if (brightness < 0.0f) brightness = 0.0f;
   if (brightness > 1.0f) brightness = 1.0f;
+  brightness *= visual_config::kGlobalVisualBrightness;
+  if (brightness > 1.0f) brightness = 1.0f;
   return lgfx::color565(static_cast<uint8_t>(color.r * brightness),
                         static_cast<uint8_t>(color.g * brightness),
                         static_cast<uint8_t>(color.b * brightness));
+}
+
+visual_config::RGB saturatedColor(visual_config::RGB color) {
+  const float luminance = 0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b;
+  float r = luminance + (color.r - luminance) * visual_config::kColorSaturation;
+  float g = luminance + (color.g - luminance) * visual_config::kColorSaturation;
+  float b = luminance + (color.b - luminance) * visual_config::kColorSaturation;
+  if (r < 0.0f) r = 0.0f; else if (r > 255.0f) r = 255.0f;
+  if (g < 0.0f) g = 0.0f; else if (g > 255.0f) g = 255.0f;
+  if (b < 0.0f) b = 0.0f; else if (b > 255.0f) b = 255.0f;
+  return {static_cast<uint8_t>(r + 0.5f), static_cast<uint8_t>(g + 0.5f),
+          static_cast<uint8_t>(b + 0.5f)};
+}
+
+visual_config::RGB tintedCore(visual_config::RGB color) {
+  const float white = visual_config::kCoreWhiteness;
+  return {static_cast<uint8_t>(color.r + (255.0f - color.r) * white + 0.5f),
+          static_cast<uint8_t>(color.g + (255.0f - color.g) * white + 0.5f),
+          static_cast<uint8_t>(color.b + (255.0f - color.b) * white + 0.5f)};
 }
 }
 
@@ -159,7 +180,7 @@ void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
     const StarNode& from = nodes[edge.sourceNode];
     const StarNode& to = nodes[edge.destinationNode];
     if (!from.active || !to.active) continue;
-    const auto color = visual_config::kPalette[i % visual_config::kPaletteSize];
+    const auto color = saturatedColor(visual_config::paletteColor(from.paletteIndex));
     const float brightness = edge.energy * visual_config::kConnectionBrightness * fade;
     canvas.drawLine(static_cast<int32_t>(from.position.x), static_cast<int32_t>(from.position.y),
                     static_cast<int32_t>(to.position.x), static_cast<int32_t>(to.position.y),
@@ -247,6 +268,8 @@ void RenderEngine::drawLuminousStar(lgfx::LovyanGFX& canvas, int32_t x, int32_t 
   const float energyScale = 0.72f + 0.28f * energy;
   const float haloScale = glowIntensity * energyScale * pulse * fade;
   const float radiusScale = 0.78f + 0.22f * energy + 0.035f * breath;
+  const visual_config::RGB haloColor = saturatedColor(color);
+  const visual_config::RGB coreColor = tintedCore(color);
   uint8_t activeGlowRadius = static_cast<uint8_t>(glowRadius * radiusScale + 0.5f);
   if (activeGlowRadius < coreRadius) activeGlowRadius = coreRadius;
   if (activeGlowRadius > glowRadius) activeGlowRadius = glowRadius;
@@ -256,24 +279,26 @@ void RenderEngine::drawLuminousStar(lgfx::LovyanGFX& canvas, int32_t x, int32_t 
   for (int32_t radius = activeGlowRadius; radius > coreRadius; --radius) {
     const uint8_t lookupIndex = static_cast<uint8_t>(
         (radius * visual_config::kRadialLookupSteps + activeGlowRadius / 2) / activeGlowRadius);
-    const float radial = radialLookup_[lookupIndex] / 255.0f;
-    canvas.fillCircle(x, y, radius, scaledColor(color, haloScale * radial));
+    const float falloff = radialLookup_[lookupIndex] / 255.0f;
+    const float radial = visual_config::kOuterHaloIntensity +
+        (visual_config::kInnerHaloIntensity - visual_config::kOuterHaloIntensity) * falloff;
+    canvas.fillCircle(x, y, radius, scaledColor(haloColor, haloScale * radial));
   }
 
-  // A saturated inner shell and a near-white core hold their shape on RGB565.
-  const float innerBrightness = haloScale * 0.96f;
+  // A saturated inner shell and a small bright tinted core retain hue on RGB565.
+  const float innerBrightness = haloScale * visual_config::kInnerHaloIntensity;
   uint8_t innerRadius = static_cast<uint8_t>(coreRadius + 1U);
   if (innerRadius > activeGlowRadius) innerRadius = activeGlowRadius;
-  canvas.fillCircle(x, y, innerRadius, scaledColor(color, innerBrightness));
+  canvas.fillCircle(x, y, innerRadius, scaledColor(haloColor, innerBrightness));
   if (primary && visual_config::kEnableDiffraction && activeGlowRadius > coreRadius + 2) {
     const uint8_t rayLength = static_cast<uint8_t>(activeGlowRadius / 3U);
-    const uint16_t rayColor = scaledColor(color, visual_config::kDiffractionBrightness * haloScale);
+    const uint16_t rayColor = scaledColor(haloColor, visual_config::kDiffractionBrightness * haloScale);
     canvas.drawFastHLine(x - rayLength, y, rayLength * 2 + 1, rayColor);
     canvas.drawFastVLine(x, y - rayLength, rayLength * 2 + 1, rayColor);
   }
   const float coreScale = coreBrightness * (0.74f + 0.26f * energy) *
                           (1.0f + visual_config::kPulseAmplitude * 0.30f * breath) * fade;
-  canvas.fillCircle(x, y, coreRadius, scaledColor({255, 250, 238}, coreScale));
+  canvas.fillCircle(x, y, coreRadius, scaledColor(coreColor, coreScale));
 }
 
 void RenderEngine::updateStats(uint32_t nowMs, uint32_t renderUs) {

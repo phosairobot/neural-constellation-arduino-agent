@@ -89,3 +89,11 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Decision:** Keep the user-facing display atmospheric and generative; keep performance counters and diagnostics separate from the artwork.
 - **Rationale:** A dashboard would conflict with the project's visual identity.
 - **Consequences:** Diagnostics remain optional and should not become normal-mode overlays.
+
+## ADR-012: Configurable saturated color presets
+
+- **Status:** Accepted; implemented and owner-approved physically
+- **Context:** Owner feedback on the physically validated glow renderer reported muted and insufficiently distinct star colors.
+- **Decision:** Keep the small bright core, limit its white tint, preserve saturation in inner and outer halo bands through RGB565 conversion, and offer `COSMIC`, `NEURAL_ENERGY`, and `DEEP_SPACE` compile-time palette presets. Use `NEURAL_ENERGY` by default and apply warm accents sparsely.
+- **Rationale:** Distinct palette hues should survive the panel's RGB565 quantization without changing star geometry, animation, black background, or the renderer's bounded drawing path.
+- **Consequences:** Preserve the approved palette and color treatment during M03. Palette changes remain separate from LCD hardware and backlight settings.
