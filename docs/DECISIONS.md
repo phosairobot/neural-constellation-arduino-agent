@@ -1,0 +1,91 @@
+# Architecture decisions
+
+Lightweight decision records. A future design decision marked **Accepted (planned)** is an agreed direction, not evidence that the component is implemented.
+
+## ADR-001: Arduino Nano ESP32 as current hardware target
+
+- **Status:** Accepted; current target
+- **Context:** The confirmed LCD configuration is integrated and compiled for the Nano ESP32 PlatformIO board target.
+- **Decision:** Use `arduino_nano_esp32` as the current firmware target.
+- **Rationale:** It is the project owner's current board and the M01/M02 builds target it.
+- **Consequences:** Keep other board targets out of scope until requested; verify physical board details rather than extrapolating.
+
+## ADR-002: LovyanGFX as the LCD driver library
+
+- **Status:** Accepted; implemented
+- **Context:** The owner supplied and verified an ILI9341 configuration using LovyanGFX.
+- **Decision:** Use LovyanGFX 1.3.1 behind `DisplayDriver`.
+- **Rationale:** It matches the verified bus and panel configuration and supports RGB565 drawing and sprites.
+- **Consequences:** UI rendering uses its drawing API; library version is pinned in PlatformIO.
+
+## ADR-003: Preserve verified LCD hardware configuration
+
+- **Status:** Accepted; implemented
+- **Context:** LCD wiring and bus settings are owner-verified and already run on the board.
+- **Decision:** Keep the verified SPI2 host, 40 MHz write and 16 MHz read settings, GPIO48 SCLK, GPIO38 MOSI, GPIO17 DC, GPIO21 CS, GPIO18 reset, no MISO and disabled display readback. Do not assign a backlight PWM GPIO.
+- **Rationale:** A working physical hardware baseline is more valuable than speculative changes.
+- **Consequences:** Changes to these values require explicit owner approval; no LED ring GPIO may be inferred.
+
+## ADR-004: Separate hardware, visual state and rendering
+
+- **Status:** Accepted; implemented for M01/M02
+- **Context:** The verified panel configuration should remain independent from visual generation.
+- **Decision:** `DisplayDriver`/`BoardDisplayConfig` own display hardware, `ConstellationEngine` owns visual state and updates, and `RenderEngine` owns rendering.
+- **Rationale:** This keeps visual simulation testable and protects working hardware setup.
+- **Consequences:** Future graph and event modules should feed visual state through clear interfaces rather than configure the panel.
+
+## ADR-005: Use bounded data structures
+
+- **Status:** Accepted; implemented for current visual state
+- **Context:** Embedded memory is limited and predictable resource use is required.
+- **Decision:** Use fixed arrays with configured limits for nodes, connections and particles, and check indexes.
+- **Rationale:** Bounds are inspectable and avoid uncontrolled runtime growth.
+- **Consequences:** Future dynamic event/graph input must have explicit limits and safe overflow behavior.
+
+## ADR-006: Prefer non-blocking execution
+
+- **Status:** Accepted; implemented for current renderer
+- **Context:** Animation must remain responsive and can later coexist with integrations.
+- **Decision:** Use millis-based frame pacing and delta-time updates; do not use blocking delays in animation paths.
+- **Rationale:** Animation cadence and future event handling should not be stalled by waits.
+- **Consequences:** Future I/O and LED effects must also be incremental or asynchronous.
+
+## ADR-007: Conditional RGB565 sprite with rendering fallback
+
+- **Status:** Accepted; implemented
+- **Context:** Full-screen buffering can reduce flicker but consumes 153,600 bytes for this display.
+- **Decision:** At startup, conditionally attempt one internal-RAM 320 × 240 RGB565 sprite after a heap-reserve check; check allocation and fall back to direct drawing.
+- **Rationale:** It improves the buffered path without assuming PSRAM or making startup depend on allocation success.
+- **Consequences:** Physical flicker and actual sprite allocation still need validation; fallback may show tearing.
+
+## ADR-008: Develop incrementally through explicit milestones
+
+- **Status:** Accepted
+- **Context:** The project combines firmware, host integrations and unverified peripherals.
+- **Decision:** Track M01–M10 with separate implementation, compile and hardware statuses; agents stop after the requested milestone.
+- **Rationale:** Small verified steps preserve the working baseline and make handoffs clear.
+- **Consequences:** No agent starts a later milestone without explicit user authorization.
+
+## ADR-009: Privacy-preserving AI event metadata
+
+- **Status:** Accepted (planned; not implemented)
+- **Context:** Future provider adapters may observe sensitive prompts, code and local activity.
+- **Decision:** Collect only the minimum normalized metadata needed for visualization; do not capture or expose prompts, source text, credentials or file contents.
+- **Rationale:** The art needs event category/state, not user work content.
+- **Consequences:** Provider adapters require review of official mechanisms and data minimization before implementation.
+
+## ADR-010: Python collector as the sole owner of USB Serial
+
+- **Status:** Accepted (planned; not implemented)
+- **Context:** Future integrations need a single reliable path to firmware.
+- **Decision:** The planned Python collector owns USB Serial; provider adapters communicate through the collector rather than opening the port.
+- **Rationale:** One owner can serialize events, reconnect and enforce bounded buffering.
+- **Consequences:** Firmware protocol and host collector must be designed together; there is no such collector or protocol in the current repository.
+
+## ADR-011: Generative art instead of a monitoring dashboard
+
+- **Status:** Accepted
+- **Context:** The project is named Neural Constellation and aims to express activity as an ambient visual work.
+- **Decision:** Keep the user-facing display atmospheric and generative; keep performance counters and diagnostics separate from the artwork.
+- **Rationale:** A dashboard would conflict with the project's visual identity.
+- **Consequences:** Diagnostics remain optional and should not become normal-mode overlays.

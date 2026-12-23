@@ -1,0 +1,45 @@
+# PlatformIO generated builds, dependencies, and local cache/state.
+/.pio/
+
+# Local editor state. Keep only the shared extension recommendation.
+/.vscode/*
+!/.vscode/extensions.json
+
+# Python virtual environments and bytecode/cache.
+**/.venv/
+**/venv/
+**/env/
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+
+# Temporary files and operating-system metadata.
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.log
+*~
+.DS_Store
+
+# Local environment files, credentials, and private key material.
+.env
+.env.*
+!.env.example
+credentials.json
+credentials.*.json
+*-credentials.json
+service-account*.json
+secrets.json
+secrets.*
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
