@@ -8,19 +8,21 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M02 - Constellation Visual Engine**
+**M02 - Constellation Visual Engine: COMPLETED**
 
-- Implementation: **IMPLEMENTED**
-- Compilation: **VERIFIED** in both normal and diagnostic build modes
-- Physical visual validation: **PENDING**
+- Implementation: **COMPLETED; luminous visual refinement preserved**
+- Compilation: **VERIFIED** in normal and diagnostic build modes (2026-12-23)
+- Physical visual validation: **OWNER CONFIRMED** the refined constellation was physically tested and its appearance is significantly improved.
+- Runtime sprite allocation, measured frame cadence/render duration and flicker are still unverified performance details.
 
-M01 LCD Foundation is the last completed milestone. Complete M02 physical validation or explicitly acknowledge it is pending before starting M03.
+M03 Graph Engine and Physics is the next recommended milestone and requires separate owner authorization before work begins.
 
 ## Latest implementation summary
 
 - Normal mode renders a standalone animated scene with 15 connected stars in three groups, 12 ambient stars, 20 connections and 12 moving particles.
 - Visual state is held in fixed-capacity arrays. Positions use a reproducible seed; animation uses bounded delta time and a 40 ms frame target.
 - The normal renderer tries one internal-RAM RGB565 sprite and falls back to direct drawing if the free-heap reserve check or allocation fails.
+- The renderer now draws three primary focal stars, secondary cluster stars and dim background stars with an exponential radial glow, near-white cores and unsynchronized energy-driven breathing.
 - `NC_DISPLAY_TEST_MODE=0` is the current default. Diagnostic mode preserves the RGB test screens and display animation.
 - The verified LCD hardware configuration is unchanged.
 
@@ -28,7 +30,8 @@ M01 LCD Foundation is the last completed milestone. Complete M02 physical valida
 
 - M01's centered Neural Constellation title has run on the Arduino Nano ESP32 and LCD, as reported by the project owner.
 - M02 normal and diagnostic firmware configurations compiled with PlatformIO and LovyanGFX 1.3.1.
-- The latest constellation firmware has **not** been physically validated on the display.
+- The previous constellation rendering was physically displayed. Owner feedback: stars and connections were visible, but stars looked too small and point-like, glow was not perceptible, and the composition looked like connected dots.
+- The project owner subsequently physically tested the refined renderer and confirmed its visual appearance is significantly improved. This validates the appearance refinement; the owner did not report measured runtime performance or sprite allocation results.
 - No automated tests exist in the current repository. `test/README` is PlatformIO's placeholder; no test source files are present.
 
 ## Latest M02 build results
@@ -37,17 +40,20 @@ Board: Arduino Nano ESP32. Display library: LovyanGFX 1.3.1. Diagnostics are dis
 
 | Build mode | Static RAM | Flash |
 |---|---:|---:|
-| Normal constellation | 62,556 bytes | 521,487 bytes |
-| Display diagnostics | 62,556 bytes | 519,695 bytes |
+| Normal constellation, refined renderer | 62,572 bytes | 522,031 bytes |
+| Display diagnostics, refined renderer | 62,572 bytes | 520,543 bytes |
+
+For comparison, the prior reported builds used 62,556 bytes static RAM and 521,487 bytes flash in normal mode, and 62,556 bytes static RAM and 519,695 bytes flash in diagnostic mode. The radial lookup adds 16 bytes of reported static RAM. These are build-time static figures, not runtime free-heap measurements.
 
 The normal build may conditionally allocate a 320 × 240 RGB565 sprite: 153,600 bytes of pixel storage. It requires a 48 KiB free-heap reserve beyond the sprite size, uses internal RAM only, checks allocation, and has a direct-render fallback. PlatformIO's static RAM figure does not include that runtime allocation.
 
-At this documentation update, `platformio.ini` is restored to diagnostics off, while the ignored `.pio` firmware artifact is from the last successful diagnostics-on build. Rebuild before uploading so the artifact matches the selected build flag.
+Both configurations were rebuilt successfully during this task. `platformio.ini` is restored to diagnostics off; the ignored `.pio` firmware artifact is from the last successful diagnostics-on build. Rebuild before uploading so the artifact matches the selected build flag.
 
 ## Known limitations and pending validation
 
-- M02 visual quality, sprite allocation success, measured frame rate and flicker have not been checked on physical hardware.
-- Direct-render fallback may show tearing or flicker.
+- Physical visual quality of the refined M02 artwork is owner-confirmed as significantly improved.
+- Runtime sprite allocation success, measured frame rate/render duration and flicker have not been checked or measured on physical hardware.
+- The direct-render fallback uses the same radial drawing routine and may be slower or show tearing/flicker; no board-side timing was measured for this refinement.
 - The graph is static: no dynamic topology or force-directed physics.
 - No event input, USB Serial protocol, Python collector, agent integration or LED effects are implemented.
 - LED ring model, wiring and GPIO remain unconfirmed. No LED GPIO is assigned.
@@ -73,7 +79,7 @@ At this documentation update, `platformio.ini` is restored to diagnostics off, w
 
 ## Next recommended task
 
-Complete the M02 physical validation checklist in `docs/VISUAL_ENGINE.md` and record the actual sprite status, observed rendering, cadence and flicker. If physical validation is not available, explicitly acknowledge that status before requesting authorization to begin **M03 - Graph Engine and Physics**. Do not start M03 automatically.
+Begin M03 Graph Engine and Physics only after explicit owner authorization. M02 is complete; its unmeasured runtime buffering and performance metrics may be recorded during later authorized hardware work.
 
 ## Repository and history inspection
 

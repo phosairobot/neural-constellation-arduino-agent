@@ -49,6 +49,7 @@ void RenderEngine::begin(uint32_t nowMs, uint32_t seed) {
   animationTime_ = 0.0f;
   stats_ = RenderStats{};
   constellation_.begin(seed);
+  initializeRadialLookup();
   stats_.activeNodes = constellation_.activeNodeCount();
   stats_.activeConnections = constellation_.activeConnectionCount();
   stats_.activeParticles = constellation_.activeParticleCount();
@@ -165,7 +166,7 @@ void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
                     scaledColor(color, brightness));
   }
 
-  // Small traveling lights sit above the line layer and below the star cores.
+  // Traveling lights are rendered as tiny luminous packets over the quiet lines.
   for (uint8_t i = 0; i < constellation_.particleCount(); ++i) {
     const TravelingParticle& particle = particles[i];
     if (!particle.active || particle.connectionIndex >= constellation_.connectionCount()) continue;
@@ -176,24 +177,103 @@ void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
     const StarNode& to = nodes[edge.destinationNode];
     const int32_t x = static_cast<int32_t>(from.position.x + (to.position.x - from.position.x) * particle.progress);
     const int32_t y = static_cast<int32_t>(from.position.y + (to.position.y - from.position.y) * particle.progress);
-    canvas.drawPixel(x, y, scaledColor(particle.color, 0.92f * fade));
+    drawLuminousStar(canvas, x, y, particle.color, 1.0f,
+                     1, 3, visual_config::kParticleGlow,
+                     visual_config::kParticleCoreBrightness,
+                     static_cast<uint8_t>(i * 37U), fade, false);
   }
 
-  // A tiny two-pixel halo and a sharp core avoid large filled shapes.
+  // The initial graph is stored in three contiguous five-node groups. One
+  // node in each group is the focal star; the remaining graph nodes support it.
   for (uint8_t i = 0; i < constellation_.nodeCount(); ++i) {
     const StarNode& node = nodes[i];
     if (!node.active) continue;
     const int32_t x = static_cast<int32_t>(node.position.x + 0.5f);
     const int32_t y = static_cast<int32_t>(node.position.y + 0.5f);
-    const float glow = (0.10f + node.energy * 0.22f) * fade;
-    const float breathing = 0.86f + 0.14f * sinf(animationTime_ * 0.72f + node.pulsePhase);
-    canvas.fillCircle(x, y, 2, scaledColor(node.color, glow));
-    const float core = (0.42f + node.energy * 0.48f) * breathing * fade;
-    canvas.drawPixel(x, y, scaledColor(node.color, core));
-    if (node.radius > 1.15f && node.energy > 0.53f) {
-      canvas.drawPixel(x + 1, y, scaledColor(node.color, core * 0.55f));
-    }
+    const bool background = i >= visual_config::kGraphNodes;
+    const bool primary = !background && (i % 5U) == 2U;
+    const uint8_t coreRadius = background ? visual_config::kBackgroundCoreRadius
+                               : primary ? visual_config::kPrimaryCoreRadius
+                                         : visual_config::kSecondaryCoreRadius;
+    const uint8_t glowRadius = background ? visual_config::kBackgroundGlowRadius
+                               : primary ? visual_config::kPrimaryGlowRadius
+                                         : visual_config::kSecondaryGlowRadius;
+    const float glowIntensity = background ? visual_config::kBackgroundGlowIntensity
+                                 : primary ? visual_config::kPrimaryGlowIntensity
+                                           : visual_config::kSecondaryGlowIntensity;
+    const float coreBrightness = background ? visual_config::kBackgroundCoreBrightness
+                                  : primary ? visual_config::kPrimaryCoreBrightness
+                                            : visual_config::kSecondaryCoreBrightness;
+    drawLuminousStar(canvas, x, y, node.color, node.energy, coreRadius,
+                     glowRadius, glowIntensity, coreBrightness,
+                     node.paletteIndex * 53U + i * 19U, fade, primary);
   }
+}
+
+void RenderEngine::initializeRadialLookup() {
+  for (uint8_t step = 0; step <= visual_config::kRadialLookupSteps; ++step) {
+    const float t = static_cast<float>(step) / visual_config::kRadialLookupSteps;
+    const float intensity = expf(-visual_config::kRadialFalloff * t * t);
+    radialLookup_[step] = static_cast<uint8_t>(intensity * 255.0f + 0.5f);
+  }
+}
+
+void RenderEngine::drawLuminousStar(lgfx::LovyanGFX& canvas, int32_t x, int32_t y,
+                                    visual_config::RGB color, float energy,
+                                    uint8_t coreRadius, uint8_t glowRadius,
+                                    float glowIntensity, float coreBrightness,
+                                    uint8_t phase, float fade, bool primary) {
+  if (energy < 0.0f) energy = 0.0f;
+  if (energy > 1.0f) energy = 1.0f;
+  if (fade < 0.0f) fade = 0.0f;
+  if (fade > 1.0f) fade = 1.0f;
+  if (glowRadius > visual_config::kMaxGlowRadius) glowRadius = visual_config::kMaxGlowRadius;
+  if (glowRadius < coreRadius) glowRadius = coreRadius;
+
+  // Clip the radial extent explicitly so even the direct-draw path never
+  // submits an off-screen circle to the panel driver.
+  if (x < 0 || x >= kCanvasWidth || y < 0 || y >= kCanvasHeight) return;
+  int32_t edgeDistance = x;
+  if (kCanvasWidth - 1 - x < edgeDistance) edgeDistance = kCanvasWidth - 1 - x;
+  if (y < edgeDistance) edgeDistance = y;
+  if (kCanvasHeight - 1 - y < edgeDistance) edgeDistance = kCanvasHeight - 1 - y;
+  if (glowRadius > edgeDistance) glowRadius = static_cast<uint8_t>(edgeDistance);
+  if (coreRadius > glowRadius) coreRadius = glowRadius;
+
+  // Every star has its own phase and a slightly different breathing rate.
+  const float localPhase = static_cast<float>(phase) * 0.071f;
+  const float breath = sinf(animationTime_ * (0.31f + (phase % 7U) * 0.017f) + localPhase);
+  const float pulse = 1.0f + visual_config::kPulseAmplitude * breath;
+  const float energyScale = 0.72f + 0.28f * energy;
+  const float haloScale = glowIntensity * energyScale * pulse * fade;
+  const float radiusScale = 0.78f + 0.22f * energy + 0.035f * breath;
+  uint8_t activeGlowRadius = static_cast<uint8_t>(glowRadius * radiusScale + 0.5f);
+  if (activeGlowRadius < coreRadius) activeGlowRadius = coreRadius;
+  if (activeGlowRadius > glowRadius) activeGlowRadius = glowRadius;
+
+  // Nested one-pixel radial bands use a startup-built exponential lookup.
+  // No per-pixel floating point, readback, or frame-time allocation is needed.
+  for (int32_t radius = activeGlowRadius; radius > coreRadius; --radius) {
+    const uint8_t lookupIndex = static_cast<uint8_t>(
+        (radius * visual_config::kRadialLookupSteps + activeGlowRadius / 2) / activeGlowRadius);
+    const float radial = radialLookup_[lookupIndex] / 255.0f;
+    canvas.fillCircle(x, y, radius, scaledColor(color, haloScale * radial));
+  }
+
+  // A saturated inner shell and a near-white core hold their shape on RGB565.
+  const float innerBrightness = haloScale * 0.96f;
+  uint8_t innerRadius = static_cast<uint8_t>(coreRadius + 1U);
+  if (innerRadius > activeGlowRadius) innerRadius = activeGlowRadius;
+  canvas.fillCircle(x, y, innerRadius, scaledColor(color, innerBrightness));
+  if (primary && visual_config::kEnableDiffraction && activeGlowRadius > coreRadius + 2) {
+    const uint8_t rayLength = static_cast<uint8_t>(activeGlowRadius / 3U);
+    const uint16_t rayColor = scaledColor(color, visual_config::kDiffractionBrightness * haloScale);
+    canvas.drawFastHLine(x - rayLength, y, rayLength * 2 + 1, rayColor);
+    canvas.drawFastVLine(x, y - rayLength, rayLength * 2 + 1, rayColor);
+  }
+  const float coreScale = coreBrightness * (0.74f + 0.26f * energy) *
+                          (1.0f + visual_config::kPulseAmplitude * 0.30f * breath) * fade;
+  canvas.fillCircle(x, y, coreRadius, scaledColor({255, 250, 238}, coreScale));
 }
 
 void RenderEngine::updateStats(uint32_t nowMs, uint32_t renderUs) {

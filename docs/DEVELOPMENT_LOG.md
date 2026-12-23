@@ -66,3 +66,28 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - **Hardware validation:** None. M02 constellation firmware remains physically unvalidated.
 - **Known limitations:** No prior commit history was available in this repository snapshot; the initial baseline is the first local commit.
 - **Next action:** Continue only after explicit task authorization; M02 physical validation remains pending before M03.
+
+### 2026-12-23 - M02 - Luminous constellation rendering refinement
+
+- **Objective:** Address physical feedback that the prior visible stars looked too small and point-like, glow was imperceptible, and the composition looked like connected dots.
+- **Implementation:** Added hierarchical primary, secondary and background star rendering; larger cores and halos; an exponential radial lookup; RGB565 radial bands; energy-reactive, unsynchronized breathing; luminous particle packets; dimmer connections; optional restrained primary diffraction; explicit canvas-edge clipping.
+- **Files created:** None.
+- **Files modified:** `include/VisualConfig.h`, `include/RenderEngine.h`, `src/RenderEngine.cpp`, `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/VISUAL_ENGINE.md`, `docs/DEVELOPMENT_LOG.md`.
+- **Technical decisions:** Build a 17-entry exponential lookup once at startup and draw bounded nested circles; use existing contiguous five-node groups for one primary star each; keep diffraction disabled by default; preserve the sprite reserve/allocation/fallback logic and diagnostic rendering.
+- **Build results:** Final normal mode compiled successfully: 62,572 bytes static RAM and 522,031 bytes flash. Final diagnostic mode compiled successfully: 62,572 bytes static RAM and 520,543 bytes flash. `platformio.ini` was restored to `NC_DISPLAY_TEST_MODE=0` after the diagnostic build.
+- **Test results:** No automated tests are present or run. `git diff --check` passed. No firmware upload was performed.
+- **Hardware validation:** Prior rendering was physically displayed and produced the feedback recorded above. At that time, refined appearance validation was pending; it was subsequently confirmed by the owner in the M02 completion entry below.
+- **Known limitations:** RGB565 radial bands may still show quantization; the direct-draw fallback performs many small circle draws and its cadence/flicker has not been measured on the board. The optional sprite remains a conditional 153,600-byte runtime allocation.
+- **Next action:** Record owner physical visual validation and close M02; runtime sprite status, cadence and flicker remain unverified.
+
+### 2026-12-23 - M02 - Visual engine completion
+
+- **Objective:** Complete M02 after owner validation of the refined constellation appearance.
+- **Implementation:** Preserved the existing luminous star renderer, glow profile and firmware behavior. Documented the nested RGB565 circle glow, startup exponential lookup, tiered star sizes/brightness, breathing parameters and runtime performance limits.
+- **Files modified:** `docs/PROJECT_STATE.md`, `docs/ROADMAP.md`, `docs/VISUAL_ENGINE.md`, `docs/DEVELOPMENT_LOG.md`; the already present M02 implementation changes in `include/RenderEngine.h`, `include/VisualConfig.h`, and `src/RenderEngine.cpp` were retained unchanged.
+- **Technical decisions:** Marked visual appearance as owner-confirmed and M02 complete. Runtime allocation and timing measurements remain open hardware metrics, not claimed as measured results.
+- **Build results:** Rebuilt normal mode successfully: 62,572 bytes static RAM and 522,031 bytes flash. Rebuilt diagnostic mode successfully: 62,572 bytes static RAM and 520,543 bytes flash. Restored `NC_DISPLAY_TEST_MODE=0` in `platformio.ini`.
+- **Test results:** No automated tests are present or run. `git diff --check` was run as a whitespace validation.
+- **Hardware validation:** Project owner reports physically testing the refined constellation and confirms its visual appearance is significantly improved. No firmware upload was performed during this task.
+- **Known limitations:** Runtime sprite allocation success, measured render duration/frame cadence, and flicker remain unverified. No new hardware performance claims are made.
+- **Next action:** M03 Graph Engine and Physics is recommended, but requires explicit owner authorization. No M03 work was started.

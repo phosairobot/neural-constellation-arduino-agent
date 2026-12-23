@@ -19,15 +19,15 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Objective:** Turn the display into a standalone animated constellation.
 - **Dependencies:** M01.
 - **Deliverables:** Persistent stars, connections and particles; RGB565 rendering; conditional sprite buffering with fallback; bounded visual state; configurable visual parameters.
-- **Acceptance criteria:** Normal and diagnostic modes compile; bounded scene animates without external events, blocking delays or per-frame allocation; physical appearance and buffering are checked on display.
-- **Implementation status:** IMPLEMENTED.
-- **Compilation status:** VERIFIED in both normal and diagnostic modes.
-- **Hardware validation status:** PENDING for the constellation firmware.
+- **Acceptance criteria:** Normal and diagnostic modes compile; bounded scene animates without external events, blocking delays or per-frame allocation; physical appearance is checked on display. The optional buffer allocation and fallback are bounded and checked in firmware; runtime allocation, cadence and flicker remain measured-performance follow-ups.
+- **Implementation status:** COMPLETED; luminous rendering refinement retained.
+- **Compilation status:** VERIFIED in normal and diagnostic modes on 2026-12-23.
+- **Hardware validation status:** OWNER CONFIRMED the refined constellation was physically tested and its visual appearance is significantly improved. Runtime sprite allocation, frame timing and flicker remain unverified.
 
 ## M03 - Graph Engine and Physics
 
 - **Objective:** Evolve the static scene into a stable, dynamic graph.
-- **Dependencies:** M02; complete or explicitly acknowledge M02 physical validation before starting.
+- **Dependencies:** M02 completed; explicit owner authorization to start M03.
 - **Deliverables:** Dynamic graph management; node and connection lifecycle; cluster relationships; force-directed physics; attraction and repulsion; energy decay; stable animation.
 - **Acceptance criteria:** Bounded graph lifecycle and stable movement are validated in repeatable runs; no out-of-range references or blocking animation.
 - **Implementation status:** PLANNED.

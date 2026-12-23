@@ -17,9 +17,31 @@ constexpr float kMaxDeltaSeconds = 0.20f;
 constexpr float kMovementSpeed = 1.25f;       // pixels/second scale
 constexpr float kPulseIntensity = 0.52f;
 constexpr float kParticleSpeed = 0.105f;      // normalized edge progress/second
-constexpr float kConnectionBrightness = 0.48f;
+constexpr float kConnectionBrightness = 0.34f;
 constexpr float kFadeInSeconds = 2.1f;
 constexpr uint32_t kRandomSeed = 0x4E435354UL;
+
+// Render profile tuned for the 320 x 240 RGB565 ILI9341 panel.
+constexpr uint8_t kPrimaryCoreRadius = 3;
+constexpr uint8_t kSecondaryCoreRadius = 2;
+constexpr uint8_t kBackgroundCoreRadius = 1;
+constexpr uint8_t kPrimaryGlowRadius = 12;
+constexpr uint8_t kSecondaryGlowRadius = 8;
+constexpr uint8_t kBackgroundGlowRadius = 3;
+constexpr float kPrimaryGlowIntensity = 0.88f;
+constexpr float kSecondaryGlowIntensity = 0.66f;
+constexpr float kBackgroundGlowIntensity = 0.26f;
+constexpr float kPrimaryCoreBrightness = 1.00f;
+constexpr float kSecondaryCoreBrightness = 0.92f;
+constexpr float kBackgroundCoreBrightness = 0.50f;
+constexpr float kRadialFalloff = 2.20f;
+constexpr float kPulseAmplitude = 0.09f;
+constexpr float kParticleGlow = 0.78f;
+constexpr float kParticleCoreBrightness = 0.84f;
+constexpr bool kEnableDiffraction = false;
+constexpr float kDiffractionBrightness = 0.15f;
+constexpr uint8_t kMaxGlowRadius = 14;
+constexpr uint8_t kRadialLookupSteps = 16;
 
 struct RGB { uint8_t r, g, b; };
 constexpr RGB kPalette[] = {
