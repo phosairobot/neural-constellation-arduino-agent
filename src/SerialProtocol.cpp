@@ -64,9 +64,18 @@ bool parseTool(const char* text, ToolCategory& category) {
 
 SerialProtocol::SerialProtocol(EventEngine& events) : events_(events) {}
 
+void SerialProtocol::reject(const char* reason) {
+  size_t i = 0;
+  while (reason[i] && i + 1 < sizeof(lastRejectionReason_)) {
+    lastRejectionReason_[i] = reason[i]; ++i;
+  }
+  lastRejectionReason_[i] = '\0';
+}
+
 void SerialProtocol::reset() {
   lineLength_ = 0; discardUntilNewline_ = false; pendingCr_ = false;
   eventCursor_ = 0; nextInternalId_ = 1; stats_ = SerialProtocolStats{};
+  strcpy(lastEventType_, "none"); strcpy(lastRejectionReason_, "none");
   memset(line_, 0, sizeof(line_));
   memset(sessions_, 0, sizeof(sessions_)); memset(agents_, 0, sizeof(agents_));
   memset(tools_, 0, sizeof(tools_)); memset(eventIds_, 0, sizeof(eventIds_));
@@ -97,13 +106,13 @@ void SerialProtocol::feedByte(uint8_t byte) {
   if (pendingCr_) {
     pendingCr_ = false;
     if (lineLength_ >= kMaximumLineBytes) {
-      discardUntilNewline_ = true; ++stats_.oversizedMessages; ++stats_.droppedEvents; return;
+      discardUntilNewline_ = true; ++stats_.oversizedMessages; ++stats_.droppedEvents; reject("oversized"); return;
     }
     line_[lineLength_++] = '\r';
   }
   if (byte == '\r') { pendingCr_ = true; return; }
   if (lineLength_ >= kMaximumLineBytes) {
-    discardUntilNewline_ = true; ++stats_.oversizedMessages; ++stats_.droppedEvents; return;
+    discardUntilNewline_ = true; ++stats_.oversizedMessages; ++stats_.droppedEvents; reject("oversized"); return;
   }
   line_[lineLength_++] = static_cast<char>(byte);
 }
@@ -112,15 +121,21 @@ bool SerialProtocol::parseLine() {
   if (lineLength_ == 0) return true;
   StaticJsonDocument<768> document;
   const DeserializationError error = deserializeJson(document, line_);
-  if (error || !document.is<JsonObject>()) { ++stats_.invalidEvents; return false; }
+  if (error || !document.is<JsonObject>()) { ++stats_.invalidEvents; reject("malformed_json"); return false; }
   const JsonObjectConst object = document.as<JsonObjectConst>();
+  const JsonVariantConst eventField = object["event"];
+  if (eventField.is<const char*>()) {
+    const JsonString name = eventField.as<JsonString>();
+    const size_t n = name.size() < sizeof(lastEventType_) - 1 ? name.size() : sizeof(lastEventType_) - 1;
+    memcpy(lastEventType_, name.c_str(), n); lastEventType_[n] = '\0';
+  } else strcpy(lastEventType_, eventField.isNull() ? "missing" : "invalid");
   for (JsonPairConst pair : object) {
-    if (!allowedKey(pair.key().c_str())) { ++stats_.invalidEvents; return false; }
+    if (!allowedKey(pair.key().c_str())) { ++stats_.invalidEvents; reject("unknown_field"); return false; }
   }
   const JsonVariantConst version = object["v"];
-  if (!version.is<uint32_t>()) { ++stats_.invalidEvents; return false; }
-  if (version.as<uint32_t>() != 1) { ++stats_.unsupportedVersions; return false; }
-  if (!processObject(object)) { ++stats_.invalidEvents; return false; }
+  if (!version.is<uint32_t>()) { ++stats_.invalidEvents; reject("invalid_version_type"); return false; }
+  if (version.as<uint32_t>() != 1) { ++stats_.unsupportedVersions; reject("unsupported_version"); return false; }
+  if (!processObject(object)) { ++stats_.invalidEvents; if (!strcmp(lastRejectionReason_, "none")) reject("invalid_event"); return false; }
   return true;
 }
 
@@ -172,7 +187,7 @@ void SerialProtocol::removeSession(uint32_t session) {
 bool SerialProtocol::processObject(JsonObjectConst document) {
   const uint32_t sequence = document["seq"].as<uint32_t>();
   const uint64_t timestamp = document["timestamp"].as<uint64_t>();
-  if (!document["seq"].is<uint32_t>() || !sequence || !document["timestamp"].is<uint64_t>()) return false;
+  if (!document["seq"].is<uint32_t>() || !sequence || !document["timestamp"].is<uint64_t>()) { reject("invalid_metadata"); return false; }
   (void)sequence; (void)timestamp; // Advisory metadata; never ordering or identity.
 
   char provider[25]{}, sessionText[33]{}, eventText[33]{}, eventName[24]{};
@@ -180,9 +195,9 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
   if (!readText(document["agent"], provider, sizeof(provider), 24, true) ||
       !readText(document["session"], sessionText, sizeof(sessionText), 32, false) ||
       !readText(document["event_id"], eventText, sizeof(eventText), 32, false) ||
-      !readText(document["event"], eventName, sizeof(eventName), 23, true)) return false;
+      !readText(document["event"], eventName, sizeof(eventName), 23, true)) { reject("invalid_or_missing_field"); return false; }
   EventKind kind;
-  if (!parseKind(eventName, kind)) return false;
+  if (!parseKind(eventName, kind)) { reject("unknown_event_type"); return false; }
   const bool hasAgent = !document["agent_id"].isNull();
   const bool hasParent = !document["parent_id"].isNull();
   const bool hasTool = !document["tool"].isNull();
@@ -190,18 +205,18 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
   if ((hasAgent && !readText(document["agent_id"], agentText, sizeof(agentText), 32, false)) ||
       (hasParent && !readText(document["parent_id"], parentText, sizeof(parentText), 32, false)) ||
       (hasToolId && !readText(document["tool_id"], toolIdText, sizeof(toolIdText), 32, false)) ||
-      (hasTool && !readText(document["tool"], toolText, sizeof(toolText), 24, true))) return false;
+      (hasTool && !readText(document["tool"], toolText, sizeof(toolText), 24, true))) { reject("invalid_identifier"); return false; }
 
   const bool toolEvent = kind == EventKind::TOOL_STARTED || kind == EventKind::TOOL_COMPLETED ||
                          kind == EventKind::TOOL_FAILED;
   const bool sessionEvent = kind == EventKind::SESSION_STARTED || kind == EventKind::SESSION_COMPLETED;
-  if (sessionEvent && (hasAgent || hasParent || hasTool || hasToolId)) return false;
-  if (!sessionEvent && !hasAgent) return false;
+  if (sessionEvent && (hasAgent || hasParent || hasTool || hasToolId)) { reject("invalid_event_fields"); return false; }
+  if (!sessionEvent && !hasAgent) { reject("missing_agent"); return false; }
   if (toolEvent != hasToolId || (hasTool && !toolEvent) ||
-      (hasParent && kind != EventKind::AGENT_STARTED)) return false;
+      (hasParent && kind != EventKind::AGENT_STARTED)) { reject("invalid_event_fields"); return false; }
 
   ToolCategory category = ToolCategory::OTHER;
-  if (hasTool && !parseTool(toolText, category)) return false;
+  if (hasTool && !parseTool(toolText, category)) { reject("unknown_tool_type"); return false; }
 
   SessionIdentity* session = findSession(provider, sessionText);
   bool newSession = false, newAgent = false, newTool = false;
@@ -212,8 +227,8 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
         session->internal = allocateInternalId(); session->active = true; newSession = true; break;
       }
     }
-    if (!session) return false;
-  } else if (!session) return false;
+    if (!session) { reject("session_capacity"); return false; }
+  } else if (!session) { reject("missing_session"); return false; }
 
   NormalizedEvent event{};
   event.kind = kind; event.sessionId = session->internal; event.toolCategory = category;
@@ -227,12 +242,12 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
         agent->internal = allocateInternalId(); agent->active = true; newAgent = true; break;
       }
     }
-    if (!agent) { if (newSession) session->active = false; return false; }
+    if (!agent) { if (newSession) session->active = false; reject("missing_agent"); return false; }
     event.agentId = agent->internal;
   }
   if (hasParent) {
     AgentIdentity* parent = findAgent(session->internal, parentText);
-    if (!parent || parent == agent) { if (newAgent) agent->active = false; if (newSession) session->active = false; return false; }
+    if (!parent || parent == agent) { if (newAgent) agent->active = false; if (newSession) session->active = false; reject("missing_parent"); return false; }
     event.parentAgentId = parent->internal;
   }
   if (toolEvent) {
@@ -244,7 +259,7 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
         newTool = true; break;
       }
     }
-    if (!tool) { if (newAgent) agent->active = false; return false; }
+    if (!tool) { if (newAgent) agent->active = false; reject("missing_tool"); return false; }
     event.toolId = tool->internal;
   }
   EventIdentity* previousEvent = findEventId(provider, eventText);
@@ -252,6 +267,7 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
   else event.eventId = allocateInternalId();
   if (!events_.process(event)) {
     ++stats_.eventEngineRejected;
+    reject("event_engine_rejected");
     if (newTool) tool->active = false;
     if (newAgent) agent->active = false;
     if (newSession) session->active = false;

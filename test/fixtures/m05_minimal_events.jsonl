@@ -1,0 +1,6 @@
+{"v":1,"seq":1,"event_id":"min-001","agent":"example-provider","session":"minimal-session","event":"session_start","timestamp":1797984000000}
+{"v":1,"seq":2,"event_id":"min-002","agent":"example-provider","session":"minimal-session","agent_id":"root-agent","event":"agent_start","timestamp":1797984003000}
+{"v":1,"seq":3,"event_id":"min-003","agent":"example-provider","session":"minimal-session","agent_id":"root-agent","event":"prompt_received","timestamp":1797984006000}
+{"v":1,"seq":4,"event_id":"min-004","agent":"example-provider","session":"minimal-session","agent_id":"root-agent","tool":"shell","tool_id":"tool-01","event":"tool_start","timestamp":1797984009000}
+{"v":1,"seq":5,"event_id":"min-005","agent":"example-provider","session":"minimal-session","agent_id":"root-agent","tool":"shell","tool_id":"tool-01","event":"tool_complete","timestamp":1797984012000}
+{"v":1,"seq":6,"event_id":"min-006","agent":"example-provider","session":"minimal-session","event":"session_complete","timestamp":1797984015000}

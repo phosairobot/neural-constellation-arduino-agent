@@ -31,6 +31,7 @@ private:
   void drawColorTest(uint32_t elapsedMs);
   void drawDiagnosticScene(float dt, uint32_t elapsedMs);
   void drawConstellation(float fade);
+  void drawSerialDebugOverlay();
   void drawArtOn(lgfx::LovyanGFX& canvas, float fade);
   void drawLuminousStar(lgfx::LovyanGFX& canvas, int32_t x, int32_t y,
                         visual_config::RGB color, float energy,

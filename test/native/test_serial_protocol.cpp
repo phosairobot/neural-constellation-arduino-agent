@@ -19,10 +19,35 @@ static void testFragmentedAndMultipleLines() {
   assert(protocol.stats().validEvents == 2);
   assert(protocol.stats().receivedLines == 2);
   assert(engine.sessionCount() == 1 && engine.agentCount() == 1);
+  const uint8_t beforeDuplicate = scene.activeNodeCount();
   feed(protocol, first); feed(protocol, "\n");
   assert(protocol.stats().eventEngineRejected == 1 && protocol.stats().validEvents == 2);
+  assert(engine.stats().duplicates == 1);
+  assert(scene.activeNodeCount() == beforeDuplicate); // Stable event_id is suppressed, not rendered twice.
+  assert(strcmp(protocol.lastRejectionReason(), "event_engine_rejected") == 0);
   feed(protocol, "\n\r\n");
   assert(protocol.stats().receivedLines == 5); // Duplicate plus empty LF and CRLF lines.
+}
+
+static void testMinimalFixtureCreatesVisibleGraphEntities() {
+  ConstellationEngine scene; scene.begin(49);
+  EventEngine engine(scene); SerialProtocol protocol(engine);
+  const uint8_t baseNodes = scene.activeNodeCount();
+  FILE* fixture = fopen("test/fixtures/m05_minimal_events.jsonl", "r");
+  assert(fixture != nullptr);
+  char line[SerialProtocol::kMaximumLineBytes + 2];
+  uint8_t index = 0;
+  while (fgets(line, sizeof(line), fixture)) {
+    feed(protocol, line);
+    ++index;
+    assert(protocol.stats().validEvents == index);
+    const uint8_t expectedAdded = index == 1 ? 1 : index == 2 ? 2 : index >= 4 ? 3 : 2;
+    assert(scene.activeNodeCount() == baseNodes + expectedAdded);
+  }
+  fclose(fixture);
+  assert(index == 6);
+  assert(protocol.stats().validEvents == 6 && engine.stats().accepted == 6);
+  assert(scene.activeNodeCount() == baseNodes + 3); // Completion fades remain in the graph.
 }
 
 static void testLifecycleCorrelationAndProviders() {
@@ -51,8 +76,12 @@ static void testValidationAndRecovery() {
   ConstellationEngine scene; scene.begin(44);
   EventEngine engine(scene); SerialProtocol protocol(engine);
   feed(protocol, "{bad json}\n");
+  assert(strcmp(protocol.lastRejectionReason(), "malformed_json") == 0);
+  feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"event\":\"session_start\",\"timestamp\":1}\n");
+  assert(strcmp(protocol.lastRejectionReason(), "invalid_or_missing_field") == 0);
   feed(protocol, "{\"v\":2,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":1}\n");
   feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"future\",\"timestamp\":1}\n");
+  assert(strcmp(protocol.lastRejectionReason(), "unknown_event_type") == 0);
   feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":1,\"payload\":\"secret\"}\n");
   feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"agent_id\":9,\"event\":\"session_start\",\"timestamp\":1}\n");
   feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"event\":\"session_start\",\"timestamp\":1}\n");
@@ -60,9 +89,9 @@ static void testValidationAndRecovery() {
   memset(oversized, 'x', sizeof(oversized)-1); oversized[sizeof(oversized)-1] = '\0';
   feed(protocol, oversized); feed(protocol, "\n");
   feed(protocol, "{\"v\":1,\"seq\":2,\"event_id\":\"e2\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":2}\n");
-  assert(protocol.stats().invalidEvents == 5);
+  assert(protocol.stats().invalidEvents == 6);
   assert(protocol.stats().unsupportedVersions == 1);
-  assert(protocol.stats().oversizedMessages == 1 && protocol.stats().droppedEvents == 7);
+  assert(protocol.stats().oversizedMessages == 1 && protocol.stats().droppedEvents == 8);
   assert(protocol.stats().validEvents == 1 && engine.sessionCount() == 1);
 }
 
@@ -106,6 +135,7 @@ static void testBurstInLoopSizedChunks() {
 int main() {
   testFragmentedAndMultipleLines();
   testLifecycleCorrelationAndProviders();
+  testMinimalFixtureCreatesVisibleGraphEntities();
   testValidationAndRecovery();
   testMaximumLengthAndIdentifierRejection();
   testBurstInLoopSizedChunks();

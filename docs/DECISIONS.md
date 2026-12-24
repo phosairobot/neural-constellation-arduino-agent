@@ -121,3 +121,19 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Decision:** Use the Nano ESP32 board's CDC-on-boot Arduino `Serial` at 115200 baud. Parse one JSON object per LF/CRLF line with ArduinoJson 6.21.5 and a fixed 384-byte content limit. Read at most 64 bytes per main-loop pass. Keep exact, bounded string-to-internal-ID maps and reject overlong identifiers rather than truncate or hash them.
 - **Rationale:** JSON Lines is easy to inspect and fixture-test, while fixed buffers and the loop budget bound memory and work.
 - **Consequences:** Sequence/timestamp are validated but advisory; event IDs drive deduplication. No acknowledgement or debug text is emitted on CDC. DEMO and SERIAL are separate builds; diagnostic rendering skips protocol input. CDC physical behavior is not yet owner-validated.
+
+## ADR-016: Opt-in LCD serial diagnostics and paced fixture delivery
+
+- **Status:** Accepted; implemented for M05 troubleshooting
+- **Context:** The owner could not visually observe activity after sending the full fixture. Lifecycle completion starts bounded fades, and the original sender sent all lines without a pause.
+- **Decision:** Preserve protocol v1 as input-only and add no CDC response text. Add a compile-time `NC_SERIAL_DEBUG` overlay (off by default) that reads bounded protocol/EventEngine counters. Make the development sender write complete newline-terminated objects one at a time, verify writes, wait for CDC startup and support an event interval plus fresh correlation IDs.
+- **Rationale:** Per-event pacing makes lifecycle changes observable, and on-screen counters distinguish transport, parse, EventEngine and graph-lifecycle failures without contaminating the JSON stream.
+- **Consequences:** The debug build overlays artwork while enabled. Ordinary artwork and LCD hardware configuration are unchanged. Physical serial validation remains pending.
+
+## ADR-017: Keep the M05 simulator separate from production collection
+
+- **Status:** Accepted; implemented for M05 validation
+- **Context:** The paced fixture sender covers only one short lifecycle, and protocol v1 has no acknowledgement channel. Physical review needs repeatable, interactive activity without introducing M06 collection behavior.
+- **Decision:** Provide a development-only single-port simulator with protocol-v1 events, bounded local lifecycle state, fresh per-invocation identifiers, paced scenarios, randomized activity, and an intentional same-ID resend action. Treat host writes as transport evidence only; use firmware debug counters for parse and EventEngine evidence.
+- **Rationale:** The simulator exercises richer visual sequences while preserving the M05 wire contract and firmware's existing duplicate suppression.
+- **Consequences:** The utility is not a provider collector or a firmware acknowledgement source. M05 remains physically pending until the owner reviews expected visual behavior.

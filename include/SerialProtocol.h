@@ -23,6 +23,8 @@ public:
   void reset();
   void feedByte(uint8_t byte);
   const SerialProtocolStats& stats() const { return stats_; }
+  const char* lastEventType() const { return lastEventType_; }
+  const char* lastRejectionReason() const { return lastRejectionReason_; }
 
 private:
   struct SessionIdentity { char provider[25]; char external[33]; uint32_t internal; bool active; };
@@ -43,10 +45,13 @@ private:
   uint8_t eventCursor_ = 0;
   uint32_t nextInternalId_ = 1;
   SerialProtocolStats stats_{};
+  char lastEventType_[24] = "none";
+  char lastRejectionReason_[32] = "none";
 
   uint32_t allocateInternalId();
   bool parseLine();
   bool processObject(JsonObjectConst object);
+  void reject(const char* reason);
   SessionIdentity* findSession(const char* provider, const char* external);
   AgentIdentity* findAgent(uint32_t session, const char* external);
   ToolIdentity* findTool(uint32_t session, uint32_t agent, const char* external);

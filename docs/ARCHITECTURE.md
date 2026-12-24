@@ -42,11 +42,15 @@ flowchart TD
 - **`VisualConfig`:** Holds artistic capacities, palette, timing, brightness and movement parameters, separate from hardware configuration.
 - **`main.cpp`:** Initializes `DisplayDriver`, validates geometry and calls `RenderEngine::update(millis())`. SERIAL builds read at most 64 available CDC bytes per loop; startup never waits for a host.
 
+With `NC_SERIAL_DEBUG=1`, `RenderEngine` draws a temporary LCD overlay from the SerialProtocol/EventEngine counters after the normal scene. This compile-time path is disabled by default, does not print on CDC, and is separate from `NC_DISPLAY_TEST_MODE`.
+
 ### Rendering pipeline
 
 In normal mode each frame is built in this order: black background, dim connections, traveling particles, small node halos, sharp node cores. The renderer writes to a full-screen sprite when the internal-heap check and allocation succeed, then pushes the frame once. If allocation is unsafe or fails, the same drawing routine targets the display directly.
 
 Diagnostic mode remains a separate compile-time path controlled by `NC_DISPLAY_TEST_MODE`; it shows RGB test screens followed by its boundary and animation scene. It does not allocate the normal-mode sprite.
+
+The optional serial debug overlay does not change `DisplayDriver`, panel settings, sprite choice or graph rendering. It draws over the finished normal-mode frame only in the debug build.
 
 ### State and memory
 

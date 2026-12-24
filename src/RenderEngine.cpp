@@ -3,9 +3,13 @@
 
 #include <Arduino.h>
 #include <math.h>
+#include <stdio.h>
 
 #ifndef NC_DISPLAY_TEST_MODE
 #define NC_DISPLAY_TEST_MODE 0
+#endif
+#ifndef NC_SERIAL_DEBUG
+#define NC_SERIAL_DEBUG 0
 #endif
 
 namespace {
@@ -119,6 +123,9 @@ void RenderEngine::update(uint32_t nowMs) {
   const float fade = animationTime_ / visual_config::kFadeInSeconds < 1.0f
                        ? animationTime_ / visual_config::kFadeInSeconds : 1.0f;
   drawConstellation(fade);
+#if NC_SERIAL_DEBUG
+  drawSerialDebugOverlay();
+#endif
 #endif
   const uint32_t renderUs = micros() - renderStart;
   updateStats(nowMs, renderUs);
@@ -202,6 +209,26 @@ void RenderEngine::drawConstellation(float fade) {
   } else {
     drawArtOn(display_, fade);
   }
+}
+
+void RenderEngine::drawSerialDebugOverlay() {
+  const SerialProtocolStats& p = serialProtocol_.stats();
+  const EventEngineStats& e = eventEngine_.stats();
+  const char* mode = NC_EVENT_SOURCE_MODE == 1 ? "SERIAL" : "DEMO";
+  const uint32_t rejected = p.invalidEvents + p.unsupportedVersions + p.oversizedMessages;
+  char lines[10][64];
+  snprintf(lines[0], sizeof(lines[0]), "NC SERIAL DEBUG | %s", mode);
+  snprintf(lines[1], sizeof(lines[1]), "RX bytes: %lu", static_cast<unsigned long>(p.receivedBytes));
+  snprintf(lines[2], sizeof(lines[2]), "JSON lines: %lu", static_cast<unsigned long>(p.receivedLines));
+  snprintf(lines[3], sizeof(lines[3]), "Valid: %lu  Rejected: %lu", static_cast<unsigned long>(p.validEvents), static_cast<unsigned long>(rejected));
+  snprintf(lines[4], sizeof(lines[4]), "Duplicates: %lu", static_cast<unsigned long>(e.duplicates));
+  snprintf(lines[5], sizeof(lines[5]), "Engine accepted: %lu", static_cast<unsigned long>(e.accepted));
+  snprintf(lines[6], sizeof(lines[6]), "Event nodes: %u", static_cast<unsigned>(eventEngine_.sessionCount() + eventEngine_.agentCount() + eventEngine_.toolCount()));
+  snprintf(lines[7], sizeof(lines[7]), "Last event: %.23s", serialProtocol_.lastEventType());
+  snprintf(lines[8], sizeof(lines[8]), "Last reject: %.31s", serialProtocol_.lastRejectionReason());
+  display_.setTextColor(lgfx::color565(150, 235, 255), kBlack);
+  display_.setTextDatum(top_left);
+  for (uint8_t i = 0; i < 9; ++i) display_.drawString(lines[i], 4, 4 + i * 18);
 }
 
 void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
