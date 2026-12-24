@@ -1,5 +1,8 @@
 # USB event protocol v1 (M05)
 
+> Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
+
+
 > For concurrent-session spatial/color review, use `python3 tools/event_simulator.py --port /dev/cu.usbmodemXXXX --mode scenario --scenario galaxy-validation`. The actual protocol is unchanged. See [galaxy validation](GALAXY_VALIDATION.md) for expectations and diagnostic interpretation.
 
 

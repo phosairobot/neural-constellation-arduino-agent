@@ -210,3 +210,9 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - Native comparison: two sessions / twelve accepted nodes / zero capacity drops on both versions. Minimum distance previously 12.22→10.08px over60s; corrected 24.75→24.15px. This is host geometry evidence only. Graph capacities and hardware configuration preserved; bounded home state adds576 bytes.
 - No upload or physical success claimed. Next action: owner galaxy-validation review on SERIAL, optional debug evidence, and measured high-density cadence. M05 stays open; M06 not started.
 - Final validation: three native suites and seven Python tests PASS; all four firmware builds PASS. Static RAM73,708 bytes (+576), flash DEMO534,227 / SERIAL540,811 / SERIAL-debug542,059 / diagnostic523,515. `git diff --check` passes. No hardware upload.
+
+### 2026-12-24 - M04/M05 - Owner approval of abda943
+
+- Owner physically tested and approved USB serial events, dual layers, semantic colors, growing dynamic clusters, placement/separation, links/particles, persistence and slow fading. M04 and M05 acceptance criteria are satisfied using existing automated/build evidence plus this owner physical approval. Both milestones are completed.
+- Preserve `abda943` as approved firmware/visual baseline; this separate commit changes documentation only. No tests or builds rerun for this record. Runtime cadence, render/physics costs, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured.
+- Next: explicitly authorized M06 collector; no M07 or real provider hooks.

@@ -1,5 +1,8 @@
 # M05 galaxy placement recovery
 
+> Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
+
+
 Owner review after `195759e` reported two almost coincident blue-white spheres, no recognizable new clusters and little color variety. M05 remains open for owner hardware approval. The supplied SVG is a composition reference: distributed colored focal stars, smaller satellites, connected branches and a quiet ambient background. It is not a measured LCD capture or a requirement to enlarge every halo.
 
 ## Findings and changes

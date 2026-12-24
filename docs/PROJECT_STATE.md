@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
+
+
 > 2026-12-24 galaxy recovery: owner review of `195759e` found overlapping blue-white spheres and poor cluster/color distinction. Added collision-aware spatial hierarchy, unique live anchor slots, operational home forces, and `galaxy-validation`. See [findings and retest](GALAXY_VALIDATION.md). M05 remains open for physical approval; no M06 or upload.
 
 
@@ -17,7 +20,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M04/M05 dual-layer visual architecture: OWNER PHYSICAL REVIEW FAILED; regression recovery awaiting retest**
+**M04/M05 COMPLETED; owner-approved baseline `abda943`. M06 authorized next.**
 
 - M02: **COMPLETED**; owner-approved physical baseline preserved.
 - M03 implementation: **COMPLETED** with bounded graph lifecycle and independent 30 Hz physics stepping.
@@ -26,10 +29,10 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 - M03 hardware validation: **OWNER CONFIRMED**; the project owner physically tested M03 and reports that it works correctly.
 - Validated implementation baseline: **`24134d2`**; this documentation update does not amend it.
 - M04: **IMPLEMENTED** with typed bounded event correlation, deterministic semantic visual effects, synthetic normal-mode events and native tests.
-- M04 physical validation: **PENDING**. Do not treat successful builds or host tests as owner approval.
+- M04 physical validation: **OWNER APPROVED** at `abda943`.
 - M04/M05 visual update: **IMPLEMENTED; physical contrast review pending**. One bounded `GraphEngine` now separates ambient and operational entities through layer tags and reserved node/link partitions. SERIAL starts with ambient art only and an empty operational layer; DEMO still exercises accepted synthetic EventEngine events.
 - M05: **IMPLEMENTED; serial/LCD validation pending**. The owner confirmed USB serial events reach firmware, but the fixture was inadequate for evaluating event-driven visuals and the debug view showed duplicate events. The fixture sender reused static `event_id` values unless `--fresh-session` was given; `seq` is advisory and does not affect deduplication. Added `tools/event_simulator.py`, a paced interactive/random/scenario sender with invocation-fresh IDs, bounded lifecycle tracking, explicit duplicate resend and mocked-serial tests. Firmware deduplication remains enabled and has a protocol regression assertion.
-- M05 physical serial validation: **PENDING**. The simulator is ready for owner review. No simulator-to-board run or expected-visual confirmation is claimed.
+- M05 physical serial validation: **OWNER APPROVED** at `abda943`; USB event processing and visible behavior were physically tested by the owner.
 
 M03 implementation baseline `24134d2` is preserved unchanged; this owner-validation record is committed separately.
 
@@ -131,7 +134,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 
 ## Next recommended task
 
-The next task is owner physical review of ambient/foreground contrast using the SERIAL-debug firmware and `visual-validation` scenario documented in `docs/VISUAL_ENGINE.md`. Confirm the ambient-only idle scene, event hierarchy/effects, fade, and ambient return. Do not start M06.
+Implement the explicitly authorized M06 Python collector while preserving `abda943` firmware. Do not start M07.
 
 ## Repository and history inspection
 

@@ -1,5 +1,8 @@
 # Neural Constellation roadmap
 
+> Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
+
+
 > 2026-12-24 galaxy recovery: owner review of `195759e` found overlapping blue-white spheres and poor cluster/color distinction. Added collision-aware spatial hierarchy, unique live anchor slots, operational home forces, and `galaxy-validation`. See [findings and retest](GALAXY_VALIDATION.md). M05 remains open for physical approval; no M06 or upload.
 
 
@@ -52,10 +55,10 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Deliverables:** Strongly typed normalized internal events; fixed-capacity `EventEngine`; bounded session, agent and tool entity management; internal-ID correlation; deterministic graph/physics/constellation integration; separate ambient/operational visual layers with protected capacities; semantic colors and energy effects; duplicate, missing and invalid-event handling; deterministic synthetic scenarios; native tests; firmware builds and manual validation instructions.
 - **Acceptance criteria:** Entity and event storage is fixed-capacity with explicit overflow behavior; IDs correlate sessions, agents and tools without provider-specific logic; duplicate events are idempotent and missing/invalid references fail safely; accepted events produce deterministic bounded graph/energy/color changes; SERIAL starts ambient-only with an empty operational graph; ambient entities cannot consume operational capacity or participate in event correlation; cross-layer links and forces are rejected; synthetic scenarios and native tests cover lifecycle, layer isolation, capacity, duplicates and invalid events; normal and diagnostic firmware compile; operational `NEURAL_ENERGY` treatment and M03 graph/physics behavior remain preserved.
 - **Scope exclusions:** USB Serial, JSON parsing/serialization, Python collector, real provider adapters, Claude Code, OpenAI Codex and LED ring effects remain later milestones.
-- **Implementation status:** COMPLETED; hardware validation pending.
+- **Implementation status:** COMPLETED; owner physically approved `abda943`.
 - **Compilation status:** VERIFIED in normal and diagnostic modes (65,660 bytes RAM / 528,667 bytes flash normal; 65,660 / 522,551 diagnostic).
 - **Automated validation status:** Native EventEngine and graph/physics tests pass, including correlation, duplicate/missing/invalid events, ambient/operational capacity isolation, session fade, ambient persistence, deterministic replay and ten-minute physics checks.
-- **Hardware validation status:** PENDING owner review. Build success and native scenarios are not physical validation.
+- **Hardware validation status:** OWNER APPROVED at `abda943`.
 
 ## M05 - USB Serial Protocol
 
@@ -63,10 +66,10 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Dependencies:** M04 event vocabulary.
 - **Deliverables:** USB CDC at 115200 baud; incremental JSON Lines v1 parsing and strict field validation; 384-byte maximum line; fixed exact-string identity maps; DEMO/SERIAL source builds; bounded per-loop byte budget; in-memory protocol counters; minimal and full manual JSONL fixtures; paced one-shot sender with fresh-ID support; optional `NC_SERIAL_DEBUG` LCD counters; interactive/random/scenario development simulator, including the paced dual-layer `visual-validation` scenario; mocked-serial simulator tests; native protocol and event-to-graph tests; firmware builds and manual validation instructions.
 - **Acceptance criteria:** Fragmented, multi-line, LF/CRLF, malformed, oversized, invalid, unsupported-version, duplicate, missing-reference and burst inputs recover or fail safely within fixed limits; no identifier truncation or provider/agent conflation; simulator lifecycle references remain valid, all generated IDs are fresh/valid and each JSONL event fits 384 bytes; intentional duplicates continue to be suppressed; accepted session/agent/tool starts create graph nodes and accepted events reach EventEngine; demo and serial builds compile; source modes stay exclusive; optional diagnostics do not write to the protocol stream and remain disabled by default; serial startup does not wait for a host; paced manual testing is documented. Physical USB CDC-to-LCD validation remains owner-pending.
-- **Implementation status:** COMPLETED; physical serial validation pending.
+- **Implementation status:** COMPLETED; owner physically approved `abda943`.
 - **Compilation status:** VERIFIED for DEMO, SERIAL, temporary SERIAL debug, and display diagnostics (sizes recorded in `PROJECT_STATE.md`).
 - **Automated validation status:** Native serial parser, M04 EventEngine and graph/physics tests passed; Python mocked-serial simulator tests pass for ID freshness, lifecycle/hierarchy, scenarios, random seed, duplicate resend and maximum message length; regression confirms accepted session and tool starts add graph nodes.
-- **Hardware validation status:** FAILED owner visual review of `23366d7`. Recovery implemented; owner retest pending.
+- **Hardware validation status:** OWNER APPROVED at `abda943`; previous failures are resolved by owner-confirmed review.
 
 ## M06 - Python Event Collector
 
