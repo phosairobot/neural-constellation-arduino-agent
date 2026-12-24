@@ -1,5 +1,8 @@
 # Architecture decisions
 
+> M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
+
+
 > Owner M06 approval (2026-12-24): collector→USB→LCD physically confirmed. M06 COMPLETED, implementation baseline `01a4735`; visual baseline `abda943`. Earlier pending notes are historical. Throughput, reconnect stress, MCU/runtime performance and sprite metrics remain unmeasured. M07 explicitly authorized; M08 not authorized.
 
 
@@ -176,3 +179,8 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 
 - **Decision:** Use loopback asyncio TCP JSONL and strict allowlisted normalized metadata, with byte-based384-content limits and no payload logging. Preserve entity/event correlation IDs, assign collector-local sequence and generate only absent event IDs/timestamps. Use one bounded FIFO and monotonic age; default session-suffix invalidation favors lifecycle consistency under overflow/expiry/ambiguous writes. Block history is also bounded.
 - **Consequences:** Best-effort cleanup session_complete is allowed for blocked scopes; other descendants wait for a fresh session_start. No persistent replay or automatic firmware-state reconstruction is claimed. Reconnect newline restores framing but board reset requires fresh lifecycles. Serial and TCP writes are not acknowledgements. See COLLECTOR.md; M07 remains unstarted.
+
+## ADR-023: Observational async Claude hooks with bounded opaque correlation
+
+- **Decision:** Use installed Claude Code2.1.353 official command-hook schemas. Extract only hook/session/prompt/agent/tool-execution identity and tool name; drop all content. Domain-separated128-bit opaque mappings and bounded private metadata state preserve cross-invocation correlation without raw IDs. Structural starts satisfy M05; unobserved tools are never invented.
+- **Consequences:** Async ordering, lock contention, callback cancellation and no-ACK TCP can drop observations. Missing nested-parent metadata is not inferred from tool input; attach branches to the main agent. Add forward_batch only to preserve dependency ordering on one connection without changing the existing single-event API. Preview/manual installation preserves unrelated settings; no actual owner settings were changed. Physical M07 approval remains pending.

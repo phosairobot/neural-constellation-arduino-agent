@@ -1,5 +1,8 @@
 # M06 local event collector
 
+> M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
+
+
 > Owner M06 approval (2026-12-24): collector→USB→LCD physically confirmed. M06 COMPLETED, implementation baseline `01a4735`; visual baseline `abda943`. Earlier pending notes are historical. Throughput, reconnect stress, MCU/runtime performance and sprite metrics remain unmeasured. M07 explicitly authorized; M08 not authorized.
 
 
@@ -165,3 +168,7 @@ If bind fails, choose an unused TCP port. If serial connect repeatedly fails, co
 The complete Python suite passes25 tests (including the existing seven simulator tests), with no skips in this environment. It uses real loopback TCP and mocked serial, plus the actual native firmware parser. Collector-normalized visual-validation and galaxy-validation produce45/45 accepted lines, zero invalid events and zero EventEngine rejections. All three existing native suites pass again. CLI help and single-event dry-run checks pass.
 
 `git diff abda943 -- src include platformio.ini` is empty: no approved firmware/config change and no rebuild or upload was needed for M06. Physical collector→USB→LCD, reset/reconnect recovery and sustained throughput still need owner review. MCU cadence, sprite allocation and quantitative flicker remain unmeasured.
+
+## M07 optional observer
+
+M06 end-to-end approval is owner-confirmed. M07 now provides optional Claude Code hooks; none are installed automatically. The additive forward_batch API accepts at most32 normalized events on one loopback connection with one short deadline, so structural initialization precedes its dependent event within the same TCP stream. Existing forward(event), queue, serial ownership and firmware behavior remain unchanged. See CLAUDE_CODE_INTEGRATION.md for privacy, ordering limitations and explicit installation/removal.

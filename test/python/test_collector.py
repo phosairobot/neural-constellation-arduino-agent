@@ -11,7 +11,7 @@ from collector.protocol import InvalidEvent, Normalizer, decode, encode
 from collector.queue import EventQueue
 from collector.serial_transport import SerialTransport
 from collector.server import Collector
-from collector.forwarder import forward
+from collector.forwarder import forward, forward_batch
 from test_event_simulator import simulator
 
 
@@ -272,6 +272,9 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.to_thread(forward,event(),"127.0.0.1",self.port)
         await until(lambda:self.service.stats["written"]==1)
         self.assertEqual(self.wire()[0]["session"],"s")
+        await asyncio.to_thread(forward_batch,[event(session="b"),event("agent_start",session="b",agent_id="a")],"127.0.0.1",self.port)
+        await until(lambda:self.service.stats["written"]==3)
+        self.assertEqual([e["event"] for e in self.wire()[-2:]],["session_start","agent_start"])
 
     async def test_reconnect_ambiguous_drop_and_resync(self):
         await self.service.stop()

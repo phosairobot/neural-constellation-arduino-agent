@@ -43,3 +43,7 @@ secrets.*
 *.pfx
 id_rsa
 id_ed25519
+
+# Private observational hook settings and bounded metadata state.
+/.claude/settings.local.json
+/.neural-constellation-state/

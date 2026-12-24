@@ -1,5 +1,8 @@
 # Neural Constellation roadmap
 
+> M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
+
+
 > Owner M06 approval (2026-12-24): collector→USB→LCD physically confirmed. M06 COMPLETED, implementation baseline `01a4735`; visual baseline `abda943`. Earlier pending notes are historical. Throughput, reconnect stress, MCU/runtime performance and sprite metrics remain unmeasured. M07 explicitly authorized; M08 not authorized.
 
 
@@ -90,13 +93,13 @@ The repository's initial local Git baseline captures the current LCD foundation 
 
 ## M07 - Claude Code Integration
 
-- **Objective:** Add a privacy-preserving Claude Code event adapter.
-- **Dependencies:** M06 and verified official supported hook mechanisms.
-- **Deliverables:** Provider-specific adapter; minimal metadata extraction; event normalization; end-to-end testing.
-- **Acceptance criteria:** Supported hooks generate normalized events without capturing prompts, source text, credentials or file contents; end-to-end path is tested.
-- **Implementation status:** PLANNED.
-- **Compilation status:** NOT STARTED (host software).
-- **Hardware validation status:** NOT STARTED.
+- **Objective:** Observe real Claude Code activity through verified official hooks using metadata only and the existing collector.
+- **Dependencies:** Owner-approved M06 `01a4735`, visual baseline `abda943`, explicit M07 authorization.
+- **Deliverables:** Official schema/version research, separate allowlisted adapter, opaque cross-invocation correlation, bounded private state, fail-open async command hooks, ordered forwarder batches, category mapping, configuration preview/idempotent merge/clean removal, sanitized fixtures, native protocol compatibility and manual real-session procedure.
+- **Acceptance criteria:** Hook names/fields are verified; no sensitive payload is stored/forwarded/logged; callbacks cannot change Claude permissions/prompts/results; lifecycle normalization is deterministic within documented observability limits; unavailable collectors do not block operations; installation preserves unrelated settings and requires an explicit owner decision.
+- **Implementation status:** IMPLEMENTED; not installed in active settings.
+- **Automated validation status:** Python/native suites passed; adapter fixture accepted by actual M05 parser.
+- **Physical validation status:** PENDING owner real Claude→collector→USB→LCD approval. No real Claude development session was executed during implementation.
 
 ## M08 - OpenAI Codex Integration
 

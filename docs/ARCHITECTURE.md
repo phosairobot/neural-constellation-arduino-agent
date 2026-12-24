@@ -1,5 +1,8 @@
 # Architecture
 
+> M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
+
+
 > Owner M06 approval (2026-12-24): collector→USB→LCD physically confirmed. M06 COMPLETED, implementation baseline `01a4735`; visual baseline `abda943`. Earlier pending notes are historical. Throughput, reconnect stress, MCU/runtime performance and sprite metrics remain unmeasured. M07 explicitly authorized; M08 not authorized.
 
 
@@ -87,15 +90,15 @@ The sprite is 320 × 240 × 2 bytes = 153,600 bytes and uses internal RAM only. 
 The following components are roadmap design, not implemented modules:
 
 - **Python collector:** Implemented in M06; see the host section below.
-- **Claude Code adapter:** Provider-specific source using verified official hooks and privacy-preserving metadata.
+- **Claude Code adapter:** Implemented in M07 under integrations/claude_code; active hook installation and real-session validation remain pending.
 - **OpenAI Codex adapter:** Provider-specific source using verified supported mechanisms and normalized provider events.
 - **LedEngine:** Non-blocking 16-LED ring behavior, after hardware is identified and verified.
 
-M04 implements the EventEngine and the in-process synthetic source. M05 adds the firmware SerialProtocol and development senders; M06 now implements the host collector. Provider integrations remain planned.
+M04 implements the EventEngine and the in-process synthetic source. M05 adds the firmware SerialProtocol and development senders; M06 now implements the host collector. M07 implements Claude Code metadata observation; M08 remains planned.
 
 ```mermaid
 flowchart LR
-  Claude[Planned Claude adapter] --> Collector[Implemented Python collector]
+  Claude[Implemented observational Claude adapter] --> Collector[Implemented Python collector]
   Codex[Planned Codex adapter] --> Collector
   Collector --> Protocol[Implemented USB SerialProtocol]
   Protocol --> Events[Implemented firmware EventEngine]
@@ -113,3 +116,7 @@ The future Python collector is intended to be the single host serial-port owner.
 `collector/` is a standard-library asyncio service with pyserial confined to `serial_transport.py`. Configuration validates capacities/timeouts/loopback binding. TCP handlers validate an explicit metadata allowlist, assign sequence IDs and enqueue bounded FIFO records without awaiting between normalization and insertion. One worker owns USB and performs timeout-bounded writes in a thread. Queue age is monotonic; default overflow/expiry invalidates a provider/session's queued suffix. Recovery is best effort because protocol v1 has no acknowledgements.
 
 `forwarder.py` sends one sanitized event with a short deadline. `tools/event_simulator.py --transport tcp` reuses all existing modes without opening serial. Dry run never opens USB. No real provider adapters or hooks exist. COLLECTOR.md documents module boundaries, queue limitations, concurrency, diagnostics, restart/reset and owner validation. The approved firmware remains unchanged.
+
+## M07 observational hook path
+
+Official async command callbacks invoke integrations/claude_code/hook.py. The adapter extracts only correlation metadata and known tool names, maintains a bounded mode0600 opaque-ID state under a nonwaiting lock, and emits protocol-compatible batches via collector.forwarder.forward_batch. One TCP connection per batch preserves structural initialization ordering. The original forward(event) API and the collector/firmware behavior remain compatible. The hook never opens serial, prints model context, changes permissions or reads transcripts. Configuration tooling previews by default and touches active settings only through a manual --apply; tests use temporary settings only.

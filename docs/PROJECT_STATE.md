@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
+
+
 > Owner M06 approval (2026-12-24): collector→USB→LCD physically confirmed. M06 COMPLETED, implementation baseline `01a4735`; visual baseline `abda943`. Earlier pending notes are historical. Throughput, reconnect stress, MCU/runtime performance and sprite metrics remain unmeasured. M07 explicitly authorized; M08 not authorized.
 
 
@@ -26,15 +29,15 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M06 COMPLETED: owner end-to-end approval; M07 authorized next.**
+**M06 COMPLETED; M07 IMPLEMENTED with physical real-session validation pending.**
 
 - M01–M03 remain completed with their recorded owner validation.
 - M04 and M05 are COMPLETED. The owner physically approved `abda943`: USB serial event processing, dual-layer visual separation, semantic hues, dynamic clusters, placement/separation, connections/particles, extended visual memory and slow fade.
 - `abda943` remains the approved visual/firmware baseline. Approval was recorded separately in documentation commit `549d6d5`.
-- M06 implements bounded loopback TCP input, allowlisted v1 normalization, a bounded age-limited queue, sole-owner pyserial transport/reconnection, a generic short-timeout forwarder and simulator TCP mode. No provider hooks are configured.
-- M06 automated tests use real localhost sockets and mocked serial; the actual native firmware parser accepts both collector-normalized scenarios. Physical collector→USB→LCD behavior, reset/reconnect recovery and throughput remain pending owner review.
+- M06 implements bounded loopback TCP input, allowlisted v1 normalization, a bounded age-limited queue, sole-owner pyserial transport/reconnection, a generic short-timeout forwarder and simulator TCP mode. M07 hook utilities are implemented but not installed in active settings.
+- M06 automated tests use real localhost sockets and mocked serial; the actual native firmware parser accepts both collector-normalized scenarios. Owner confirmed collector→USB→LCD; reconnect stress and measured throughput remain unverified.
 - Quantitative MCU render/physics cost, cadence, sprite allocation and flicker are still unmeasured. Owner visual approval does not imply these measurements.
-- Do not start M07 without explicit authorization.
+- M07 was explicitly authorized and is implemented; do not start M08.
 
 ## Latest implementation summary
 
@@ -102,7 +105,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 - M03 fixed-step throughput and render cadence have not been measured on the Nano ESP32. The native ten-minute simulation is a host stability check, not an MCU performance result.
 - M03 motion and dynamic graph behavior have owner-confirmed physical validation; measured MCU physics throughput, render cadence, sprite allocation and flicker remain unverified.
 - M05 protocol v1 has no acknowledgements. Simulator write summaries prove only that the host serial API accepted each complete write; inspect optional on-screen counters to establish parser/EventEngine acceptance. CDC backpressure behavior has not been tested on hardware.
-- The M06 collector is implemented; no real provider adapter or LED effects are implemented.
+- The M06 collector and M07 Claude Code adapter are implemented; the adapter is not installed or physically approved. No M08 provider adapter or LED effects are implemented.
 - LED ring model, wiring and GPIO remain unconfirmed. No LED GPIO is assigned.
 - No touch controller, IMU, audio hardware or persistent settings are established.
 
@@ -131,7 +134,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 
 ## Next recommended task
 
-Owner physical M06 review: leave approved SERIAL firmware installed, start the collector on the actual port, run galaxy-validation over TCP, then test reconnect/reset recovery using fresh session lifecycles per COLLECTOR.md. Do not start M07 or configure real provider hooks.
+Owner review of M07 generated hook configuration, explicit project-local installation when approved, then the disposable real Claude task and LCD comparison in CLAUDE_CODE_INTEGRATION.md. No active Claude settings were modified by this task. Keep M07 physical validation pending; do not start M08.
 
 ## Repository and history inspection
 
@@ -181,3 +184,9 @@ All four final builds PASS. Static RAM increases by576 bytes; graph capacities a
 The complete Python suite passes25 tests (including the existing seven simulator tests), with no skips in this environment. It uses real loopback TCP and mocked serial, plus the actual native firmware parser. Collector-normalized visual-validation and galaxy-validation produce45/45 accepted lines, zero invalid events and zero EventEngine rejections. All three existing native suites pass again. CLI help and single-event dry-run checks pass.
 
 `git diff abda943 -- src include platformio.ini` is empty: no approved firmware/config change and no rebuild or upload was needed for M06. Physical collector→USB→LCD, reset/reconnect recovery and sustained throughput still need owner review. MCU cadence, sprite allocation and quantitative flicker remain unmeasured.
+
+## M07 validation results
+
+Complete Python suite:35 tests PASS, no skips. All three existing native suites PASS. Native contract coverage now includes45 collector scenario lines plus13 Claude-adapter fixture events, with all58 accepted by the actual M05 parser and no invalid/EventEngine rejections. Fixtures are sanitized; this is not a real Claude hook session or hardware validation. Settings --apply tests used temporary directories only. CLI help, silent unavailable-collector behavior, configuration preview/idempotence/removal, lock/capacity policies and whitespace checks passed.
+
+Approved firmware/configuration remains unchanged (`git diff abda943 -- src include platformio.ini` is empty). Collector baseline01a4735 remains preserved; only an additive ordered batch forwarder was needed, with its original single-event API untouched. No upload or active hook installation. M07 physical approval is pending; M08 is not started.

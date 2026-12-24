@@ -1,5 +1,8 @@
 # Hardware
 
+> M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
+
+
 > Owner M06 approval (2026-12-24): collector→USB→LCD physically confirmed. M06 COMPLETED, implementation baseline `01a4735`; visual baseline `abda943`. Earlier pending notes are historical. Throughput, reconnect stress, MCU/runtime performance and sprite metrics remain unmeasured. M07 explicitly authorized; M08 not authorized.
 
 
@@ -98,3 +101,7 @@ Validation checklist:
 ## M06 host-only validation boundary
 
 The owner approved all M04/M05 event-driven visuals at `abda943`. M06 changes only host tooling/docs/tests: no LCD pins, firmware, visual configuration or upload. Leave approved SERIAL firmware installed for collector→USB→LCD review. Native parser acceptance and mocked serial reconnection do not establish physical CDC reset/reconnect behavior, throughput, sprite allocation or measured cadence. Use COLLECTOR.md for the owner procedure.
+
+## M06 approval and M07 boundary
+
+Owner physically confirmed M06 collector→USB→LCD at01a4735. Throughput, reconnect stress, measured MCU/render performance and sprite/flicker metrics remain unverified. M07 changes host metadata tooling only. No upload or change to approved abda943 embedded sources/configuration; actual Claude→LCD validation remains pending the owner's explicit hook installation/review.

@@ -27,6 +27,12 @@ class FirmwareContractTests(unittest.TestCase):
                     sim=simulator.EventSimulator(write,summary=io.StringIO())
                     with patch.object(simulator.time,"sleep",return_value=None):
                         simulator.run_scenario(sim,name,0,0)
+            from integrations.claude_code.adapter import process
+            state={}
+            with wire.open("ab") as stream:
+                for hook in json.loads(Path("test/fixtures/claude_hooks.json").read_text()):
+                    for event in process(state,hook):
+                        stream.write(encode(normalizer.normalize(event)))
             executable=root/"parser"
             subprocess.run(["c++","-std=c++11","-O2","-Wall","-Wextra","-pedantic","-Iinclude",
                             "-I.pio/libdeps/arduino_nano_esp32/ArduinoJson/src",

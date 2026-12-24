@@ -229,3 +229,11 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 ### 2026-12-24 - M06 owner end-to-end approval
 
 - Owner physically confirmed collector→USB→LCD. M06 completed; preserve implementation `01a4735` and visual baseline `abda943`. Documentation-only approval commit; no new tests/upload. Throughput, reconnect stress, quantitative runtime performance and sprite metrics remain unverified. M07 expressly authorized; no M08.
+
+### 2026-12-24 - M07 - Claude Code observational integration
+
+- After separate M06 approval commit483ecff, inspected installed Claude Code2.1.353 and current official hooks/settings/tools documentation. Implemented dedicated metadata-only adapter with deterministic opaque identities, bounded private state, structural lifecycle initialization, conservative unexpected-event handling and fail-open async execution. No access to hidden reasoning, transcripts, tool content or serial.
+- Added bounded forward_batch on the existing forwarder to preserve dependent initialization order in one TCP connection; existing API/service/firmware preserved. Added preview/idempotent install/removal utility, but used --apply only on temporary test settings. Owner active Claude settings remain untouched.
+- Added sanitized fixtures, correlation/privacy/duplicate/resume/capacity/lock/configuration tests, ordered batch integration and actual C++ parser fixture compatibility. Existing native suites passed; complete Python results below.
+- No real Claude task or physical M07 validation occurred. No firmware upload. Next action: owner review/explicit project-local installation and manual disposable task per CLAUDE_CODE_INTEGRATION.md. Keep M07 physical pending; do not start M08.
+- Final results:35 Python tests PASS/no skips; existing three native suites PASS. Actual M05 parser accepts58/58 lines (45 collector scenarios +13 adapter fixture events), zero invalid/rejected. No active settings edits, real Claude task, physical M07 claim or firmware/configuration changes. M07 owner review remains pending.

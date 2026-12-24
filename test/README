@@ -34,3 +34,7 @@ builds or owner physical validation.
 Run `python3 -m unittest discover -s test/python -v` from the repository root. Tests use actual ephemeral loopback sockets and mocked serial, including concurrent/fragmented input, queue loss/expiry, partial writes/reconnect, graceful process shutdown and simulator TCP. Socket binding must be permitted by the execution environment. No hardware port is opened.
 
 `test_collector_compatibility.py` compiles `test/native/test_collector_protocol.cpp` against the approved firmware sources and installed ArduinoJson dependency, then feeds45 collector-normalized scenario lines through actual SerialProtocol.cpp. It explicitly skips when compiler/dependency is absent. See docs/COLLECTOR.md for installation and physical review boundaries.
+
+## M07 adapter tests
+
+The full Python discovery command also runs sanitized Claude hook fixtures and temporary-only settings installation/removal, privacy/correlation/resume/duplicate/lock/capacity tests and silent collector-unavailability checks. Native compatibility adds13 adapter events to the45 collector scenario lines; actual SerialProtocol.cpp accepts all58. No active Claude settings, real provider tasks or USB port are accessed.

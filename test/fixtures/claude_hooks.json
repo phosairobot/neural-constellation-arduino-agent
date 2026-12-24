@@ -1,0 +1,14 @@
+[
+ {"hook_event_name":"SessionStart","session_id":"fixture-session-long-identifier-00000001"},
+ {"hook_event_name":"UserPromptSubmit","session_id":"fixture-session-long-identifier-00000001","prompt_id":"fixture-prompt-1"},
+ {"hook_event_name":"PreToolUse","session_id":"fixture-session-long-identifier-00000001","prompt_id":"fixture-prompt-1","tool_name":"Read","tool_use_id":"fixture-tool-read"},
+ {"hook_event_name":"PostToolUse","session_id":"fixture-session-long-identifier-00000001","prompt_id":"fixture-prompt-1","tool_name":"Read","tool_use_id":"fixture-tool-read"},
+ {"hook_event_name":"PreToolUse","session_id":"fixture-session-long-identifier-00000001","tool_name":"Grep","tool_use_id":"fixture-tool-search"},
+ {"hook_event_name":"PostToolUse","session_id":"fixture-session-long-identifier-00000001","tool_name":"Grep","tool_use_id":"fixture-tool-search"},
+ {"hook_event_name":"SubagentStart","session_id":"fixture-session-long-identifier-00000001","agent_id":"fixture-child"},
+ {"hook_event_name":"PreToolUse","session_id":"fixture-session-long-identifier-00000001","agent_id":"fixture-child","tool_name":"Bash","tool_use_id":"fixture-tool-shell"},
+ {"hook_event_name":"PostToolUseFailure","session_id":"fixture-session-long-identifier-00000001","agent_id":"fixture-child","tool_name":"Bash","tool_use_id":"fixture-tool-shell"},
+ {"hook_event_name":"SubagentStop","session_id":"fixture-session-long-identifier-00000001","agent_id":"fixture-child"},
+ {"hook_event_name":"Stop","session_id":"fixture-session-long-identifier-00000001","prompt_id":"fixture-prompt-1"},
+ {"hook_event_name":"SessionEnd","session_id":"fixture-session-long-identifier-00000001"}
+]
