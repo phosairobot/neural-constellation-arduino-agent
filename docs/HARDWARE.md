@@ -1,6 +1,6 @@
 # Hardware
 
-> Latest owner feedback (2026-12-24): real Claude events reach the collector and produce operational stars/effects. M07 is functional with visual coverage only partially validated. Targeted rapid-event corrections and counters are implemented/tested; their candidate firmware needs owner LCD review and has not been uploaded. M08 is unchanged and separately pending. See [event coverage findings](EVENT_VISUAL_COVERAGE.md). Earlier notices below are historical.
+> Latest owner report (2026-12-24): corrected Claude Code integration at `5619be4` was physically tested and appears to work correctly; M07 is COMPLETED. This does not measure stress or runtime performance. The preserved M08 Codex integration remains pending real Codex→LCD validation. Earlier notices below are historical.
 
 
 > Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
@@ -110,7 +110,7 @@ The owner approved all M04/M05 event-driven visuals at `abda943`. M06 changes on
 
 ## M06 approval and M07 boundary
 
-Owner physically confirmed M06 collector→USB→LCD at01a4735. Throughput, reconnect stress, measured MCU/render performance and sprite/flicker metrics remain unverified. M07 changes host metadata tooling only. No upload or change to approved abda943 embedded sources/configuration; actual Claude→LCD validation remains pending the owner's explicit hook installation/review.
+Owner physically confirmed M06 collector→USB→LCD at01a4735. Throughput, reconnect stress, measured MCU/render performance and sprite/flicker metrics remain unverified. M07 host metadata tooling was physically exercised on the corrected path per the owner report at `5619be4`. No upload was performed by this documentation task; approved appearance baseline remains `abda943`.
 
 ## Hook installer convenience update
 
@@ -118,8 +118,8 @@ Host-only shell/Python configuration utility and runtime scope guard. No firmwar
 
 ## M08 validation boundary
 
-Owner confirms M01–M06 physically validated, but cannot currently validate Claude. Explicit M08 authorization preserves M07 as implemented/pending. Codex work changes only host observer/configuration tooling/tests; approved abda943 sources, display configuration and firmware remain unchanged. No upload or actual provider LCD validation occurred. Runtime cadence, throughput and reconnect stress remain unverified.
+Owner confirms M01–M07, including the corrected Claude integration, physically validated as reported. M08 authorization and implementation remain separate. Codex work changes only host observer/configuration tooling/tests; approved abda943 sources, display configuration and firmware remain unchanged. No Codex LCD validation occurred. Runtime cadence, throughput and reconnect stress remain unverified.
 
-## M07 owner feedback and corrective candidate
+## M07 owner feedback and corrective baseline
 
-Owner confirms real Claude activity reaches the collector and LCD stars/effects appear, with incomplete rapid-event visual coverage. Targeted minimum-lifetime/counter firmware is built but not uploaded; abda943 remains the owner-approved appearance reference. LCD pins, SPI, palette, timing defaults, node/connection/particle capacities and sprite configuration are unchanged. Safe SERIAL-debug accounting and mixed20ms–1s owner retest are documented in EVENT_VISUAL_COVERAGE.md. No new physical or MCU performance measurement is claimed.
+The owner reports physically testing the corrected Claude Code integration at `5619be4` and that it appears to work correctly. The commit includes hook concurrency/order corrections and minimum visual lifetime protection. No LCD pin, SPI, palette, timing default, node/connection/particle capacity or sprite configuration was changed by the corrections. This positive owner report completes M07 acceptance but does not measure sustained stress, subagent/concurrent-session behavior, heap, cadence or render performance. `abda943` remains the approved appearance reference; see EVENT_VISUAL_COVERAGE.md for bounded-pressure behavior.

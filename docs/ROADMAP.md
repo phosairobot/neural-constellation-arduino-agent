@@ -1,6 +1,6 @@
 # Neural Constellation roadmap
 
-> Latest owner feedback (2026-12-24): real Claude events reach the collector and produce operational stars/effects. M07 is functional with visual coverage only partially validated. Targeted rapid-event corrections and counters are implemented/tested; their candidate firmware needs owner LCD review and has not been uploaded. M08 is unchanged and separately pending. See [event coverage findings](EVENT_VISUAL_COVERAGE.md). Earlier notices below are historical.
+> Latest owner report (2026-12-24): the corrected Claude Code integration at `5619be4` was physically tested and appears to work correctly. M07 meets its documented acceptance criteria and is COMPLETED. Unverified stress, subagent, concurrent-session and runtime-performance checks remain open. The existing M08 Codex implementation is preserved and resumed; real Codex→LCD validation remains pending. Earlier notices below are historical.
 
 
 > Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
@@ -106,9 +106,9 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Dependencies:** Owner-approved M06 `01a4735`, visual baseline `abda943`, explicit M07 authorization.
 - **Deliverables:** Official schema/version research, separate allowlisted adapter, opaque cross-invocation correlation, bounded private state, fail-open async command hooks, ordered forwarder batches, category mapping, configuration preview/idempotent merge/clean removal, sanitized fixtures, native protocol compatibility and manual real-session procedure.
 - **Acceptance criteria:** Hook names/fields are verified; no sensitive payload is stored/forwarded/logged; callbacks cannot change Claude permissions/prompts/results; lifecycle normalization is deterministic within documented observability limits; unavailable collectors do not block operations; installation preserves unrelated settings and requires an explicit owner decision.
-- **Implementation status:** IMPLEMENTED; owner observes real events/stars. Targeted rapid-event ordering/lifetime corrections and diagnostics implemented.
-- **Automated validation status:** Python/native suites passed; adapter fixture accepted by actual M05 parser.
-- **Physical validation status:** PARTIAL owner confirmation: real Claude events reach the collector and stars/effects appear; rapid-event visual coverage remains under review. Corrective candidate is compiled/tested, not uploaded or physically approved. See EVENT_VISUAL_COVERAGE.md.
+- **Implementation status:** COMPLETED at `5619be4`; corrected Claude hook concurrency, event ordering and minimum visual lifetime are included.
+- **Automated validation status:** 60 Python tests, three native suites, 349/349 timed parser burst events and all four firmware builds passed; details and bounded saturation semantics are in EVENT_VISUAL_COVERAGE.md.
+- **Physical validation status:** OWNER REPORTED: physically tested the corrected Claude Code integration and it appears to work correctly. This satisfies M07 acceptance. Subagent behavior, concurrent sessions, sustained stress, complete event-by-event visual coverage and runtime performance remain unverified.
 
 ## M08 - OpenAI Codex Integration
 
@@ -118,7 +118,7 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Implementation status:** IMPLEMENTED; no active Codex configuration installed.
 - **Automated validation:** Python/native suites and actual firmware parser compatibility, including interleaved providers with shared raw IDs.
 - **Compatibility:** Primary target CLI0.180.0 native hooks. Installed IDE harness0.171.0-alpha.13 and unverified desktop require separate validation. No private log scraping or arbitrary existing-session SDK observer.
-- **Physical validation:** PENDING real Codex→collector→USB→LCD. M07 also remains physically pending.
+- **Physical validation:** PENDING real Codex→collector→USB→LCD. M07 is completed separately; its validation does not imply Codex validation.
 - **Limitations:** tool_error/agent_error and command-derived read/search intent are not fabricated; global firmware capacities still apply across providers. M09 not authorized.
 
 ## M09 - LED Ring

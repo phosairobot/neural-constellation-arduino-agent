@@ -1,6 +1,6 @@
 # Project state and handoff
 
-> Latest owner feedback (2026-12-24): real Claude events reach the collector and produce operational stars/effects. M07 is functional with visual coverage only partially validated. Targeted rapid-event corrections and counters are implemented/tested; their candidate firmware needs owner LCD review and has not been uploaded. M08 is unchanged and separately pending. See [event coverage findings](EVENT_VISUAL_COVERAGE.md). Earlier notices below are historical.
+> Latest owner report (2026-12-24): the corrected Claude Code integration at `5619be4` was physically tested and appears to work correctly. M07 acceptance criteria are met and M07 is COMPLETED. Unverified stress, subagent, concurrent-session and runtime-performance checks remain explicitly open; see [event coverage findings](EVENT_VISUAL_COVERAGE.md). The preserved M08 Codex implementation is resumed; real Codex→collector→LCD validation remains pending. Earlier notices below are historical.
 
 
 > Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
@@ -38,15 +38,15 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M01–M06 COMPLETED; M07 and M08 IMPLEMENTED, physical provider validation pending.**
+**M01–M07 COMPLETED; M08 IMPLEMENTED, real-provider physical validation pending.**
 
 - M01–M03 remain completed with their recorded owner validation.
 - M04 and M05 are COMPLETED. The owner physically approved `abda943`: USB serial event processing, dual-layer visual separation, semantic hues, dynamic clusters, placement/separation, connections/particles, extended visual memory and slow fade.
 - `abda943` remains the approved visual/firmware baseline. Approval was recorded separately in documentation commit `549d6d5`.
-- M06 implements bounded loopback TCP input, allowlisted v1 normalization, a bounded age-limited queue, sole-owner pyserial transport/reconnection, a generic short-timeout forwarder and simulator TCP mode. M07 hook utilities are implemented; the owner now observes real Claude events and LCD effects, with incomplete rapid-event visual coverage.
+- M06 implements bounded loopback TCP input, allowlisted v1 normalization, a bounded age-limited queue, sole-owner pyserial transport/reconnection, a generic short-timeout forwarder and simulator TCP mode. M07 is completed at `5619be4`: corrected Claude hook concurrency and event ordering, plus the 3-second minimum visual lifetime protection, were included in the owner-reported physical test.
 - M06 automated tests use real localhost sockets and mocked serial; the actual native firmware parser accepts both collector-normalized scenarios. Owner confirmed collector→USB→LCD; reconnect stress and measured throughput remain unverified.
 - Quantitative MCU render/physics cost, cadence, sprite allocation and flicker are still unmeasured. Owner visual approval does not imply these measurements.
-- Owner expressly authorized M08 before M07 physical approval. M08 is implemented; do not start M09.
+- The approved M08 implementation at `4d45b04` is preserved and resumed. Its next validation step is an owner-run real Codex→collector→USB→LCD check. M09 is not started.
 
 ## Latest implementation summary
 
@@ -114,7 +114,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 - M03 fixed-step throughput and render cadence have not been measured on the Nano ESP32. The native ten-minute simulation is a host stability check, not an MCU performance result.
 - M03 motion and dynamic graph behavior have owner-confirmed physical validation; measured MCU physics throughput, render cadence, sprite allocation and flicker remain unverified.
 - M05 protocol v1 has no acknowledgements. Simulator write summaries prove only that the host serial API accepted each complete write; inspect optional on-screen counters to establish parser/EventEngine acceptance. CDC backpressure behavior has not been tested on hardware.
-- The M06 collector and M07 Claude Code adapter are implemented; real Claude→LCD operation is owner-observed but final visual coverage approval is pending. The M08 Codex adapter is implemented but not installed or physically approved. No LED effects are implemented.
+- The M06 collector and M07 Claude Code adapter are implemented; the corrected Claude→LCD path was physically tested per owner report and M07 is completed. The M08 Codex adapter is preserved but not installed or physically approved. No LED effects are implemented.
 - LED ring model, wiring and GPIO remain unconfirmed. No LED GPIO is assigned.
 - No touch controller, IMU, audio hardware or persistent settings are established.
 
@@ -143,7 +143,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 
 ## Next recommended task
 
-Owner review of the targeted M07 corrective candidate under real rapid Claude activity, using safe host and SERIAL-debug counters per EVENT_VISUAL_COVERAGE.md. No automatic upload. Measure full-density cadence and heap before considering capacity changes. Keep M08 development/validation separate; do not start M09.
+Continue M08 with a real local Codex→collector→USB→LCD validation using the procedure in CODEX_INTEGRATION.md. Keep subagent, concurrent-session, sustained stress and runtime-performance measurements explicitly unverified until separately exercised. Do not start M09.
 
 ## Repository and history inspection
 
@@ -198,16 +198,18 @@ The complete Python suite passes25 tests (including the existing seven simulator
 
 Complete Python suite:35 tests PASS, no skips. All three existing native suites PASS. Native contract coverage now includes45 collector scenario lines plus13 Claude-adapter fixture events, with all58 accepted by the actual M05 parser and no invalid/EventEngine rejections. Fixtures are sanitized; this is not a real Claude hook session or hardware validation. Settings --apply tests used temporary directories only. CLI help, silent unavailable-collector behavior, configuration preview/idempotence/removal, lock/capacity policies and whitespace checks passed.
 
-Approved firmware/configuration remains unchanged (`git diff abda943 -- src include platformio.ini` is empty). Collector baseline01a4735 remains preserved; only an additive ordered batch forwarder was needed, with its original single-event API untouched. No upload or active hook installation. M07 physical approval is pending; M08 is not started.
+At initial M07 adapter implementation, firmware/configuration matched `abda943`; this predates the corrective firmware changes in `5619be4`. Collector baseline `01a4735` remains preserved and the additive ordered batch forwarder kept its original single-event API. No upload or active hook installation occurred in that adapter task. M07 completion is recorded above; M08 remains pending real Codex validation.
 
 ## Hook utility validation results
 
 Complete Python suite:45 tests PASS, no skips. This includes the existing collector/adapter tests and actual M05 parser compatibility (58 accepted fixture/scenario events), plus temporary-only installer tests for confirmation, exact-byte private backups, idempotence, backup failure preservation/cleanup, removal, scope overlap/legacy handling, stale callbacks, custom configuration directories, relative/space/symlink paths, Python resolution and git worktree locations. `bash -n install-hooks.sh` and `git diff --check` pass.
 
-No active owner configuration was changed. No approved firmware/config diff from abda943, no upload, no M08. Next task remains owner preview/confirmed hook installation and real M07 Claude→LCD validation; quantitative performance and reconnect stress remain unverified.
+Historical installer validation used temporary configurations only; no active owner configuration was changed. This predates M08 and the M07 correction at `5619be4`. M07 is completed on the owner report recorded above; M08 remains pending real Codex validation. Quantitative performance and reconnect stress remain unverified.
 
 Final M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three existing native suites PASS (graph/physics, EventEngine, SerialProtocol). Actual firmware-parser compatibility accepts 71/71 interleaved scenario/provider events, zero invalid/rejected. Bash syntax and whitespace checks PASS. Approved firmware/hardware sources are unchanged. No active provider settings, real model task, USB access or firmware upload; M07 and M08 physical validation remain pending. Next: owner configuration preview and real Codex→LCD validation; no M09.
 
-## M07 rapid-event corrective validation
+## M07 completion and validation
 
-60 Python tests PASS/no skips, three existing native suites PASS, timed parser/graph burst349/349 accepted with168 nodes created and128 reclaimed; the existing interleaved parser contract remains71/71. Full continuous20ms saturation explicitly rejects38/100 starts while preserving the3s minimum; other tested intervals accept100/100. All four candidate firmware builds PASS (RAM/flash in EVENT_VISUAL_COVERAGE.md). Normal static RAM73,836 bytes, debug73,852; capacities, visual/hardware parameters and optional sprite size unchanged. No upload or active settings changes. Owner real-path feedback is partial M07 evidence, not final visual approval.
+Owner reports physically testing the corrected Claude Code integration at `5619be4` and that it appears to work correctly. M07 is COMPLETED against its documented acceptance criteria. The report covers the integrated Claude→collector→display path; it does not certify every visual effect under every event pattern. Concurrent async hook callbacks now retry bounded state-lock contention; dependent lifecycle events are forwarded in ordered batches; opaque terminal reconciliation handles completion arriving before its start; and firmware history reclamation preserves each node’s 3-second minimum presentation lifetime. Existing fixed capacities remain bounded and saturated 20 ms traffic can be rejected to preserve that minimum.
+
+Automated evidence at `5619be4`: 60 Python tests PASS/no skips; three native suites PASS; timed parser/graph burst 349/349 accepted, 168 nodes created and 128 old traces reclaimed; four firmware builds PASS. These are build/test results, distinct from owner-reported physical validation. Subagent behavior, concurrent Claude sessions, sustained stress beyond tested fixtures, real-device event-by-event visual coverage, runtime cadence/heap/render performance, throughput and reconnect stress remain unverified. No upload was performed by the implementation task.

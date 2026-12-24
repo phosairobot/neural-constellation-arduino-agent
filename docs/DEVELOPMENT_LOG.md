@@ -263,3 +263,12 @@ Final M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three exis
 - Added fixed-timing burst-validation scenario and timed actual-firmware harness:349/349 accepted,168 nodes created,128 old traces reclaimed, zero capacity rejection. Sustained20ms start/completion intervals over100 attempts accept62/reject38 (bounded protected storage);100/250/500/1000ms each accept100/100.1000 rapid turns and twelve concurrent hooks pass correlation/privacy/bounds checks.
 - Final checks:60 Python tests PASS/no skips, three existing native suites PASS, existing interleaved parser71/71. All four firmware builds PASS: DEMO73,836 RAM/534,467 flash; SERIAL73,836/541,167; SERIAL-debug73,852/543,475; diagnostic73,836/523,683. Static increase128 bytes normal or144 debug; optional153,600-byte runtime sprite and all capacities unchanged. No target cadence/heap/perception measurement.
 - Documented every normalized visual effect and independent accounting boundary in EVENT_VISUAL_COVERAGE.md. No active settings edits, real provider task, USB access or firmware upload. Corrective candidate awaits owner-authorized physical retest; M07 remains partially validated, M08 pending/separate, no later milestone.
+
+
+### 2026-12-24 - M07 completion; M08 resumed
+
+- Owner reports physically testing the corrected Claude Code integration at `5619be4` and that it appears to work correctly. Marked M07 COMPLETED against its documented acceptance criteria; preserved `5619be4` as the working baseline.
+- Recorded the M07 corrections: bounded retry for concurrent async hook state contention; dependency-preserving event batch ordering and opaque reconciliation for terminal-before-start races; and protection of each operational node's 3-second minimum presentation lifetime during graph pressure. Bounded capacity rejection remains explicit. No firmware or visual behavior was changed in this documentation task.
+- Kept subagent behavior, concurrent Claude sessions, sustained stress, event-by-event coverage, runtime cadence/heap/render performance, throughput and reconnect stress unverified. Automated test/build evidence remains distinct from owner physical validation.
+- Preserved existing M08 implementation from `4d45b04` and resumed M08. Next: owner-run real Codex→collector→USB→LCD validation per CODEX_INTEGRATION.md. No M09.
+- Documentation-only local commit planned; no firmware upload or provider settings change.
