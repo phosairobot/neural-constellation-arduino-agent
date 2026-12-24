@@ -7,7 +7,83 @@ static NormalizedEvent make(uint32_t eventId, EventKind kind, uint32_t session,
   return {eventId, kind, session, agent, tool, 0, ToolCategory::OTHER};
 }
 
+static void testAmbientOperationalIsolationAndFade() {
+  ConstellationEngine scene;
+  scene.begin(0x55AAU);
+  EventEngine engine(scene);
+  const uint8_t ambientInitial = scene.activeNodeCount(NodeLayer::AMBIENT);
+  assert(ambientInitial == visual_config::kGraphNodes + visual_config::kAmbientStars);
+  assert(scene.activeNodeCount(NodeLayer::OPERATIONAL) == 0);
+
+  // Fill ambient's reserved partition. It must not consume any event capacity.
+  while (scene.activeNodeCount(NodeLayer::AMBIENT) < visual_config::kAmbientNodeCapacity) {
+    const uint8_t n = scene.activeNodeCount(NodeLayer::AMBIENT);
+    NodeSeed seed = {{35.0f + n, 205.0f}, {0, 0}, 1.0f, {70, 90, 120}, 0.2f,
+                     0, 0.2f, 0, kNoClusterId, kNoNodeId, NodeRole::BACKGROUND,
+                     NodeLayer::AMBIENT};
+    assert(scene.graph().addNode(seed) != kNoNodeId);
+  }
+  NodeSeed extraAmbient = {{100, 100}, {0, 0}, 1, {70, 90, 120}, 0.2f,
+                           0, 0.2f, 0, kNoClusterId, kNoNodeId, NodeRole::BACKGROUND,
+                           NodeLayer::AMBIENT};
+  assert(scene.graph().addNode(extraAmbient) == kNoNodeId);
+
+  uint32_t eventId = 100;
+  for (uint32_t sid = 1; sid <= 4; ++sid)
+    assert(engine.process(make(eventId++, EventKind::SESSION_STARTED, sid)));
+  uint32_t agentIds[12]{};
+  uint32_t ownerSessions[12]{};
+  for (uint32_t i = 0; i < 4; ++i) {
+    const uint32_t sid = i + 1;
+    agentIds[i] = sid; ownerSessions[i] = sid; // Intentional numeric collision with ambient NodeIds.
+    assert(engine.process(make(eventId++, EventKind::AGENT_STARTED, sid, agentIds[i])));
+  }
+  for (uint32_t i = 4; i < 12; ++i) {
+    const uint32_t sid = i % 4 + 1;
+    agentIds[i] = i + 1; ownerSessions[i] = sid;
+    NormalizedEvent child = make(eventId++, EventKind::AGENT_STARTED, sid, agentIds[i]);
+    child.parentAgentId = sid;
+    assert(engine.process(child));
+  }
+  for (uint32_t i = 0; i < 16; ++i) {
+    const uint32_t agentIndex = i % 12;
+    NormalizedEvent tool = make(eventId++, EventKind::TOOL_STARTED,
+                                ownerSessions[agentIndex], agentIds[agentIndex], i + 1);
+    tool.toolCategory = static_cast<ToolCategory>(i % 6);
+    assert(engine.process(tool));
+  }
+  assert(engine.sessionCount() == 4 && engine.agentCount() == 12 && engine.toolCount() == 16);
+  assert(scene.activeNodeCount(NodeLayer::AMBIENT) == visual_config::kAmbientNodeCapacity);
+  assert(scene.activeNodeCount(NodeLayer::OPERATIONAL) == 32);
+  assert(scene.activeConnectionCount(NodeLayer::OPERATIONAL) == 28);
+  assert(scene.activeParticleCount() > 0);
+  assert(scene.activeSemanticEffectCount() > 0);
+
+  const NodeId ambientId = scene.nodes()[0].id;
+  const NodeId operationalId = scene.nodes()[visual_config::kAmbientNodeCapacity].id;
+  assert(ambientId == 1 && operationalId != ambientId);
+  assert(scene.graph().setParent(operationalId, ambientId) == false);
+  assert(scene.graph().addConnection(ambientId, operationalId, 0.4f, 0.0f) == kNoConnectionId);
+
+  const uint8_t beforeCapacityDrops = scene.activeNodeCount(NodeLayer::OPERATIONAL);
+  assert(!engine.process(make(eventId++, EventKind::SESSION_STARTED, 5)));
+  assert(!engine.process(make(eventId++, EventKind::AGENT_STARTED, 1, 99)));
+  assert(!engine.process(make(eventId++, EventKind::TOOL_STARTED, 1, 1, 99)));
+  assert(scene.activeNodeCount(NodeLayer::OPERATIONAL) == beforeCapacityDrops);
+
+  // Event correlation uses EventEngine entity tables, never an ambient node ID.
+  assert(engine.process(make(eventId++, EventKind::PROMPT_RECEIVED, 1, 1)));
+  for (uint32_t sid = 1; sid <= 4; ++sid)
+    assert(engine.process(make(eventId++, EventKind::SESSION_COMPLETED, sid)));
+  assert(scene.activeNodeCount(NodeLayer::OPERATIONAL) == 32); // Fade begins, not immediate deletion.
+  for (uint16_t i = 0; i < 100; ++i) scene.update(1.0f / 30.0f);
+  assert(scene.activeNodeCount(NodeLayer::OPERATIONAL) == 0);
+  assert(scene.activeNodeCount(NodeLayer::AMBIENT) == visual_config::kAmbientNodeCapacity);
+  assert(scene.activeSemanticEffectCount() == 0);
+}
+
 int main() {
+  testAmbientOperationalIsolationAndFade();
   ConstellationEngine scene;
   scene.begin(0x1234U);
   EventEngine engine(scene);
@@ -43,11 +119,11 @@ int main() {
 
   engine.reset(); scene.begin(0x9ABC);
   assert(engine.process(make(500, EventKind::SESSION_STARTED, 50)));
-  for (uint32_t i = 0; i < 7; ++i)
+  for (uint32_t i = 0; i < 12; ++i)
     assert(engine.process(make(501 + i, EventKind::AGENT_STARTED, 50, 100 + i)));
-  assert(engine.agentCount() == 7);
-  assert(!engine.process(make(508, EventKind::AGENT_STARTED, 50, 999)));
-  assert(engine.agentCount() == 7 && engine.stats().capacityDrops == 1);
+  assert(engine.agentCount() == 12);
+  assert(!engine.process(make(513, EventKind::AGENT_STARTED, 50, 999)));
+  assert(engine.agentCount() == 12 && engine.stats().capacityDrops == 1);
 
   ConstellationEngine deterministicA, deterministicB;
   deterministicA.begin(0x9ABC); deterministicB.begin(0x9ABC);
@@ -56,8 +132,10 @@ int main() {
   assert(engineB.process(make(900, EventKind::SESSION_STARTED, 50)));
   assert(engineA.process(make(901, EventKind::AGENT_STARTED, 50, 100)));
   assert(engineB.process(make(901, EventKind::AGENT_STARTED, 50, 100)));
-  const StarNode* firstA = deterministicA.graph().findNode(deterministicA.nodes()[27].id);
-  const StarNode* firstB = deterministicB.graph().findNode(deterministicB.nodes()[27].id);
+  const StarNode* firstA = deterministicA.graph().findNode(
+      deterministicA.nodes()[visual_config::kAmbientNodeCapacity].id);
+  const StarNode* firstB = deterministicB.graph().findNode(
+      deterministicB.nodes()[visual_config::kAmbientNodeCapacity].id);
   assert(firstA && firstB && firstA->position.x == firstB->position.x &&
          firstA->position.y == firstB->position.y && firstA->color.r == firstB->color.r &&
          firstA->color.g == firstB->color.g && firstA->color.b == firstB->color.b);

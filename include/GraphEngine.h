@@ -9,7 +9,8 @@ constexpr NodeId kNoNodeId = 0;
 constexpr ConnectionId kNoConnectionId = 0;
 constexpr uint8_t kNoClusterId = 0xFF;
 
-enum class NodeRole : uint8_t { PRIMARY, SECONDARY, BACKGROUND };
+enum class NodeLayer : uint8_t { AMBIENT, OPERATIONAL };
+enum class NodeRole : uint8_t { PRIMARY, SECONDARY, TOOL, BACKGROUND };
 
 struct VisualPosition { float x, y; };
 struct VisualVelocity { float x, y; };
@@ -26,6 +27,7 @@ struct NodeSeed {
   uint8_t clusterId;
   NodeId parentId;
   NodeRole role;
+  NodeLayer layer;
 };
 
 struct StarNode {
@@ -43,6 +45,7 @@ struct StarNode {
   uint8_t clusterId;
   NodeId parentId;
   NodeRole role;
+  NodeLayer layer;
   bool active;
   bool removing;
 };
@@ -58,6 +61,7 @@ struct Connection {
   float remainingLifetime;
   float lifetimeSeconds;
   float opacity;
+  NodeLayer layer;
   bool temporary;
   bool active;
 };
@@ -68,6 +72,7 @@ struct TravelingParticle {
   float speed;
   visual_config::RGB color;
   bool active;
+  bool oneShot;
 };
 
 class GraphEngine {
@@ -82,7 +87,11 @@ public:
                              float energy, float phase,
                              float temporarySeconds = 0.0f);
   bool removeConnection(ConnectionId id);
-  void advanceLifetimes(float dtSeconds, float fadeInSeconds);
+  void advanceLifetimes(float dtSeconds, float ambientFadeInSeconds,
+                        float operationalFadeInSeconds);
+  void advanceLifetimes(float dtSeconds, float fadeInSeconds) {
+    advanceLifetimes(dtSeconds, fadeInSeconds, fadeInSeconds);
+  }
 
   const StarNode* findNode(NodeId id) const;
   StarNode* findNode(NodeId id);
@@ -95,7 +104,9 @@ public:
   const Connection* connections() const { return connections_; }
   Connection* mutableConnections() { return connections_; }
   uint8_t activeNodeCount() const;
+  uint8_t activeNodeCount(NodeLayer layer) const;
   uint8_t activeConnectionCount() const;
+  uint8_t activeConnectionCount(NodeLayer layer) const;
 
 private:
   NodeId allocateNodeId();

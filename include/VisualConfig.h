@@ -4,22 +4,66 @@
 
 // Artistic parameters are independent of BoardDisplayConfig hardware values.
 namespace visual_config {
-constexpr uint8_t kMaxNodes = 35;
+constexpr uint8_t kAmbientConstellationNodeCount = 15;
+constexpr uint8_t kAmbientFieldNodeCount = 12;
+constexpr uint8_t kAmbientInitialNodeCount =
+    kAmbientConstellationNodeCount + kAmbientFieldNodeCount;
+constexpr uint8_t kAmbientInitialConnectionCount = 20;
+constexpr uint8_t kOperationalLiveEntityCapacity = 4 + 12 + 16;
+constexpr uint8_t kOperationalFadeReserve = 8;
+constexpr uint8_t kAmbientNodeCapacity = kAmbientInitialNodeCount + 5;
+constexpr uint8_t kOperationalNodeCapacity =
+    kOperationalLiveEntityCapacity + kOperationalFadeReserve;
+constexpr uint8_t kMaxNodes = kAmbientNodeCapacity + kOperationalNodeCapacity;
 constexpr uint8_t kMaxConnections = 70;
 constexpr uint8_t kMaxParticles = 20;
-constexpr uint8_t kGraphNodes = 15;
-constexpr uint8_t kAmbientStars = 12;
-constexpr uint8_t kInitialConnections = 20;
-constexpr uint8_t kInitialParticles = 12;
+constexpr uint8_t kGraphNodes = kAmbientConstellationNodeCount;
+constexpr uint8_t kAmbientStars = kAmbientFieldNodeCount;
+constexpr uint8_t kDecorativeFieldStarCount = 36;
+constexpr uint8_t kInitialConnections = kAmbientInitialConnectionCount;
+constexpr uint8_t kAmbientConnectionCapacity = 24;
+constexpr uint8_t kOperationalConnectionCapacity = kMaxConnections - kAmbientConnectionCapacity;
+constexpr uint8_t kInitialParticles = 0; // Traveling particles are emitted by operational events.
+constexpr uint8_t kMaximumSemanticEffects = 8;
 constexpr uint16_t kBackground = 0x0000;
 constexpr uint16_t kTargetFrameMs = 40;
 constexpr float kMaxDeltaSeconds = 0.20f;
 constexpr float kMovementSpeed = 1.25f;       // pixels/second scale
-constexpr float kPulseIntensity = 0.52f;
+constexpr float kSceneFadeInSeconds = 2.1f;
 constexpr float kParticleSpeed = 0.105f;      // normalized edge progress/second
-constexpr float kConnectionBrightness = 0.34f;
-constexpr float kFadeInSeconds = 2.1f;
 constexpr uint32_t kRandomSeed = 0x4E435354UL;
+
+// Ambient and operational visual layers use separate graph slot partitions.
+constexpr float kAmbientBrightness = 0.22f;
+constexpr float kAmbientSaturation = 0.42f;
+constexpr float kAmbientStarRadius = 1.0f;
+constexpr float kAmbientGlowIntensity = 0.20f;
+constexpr uint8_t kAmbientGlowRadius = 4;
+constexpr float kAmbientCoreBrightness = 0.48f;
+constexpr float kAmbientMotionSpeed = 0.30f;
+constexpr float kAmbientConnectionOpacity = 0.16f;
+constexpr float kAmbientPulseIntensity = 0.07f;
+
+constexpr float kOperationalBrightness = 0.98f;
+constexpr float kOperationalSaturation = 1.24f;
+constexpr uint8_t kSessionCoreRadius = 4;
+constexpr uint8_t kAgentCoreRadius = 3;
+constexpr uint8_t kToolCoreRadius = 2;
+constexpr uint8_t kSessionGlowRadius = 14;
+constexpr uint8_t kAgentGlowRadius = 11;
+constexpr uint8_t kToolGlowRadius = 9;
+constexpr float kSessionGlowIntensity = 1.00f;
+constexpr float kAgentGlowIntensity = 0.86f;
+constexpr float kToolGlowIntensity = 0.88f;
+constexpr float kOperationalConnectionBrightness = 0.72f;
+constexpr float kOperationalConnectionLifetimeSeconds = 18.0f;
+constexpr float kOperationalBirthDurationSeconds = 0.90f;
+constexpr float kSessionFadeDurationSeconds = 2.40f;
+constexpr float kAgentFadeDurationSeconds = 1.70f;
+constexpr float kToolFadeDurationSeconds = 1.35f;
+constexpr float kEventPulseIntensity = 0.78f;
+constexpr float kEventEffectDurationSeconds = 0.90f;
+constexpr float kErrorEffectDurationSeconds = 1.35f;
 
 // Render profile tuned for the 320 x 240 RGB565 ILI9341 panel.
 constexpr uint8_t kPrimaryCoreRadius = 3;
@@ -64,8 +108,13 @@ constexpr Palette kActivePalette = kActivePalettePreset == PalettePreset::COSMIC
     : kActivePalettePreset == PalettePreset::DEEP_SPACE
         ? kDeepSpacePalette : kNeuralEnergyPalette;
 constexpr uint8_t kPaletteSize = 4;
+constexpr Palette kAmbientPalette = {{{72, 96, 128}, {76, 110, 128},
+                                      {103, 87, 128}, {93, 102, 132}}};
 
 inline RGB paletteColor(uint8_t index) {
   return kActivePalette.colors[index % kPaletteSize];
+}
+inline RGB ambientColor(uint8_t index) {
+  return kAmbientPalette.colors[index % kPaletteSize];
 }
 }

@@ -8,7 +8,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M05 - USB Serial Protocol: IMPLEMENTED; awaiting owner physical validation**
+**M04/M05 dual-layer visual architecture: IMPLEMENTED; awaiting owner physical validation**
 
 - M02: **COMPLETED**; owner-approved physical baseline preserved.
 - M03 implementation: **COMPLETED** with bounded graph lifecycle and independent 30 Hz physics stepping.
@@ -18,6 +18,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 - Validated implementation baseline: **`24134d2`**; this documentation update does not amend it.
 - M04: **IMPLEMENTED** with typed bounded event correlation, deterministic semantic visual effects, synthetic normal-mode events and native tests.
 - M04 physical validation: **PENDING**. Do not treat successful builds or host tests as owner approval.
+- M04/M05 visual update: **IMPLEMENTED; physical contrast review pending**. One bounded `GraphEngine` now separates ambient and operational entities through layer tags and reserved node/link partitions. SERIAL starts with ambient art only and an empty operational layer; DEMO still exercises accepted synthetic EventEngine events.
 - M05: **IMPLEMENTED; serial/LCD validation pending**. The owner confirmed USB serial events reach firmware, but the fixture was inadequate for evaluating event-driven visuals and the debug view showed duplicate events. The fixture sender reused static `event_id` values unless `--fresh-session` was given; `seq` is advisory and does not affect deduplication. Added `tools/event_simulator.py`, a paced interactive/random/scenario sender with invocation-fresh IDs, bounded lifecycle tracking, explicit duplicate resend and mocked-serial tests. Firmware deduplication remains enabled and has a protocol regression assertion.
 - M05 physical serial validation: **PENDING**. The simulator is ready for owner review. No simulator-to-board run or expected-visual confirmation is claimed.
 
@@ -25,17 +26,17 @@ M03 implementation baseline `24134d2` is preserved unchanged; this owner-validat
 
 ## Latest implementation summary
 
-- Normal mode renders a standalone animated scene with 15 connected stars in three groups, 12 ambient stars, 20 connections and 12 moving particles.
+- Normal mode renders a persistent ambient scene with 15 connected stars in three groups, 12 field nodes, 36 decorative pixel stars and 20 dim connections. Operational sessions, agents and tools are added separately by EventEngine.
 - Visual state is held in fixed-capacity arrays. Positions use a reproducible seed; animation uses bounded delta time and a 40 ms frame target.
 - The normal renderer tries one internal-RAM RGB565 sprite and falls back to direct drawing if the free-heap reserve check or allocation fails.
 - The renderer now draws three primary focal stars, secondary cluster stars and dim background stars with an exponential radial glow, near-white cores and unsynchronized energy-driven breathing.
 - The active `NEURAL_ENERGY` palette uses saturated RGB565-aware halos, a limited white tint on the small core, and one warm accent per nine scene nodes. `COSMIC` and `DEEP_SPACE` presets are also configurable.
-- `GraphEngine` owns fixed-capacity node and connection slots with stable 32-bit IDs, cluster and parent metadata, lifecycle opacity and temporary-link expiry.
-- `PhysicsEngine` applies bounded spring, repulsion, cluster, damping, energy and boundary forces at a 30 Hz fixed timestep. `ConstellationEngine` caps catch-up at four steps and schedules sparse dynamic graph additions/removals.
-- Traveling particles reference connections by stable ID and are deactivated when their target connection disappears.
-- `EventEngine` accepts typed session/prompt/agent/tool lifecycle events, including nested parent IDs and tool categories. It keeps fixed capacities (4/12/16) and a 32-event duplicate window, correlates internal IDs, and maps activity to bounded graph operations and semantic colors/energy.
+- `GraphEngine` owns one fixed-capacity store partitioned into 32 ambient and 40 operational node slots, plus 24 ambient and 46 operational connection slots. Node/link IDs are globally unique across both layers; cross-layer links and parent relationships are rejected.
+- `PhysicsEngine` applies bounded spring, repulsion, cluster, damping, energy and boundary forces at a 30 Hz fixed timestep. Cross-layer repulsion and cluster forces are skipped; ambient motion uses a lower speed scale. `ConstellationEngine` caps catch-up at four steps and schedules sparse ambient graph changes.
+- Traveling particles are one-shot operational events referencing stable connection IDs. Eight bounded semantic pulse effects add violet prompt pulses, completion highlights and saturated red error effects.
+- `EventEngine` accepts typed session/prompt/agent/tool lifecycle events, including nested parent IDs and tool categories. It keeps fixed capacities (4/12/16) and a 32-event duplicate window, correlates internal IDs, and creates only operational nodes/effects. Session starts create bright primary stars; agents and semantic tool nodes become foreground children.
 - `SerialProtocol` receives JSON Lines over the board's CDC-backed `Serial`, validates v1, and maps exact provider/session/agent/tool strings into fixed internal-ID tables before calling EventEngine. It reads no more than 64 bytes per loop; DEMO and SERIAL are separate builds.
-- `tools/event_simulator.py` is a development-only single-port v1 event sender with manual, randomized and predefined scenarios. It tracks valid lifecycle references, obeys firmware capacities, uses fresh IDs per invocation and explicitly reports that USB writes are not firmware acknowledgements.
+- `tools/event_simulator.py` is a development-only single-port v1 event sender with manual, randomized and predefined scenarios, including `visual-validation` for ambient idle, event activity and return to ambient. It tracks valid lifecycle references, obeys firmware capacities, uses fresh IDs per invocation and explicitly reports that USB writes are not firmware acknowledgements.
 - `NC_DISPLAY_TEST_MODE=0` is the current default. Diagnostic mode preserves the RGB test screens and display animation.
 - The verified LCD hardware configuration is unchanged.
 
@@ -66,6 +67,10 @@ Board: Arduino Nano ESP32. Display library: LovyanGFX 1.3.1. Diagnostics are dis
 | M05 after serial visibility fix, SERIAL | 70,012 bytes | 535,879 bytes |
 | M05 temporary SERIAL LCD debug | 70,012 bytes | 536,359 bytes |
 | M05 display diagnostics | 70,012 bytes | 523,043 bytes |
+| Dual-layer DEMO | 72,508 bytes | 531,643 bytes |
+| Dual-layer SERIAL | 72,508 bytes | 538,191 bytes |
+| Dual-layer SERIAL debug | 72,508 bytes | 538,767 bytes |
+| Dual-layer display diagnostics | 72,508 bytes | 523,039 bytes |
 
 For comparison, the prior reported builds used 62,556 bytes static RAM and 521,487 bytes flash in normal mode, and 62,556 bytes static RAM and 519,695 bytes flash in diagnostic mode. The radial lookup adds 16 bytes of reported static RAM. These are build-time static figures, not runtime free-heap measurements.
 
@@ -75,7 +80,7 @@ M03 normal and diagnostic configurations both compiled successfully. Static RAM 
 
 M04 normal and diagnostic firmware configurations compile successfully. M04 adds 672 bytes of reported static RAM over M03. Builds do not upload firmware. The normal synthetic path exercises event-driven additions/fades; the diagnostic build preserves its previous display test path.
 
-M05 DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic configurations compile successfully. The serial visibility fix adds fixed last-event/rejection strings; the debug overlay uses fixed stack text buffers. The optional sprite buffer remains a separate runtime allocation. The base PlatformIO environment defaults to DEMO; `arduino_nano_esp32_serial` selects `NC_EVENT_SOURCE_MODE=1`, and the dedicated debug environment adds `NC_SERIAL_DEBUG=1`.
+M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic configurations compile successfully. The dual-layer graph adds bounded node/effect state, and the debug overlay reports ambient and operational node counts separately. The optional sprite buffer remains a separate runtime allocation. The base PlatformIO environment defaults to DEMO; `arduino_nano_esp32_serial` selects `NC_EVENT_SOURCE_MODE=1`, and the dedicated debug environment adds `NC_SERIAL_DEBUG=1`.
 
 ## Known limitations and pending validation
 
@@ -85,6 +90,7 @@ M05 DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic configurations 
 - M03 fixed-step throughput and render cadence have not been measured on the Nano ESP32. The native ten-minute simulation is a host stability check, not an MCU performance result.
 - M03 motion and dynamic graph behavior have owner-confirmed physical validation; measured MCU physics throughput, render cadence, sprite allocation and flicker remain unverified.
 - M04 event processing time under concurrent event load, visual quality of semantic pulses on the physical LCD, and interaction with sprite fallback remain unverified until owner hardware review.
+- The dual-layer defaults (ambient 22% brightness, 42% saturation, 0.30 motion scale; operational 98% brightness, 1.24 saturation) are software-tuned starting values. Their perceived contrast and render cost have not been checked physically.
 - M05 CDC throughput under sustained bursts, physical port/reconnect behavior and end-to-end serial visualization after the pacing/debug fix are unverified. Native tests do not model hardware CDC buffer overflow. The reported initial symptom is consistent with sending an entire lifecycle fixture without pauses: the session completion immediately begins the 2.4-second fade, and tool/agent completion starts their own fades. This is a likely observability issue, not evidence that the owner hardware path is now verified.
 - M05 protocol v1 has no acknowledgements. Simulator write summaries prove only that the host serial API accepted each complete write; inspect optional on-screen counters to establish parser/EventEngine acceptance. CDC backpressure behavior has not been tested on hardware.
 - No Python collector, provider adapter or LED effects are implemented.
@@ -116,7 +122,7 @@ M05 DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic configurations 
 
 ## Next recommended task
 
-M05 simulator, tests and instructions are complete, but physical serial validation is pending. The next task is owner review using the interactive simulator and optional LCD diagnostics in `docs/EVENT_PROTOCOL.md`, followed by confirmation of the expected visual behavior. Do not start M06.
+The next task is owner physical review of ambient/foreground contrast using the SERIAL-debug firmware and `visual-validation` scenario documented in `docs/VISUAL_ENGINE.md`. Confirm the ambient-only idle scene, event hierarchy/effects, fade, and ambient return. Do not start M06.
 
 ## Repository and history inspection
 

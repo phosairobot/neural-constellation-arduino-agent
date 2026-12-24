@@ -3,6 +3,15 @@
 #include "GraphEngine.h"
 #include "PhysicsEngine.h"
 
+struct SemanticEffect {
+  NodeId nodeId;
+  visual_config::RGB color;
+  float intensity;
+  float ageSeconds;
+  float durationSeconds;
+  bool active;
+};
+
 class ConstellationEngine {
 public:
   void begin(uint32_t seed = visual_config::kRandomSeed);
@@ -18,8 +27,15 @@ public:
   uint8_t connectionCount() const { return visual_config::kMaxConnections; }
   uint8_t particleCount() const { return particleCount_; }
   uint8_t activeNodeCount() const { return graph_.activeNodeCount(); }
+  uint8_t activeNodeCount(NodeLayer layer) const { return graph_.activeNodeCount(layer); }
   uint8_t activeConnectionCount() const { return graph_.activeConnectionCount(); }
+  uint8_t activeConnectionCount(NodeLayer layer) const { return graph_.activeConnectionCount(layer); }
   uint8_t activeParticleCount() const;
+  uint8_t activeSemanticEffectCount() const;
+  const SemanticEffect* semanticEffects() const { return effects_; }
+  bool emitOperationalParticle(ConnectionId connection, visual_config::RGB color);
+  bool triggerSemanticEffect(NodeId node, visual_config::RGB color, float intensity,
+                             float durationSeconds);
   uint32_t demoGraphOperations() const { return demoGraphOperations_; }
 
 private:
@@ -31,6 +47,7 @@ private:
   GraphEngine graph_;
   PhysicsEngine physics_;
   TravelingParticle particles_[visual_config::kMaxParticles]{};
+  SemanticEffect effects_[visual_config::kMaximumSemanticEffects]{};
   NodeId clusterRoots_[3]{};
   NodeId demoDynamicNodeId_ = kNoNodeId;
   uint8_t particleCount_ = 0;

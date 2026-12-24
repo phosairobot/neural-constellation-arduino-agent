@@ -56,6 +56,7 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
     if (!nodes[i].active || nodes[i].removing) continue;
     for (uint8_t j = i + 1; j < visual_config::kMaxNodes; ++j) {
       if (!nodes[j].active || nodes[j].removing) continue;
+      if (nodes[j].layer != nodes[i].layer) continue;
       float dx = nodes[j].position.x - nodes[i].position.x;
       float dy = nodes[j].position.y - nodes[i].position.y;
       float distanceSquared = dx * dx + dy * dy;
@@ -86,7 +87,8 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
       float centerY = 0.0f;
       uint8_t members = 0;
       for (uint8_t j = 0; j < visual_config::kMaxNodes; ++j) {
-        if (!nodes[j].active || nodes[j].removing || nodes[j].clusterId != node.clusterId) continue;
+        if (!nodes[j].active || nodes[j].removing || nodes[j].clusterId != node.clusterId ||
+            nodes[j].layer != node.layer) continue;
         centerX += nodes[j].position.x;
         centerY += nodes[j].position.y;
         ++members;
@@ -115,8 +117,10 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
       accelerationY[i] *= scale;
     }
     const float damping = expf(-physics_config::kVelocityDamping * dtSeconds);
-    node.velocity.x = (node.velocity.x + accelerationX[i] * dtSeconds) * damping;
-    node.velocity.y = (node.velocity.y + accelerationY[i] * dtSeconds) * damping;
+    const float motionScale = node.layer == NodeLayer::AMBIENT
+                                  ? visual_config::kAmbientMotionSpeed : 1.0f;
+    node.velocity.x = (node.velocity.x + accelerationX[i] * dtSeconds * motionScale) * damping;
+    node.velocity.y = (node.velocity.y + accelerationY[i] * dtSeconds * motionScale) * damping;
     const float speedSquared = node.velocity.x * node.velocity.x + node.velocity.y * node.velocity.y;
     if (speedSquared > physics_config::kMaximumVelocity * physics_config::kMaximumVelocity) {
       const float scale = physics_config::kMaximumVelocity / sqrtf(speedSquared);
@@ -124,8 +128,8 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
       node.velocity.y *= scale;
     }
     const float wobble = 0.22f * sinf(sceneTimeSeconds * 0.29f + node.pulsePhase);
-    node.position.x += (node.velocity.x + wobble) * dtSeconds;
-    node.position.y += (node.velocity.y + 0.65f * wobble) * dtSeconds;
+    node.position.x += (node.velocity.x + wobble * motionScale) * dtSeconds;
+    node.position.y += (node.velocity.y + 0.65f * wobble * motionScale) * dtSeconds;
     node.position.x = clamp(node.position.x, 10.0f, physics_config::kCanvasWidth - 10.0f);
     node.position.y = clamp(node.position.y, 10.0f, physics_config::kCanvasHeight - 10.0f);
     node.energy += (node.baseEnergy - node.energy) * physics_config::kEnergyRecoveryRate * dtSeconds;

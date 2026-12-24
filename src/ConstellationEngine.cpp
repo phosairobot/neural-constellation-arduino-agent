@@ -4,9 +4,10 @@
 #include <math.h>
 
 namespace {
-static_assert(visual_config::kGraphNodes + visual_config::kAmbientStars <= visual_config::kMaxNodes,
+static_assert(visual_config::kGraphNodes + visual_config::kAmbientStars <=
+              visual_config::kAmbientNodeCapacity,
               "Initial visual node count must fit its fixed array");
-static_assert(visual_config::kInitialConnections <= visual_config::kMaxConnections,
+static_assert(visual_config::kInitialConnections <= visual_config::kAmbientConnectionCapacity,
               "Initial visual connections must fit their fixed array");
 static_assert(visual_config::kInitialParticles <= visual_config::kMaxParticles,
               "Initial particles must fit their fixed array");
@@ -31,6 +32,7 @@ void ConstellationEngine::begin(uint32_t seed) {
   graph_.reset();
   physics_.reset();
   for (uint8_t i = 0; i < visual_config::kMaxParticles; ++i) particles_[i] = TravelingParticle{};
+  for (uint8_t i = 0; i < visual_config::kMaximumSemanticEffects; ++i) effects_[i] = SemanticEffect{};
   for (uint8_t i = 0; i < 3; ++i) clusterRoots_[i] = kNoNodeId;
   particleCount_ = 0;
   physicsAccumulator_ = 0.0f;
@@ -50,20 +52,22 @@ void ConstellationEngine::begin(uint32_t seed) {
       const uint8_t palette = choosePaletteIndex(preferred, initialNodeIndex);
       const float jitterX = (randomUnit() - 0.5f) * 7.0f;
       const float jitterY = (randomUnit() - 0.5f) * 7.0f;
-      const float drift = visual_config::kMovementSpeed * (0.32f + randomUnit() * 0.42f);
+      const float drift = visual_config::kMovementSpeed * visual_config::kAmbientMotionSpeed *
+                          (0.32f + randomUnit() * 0.42f);
       const float angle = randomUnit() * 2.0f * kPi;
       NodeSeed seedNode = {
         {kGroupX[group] + kLocalX[local] + jitterX, kGroupY[group] + kLocalY[local] + jitterY},
         {cosf(angle) * drift, sinf(angle) * drift},
         0.8f + randomUnit() * 0.65f,
-        visual_config::paletteColor(palette),
-        0.34f + randomUnit() * 0.36f,
+        visual_config::ambientColor(palette),
+        0.20f + randomUnit() * 0.12f,
         randomUnit() * 2.0f * kPi,
-        0.34f + randomUnit() * 0.24f,
+        0.18f + randomUnit() * 0.10f,
         palette,
         group,
         kNoNodeId,
-        local == 2 ? NodeRole::PRIMARY : NodeRole::SECONDARY
+        local == 2 ? NodeRole::PRIMARY : NodeRole::SECONDARY,
+        NodeLayer::AMBIENT
       };
       const NodeId id = graph_.addNode(seedNode, true);
       initialIds[initialNodeIndex++] = id;
@@ -83,20 +87,22 @@ void ConstellationEngine::begin(uint32_t seed) {
     const uint8_t preferred = static_cast<uint8_t>((i + 2U) % 3U);
     const uint8_t palette = choosePaletteIndex(preferred, initialNodeIndex);
     const float angle = randomUnit() * 2.0f * kPi;
-    const float speed = visual_config::kMovementSpeed * (0.08f + randomUnit() * 0.14f);
-    const float energy = 0.16f + randomUnit() * 0.20f;
+    const float speed = visual_config::kMovementSpeed * visual_config::kAmbientMotionSpeed *
+                        (0.08f + randomUnit() * 0.14f);
+    const float energy = 0.12f + randomUnit() * 0.12f;
     NodeSeed seedNode = {
       {20.0f + randomUnit() * 280.0f, 18.0f + randomUnit() * 204.0f},
       {cosf(angle) * speed, sinf(angle) * speed},
       0.7f + randomUnit() * 0.35f,
-      visual_config::paletteColor(palette),
+      visual_config::ambientColor(palette),
       energy,
       randomUnit() * 2.0f * kPi,
       energy,
       palette,
       kNoClusterId,
       kNoNodeId,
-      NodeRole::BACKGROUND
+      NodeRole::BACKGROUND,
+      NodeLayer::AMBIENT
     };
     initialIds[initialNodeIndex] = graph_.addNode(seedNode, true);
     ++initialNodeIndex;
@@ -115,16 +121,7 @@ void ConstellationEngine::begin(uint32_t seed) {
   graph_.addConnection(initialIds[2], initialIds[7], 0.40f, randomUnit() * 2.0f * kPi);
   graph_.addConnection(initialIds[7], initialIds[12], 0.36f, randomUnit() * 2.0f * kPi);
 
-  particleCount_ = visual_config::kInitialParticles;
-  for (uint8_t i = 0; i < particleCount_; ++i) {
-    const uint8_t edgeIndex = static_cast<uint8_t>((static_cast<uint16_t>(i) *
-                                  visual_config::kInitialConnections) / particleCount_);
-    const Connection& edge = graph_.connections()[edgeIndex];
-    const StarNode* source = graph_.findNode(edge.sourceNodeId);
-    particles_[i] = {edge.id, randomUnit(),
-                     visual_config::kParticleSpeed * (0.7f + randomUnit() * 0.7f),
-                     source == nullptr ? visual_config::paletteColor(0) : source->color, true};
-  }
+  particleCount_ = 0;
 }
 
 void ConstellationEngine::update(float elapsedSeconds) {
@@ -149,14 +146,23 @@ void ConstellationEngine::update(float elapsedSeconds) {
 void ConstellationEngine::fixedUpdate() {
   const float dt = physics_config::kStepSeconds;
   sceneAge_ += dt;
-  graph_.advanceLifetimes(dt, physics_config::kFadeInSeconds);
+  graph_.advanceLifetimes(dt, physics_config::kFadeInSeconds,
+                          visual_config::kOperationalBirthDurationSeconds);
+
+  for (uint8_t i = 0; i < visual_config::kMaximumSemanticEffects; ++i) {
+    SemanticEffect& effect = effects_[i];
+    if (!effect.active) continue;
+    effect.ageSeconds += dt;
+    if (effect.ageSeconds >= effect.durationSeconds || graph_.findNode(effect.nodeId) == nullptr)
+      effect.active = false;
+  }
 
   pulseCountdown_ -= dt;
   if (pulseCountdown_ <= 0.0f) {
     const uint8_t target = static_cast<uint8_t>(random32() % visual_config::kGraphNodes);
     StarNode* node = graph_.findNode(graph_.nodes()[target].id);
     if (node != nullptr && !node->removing) {
-      node->energy += visual_config::kPulseIntensity;
+      node->energy += visual_config::kAmbientPulseIntensity;
       if (node->energy > 1.0f) node->energy = 1.0f;
     }
     pulseCountdown_ = 2.4f + randomUnit() * 3.6f;
@@ -175,7 +181,10 @@ void ConstellationEngine::fixedUpdate() {
       continue;
     }
     particle.progress += particle.speed * dt;
-    if (particle.progress >= 1.0f) particle.progress -= floorf(particle.progress);
+    if (particle.progress >= 1.0f) {
+      if (particle.oneShot) particle.active = false;
+      else particle.progress -= floorf(particle.progress);
+    }
   }
 }
 
@@ -186,7 +195,7 @@ void ConstellationEngine::scheduleDemoGraphChange() {
         graph_.beginRemoveNode(demoDynamicNodeId_, physics_config::kFadeOutSeconds))
       ++demoGraphOperations_;
     demoDynamicNodeId_ = kNoNodeId;
-  } else if (graph_.activeNodeCount() < physics_config::kMaximumDemoNodes) {
+  } else if (graph_.activeNodeCount(NodeLayer::AMBIENT) < physics_config::kMaximumDemoNodes) {
     const uint8_t cluster = static_cast<uint8_t>(random32() % 3U);
     const StarNode* parent = graph_.findNode(clusterRoots_[cluster]);
     if (parent != nullptr) {
@@ -195,8 +204,10 @@ void ConstellationEngine::scheduleDemoGraphChange() {
         {parent->position.x + (randomUnit() - 0.5f) * 30.0f,
          parent->position.y + (randomUnit() - 0.5f) * 26.0f},
         {(randomUnit() - 0.5f) * 0.6f, (randomUnit() - 0.5f) * 0.6f},
-        0.9f, visual_config::paletteColor(palette), 0.25f, randomUnit() * 2.0f * kPi,
-        0.20f, palette, cluster, clusterRoots_[cluster], NodeRole::SECONDARY
+        visual_config::kAmbientStarRadius, visual_config::ambientColor(palette), 0.20f,
+        randomUnit() * 2.0f * kPi,
+        0.20f, palette, cluster, clusterRoots_[cluster], NodeRole::SECONDARY,
+        NodeLayer::AMBIENT
       };
       const NodeId dynamicId = graph_.addNode(seedNode, false);
       if (dynamicId != kNoNodeId) {
@@ -231,5 +242,43 @@ float ConstellationEngine::randomUnit() {
 uint8_t ConstellationEngine::activeParticleCount() const {
   uint8_t count = 0;
   for (uint8_t i = 0; i < particleCount_; ++i) if (particles_[i].active) ++count;
+  return count;
+}
+
+bool ConstellationEngine::emitOperationalParticle(ConnectionId connection,
+                                                   visual_config::RGB color) {
+  const Connection* edge = graph_.findConnection(connection);
+  if (edge == nullptr || edge->layer != NodeLayer::OPERATIONAL) return false;
+  for (uint8_t i = 0; i < visual_config::kMaxParticles; ++i) {
+    if (particles_[i].active) continue;
+    particles_[i] = {connection, 0.0f, visual_config::kParticleSpeed * 1.8f,
+                     color, true, true};
+    if (particleCount_ <= i) particleCount_ = i + 1U;
+    return true;
+  }
+  return false;
+}
+
+bool ConstellationEngine::triggerSemanticEffect(NodeId node, visual_config::RGB color,
+                                                 float intensity, float durationSeconds) {
+  const StarNode* target = graph_.findNode(node);
+  if (target == nullptr || target->layer != NodeLayer::OPERATIONAL ||
+      !isfinite(intensity) || !isfinite(durationSeconds) || intensity <= 0.0f ||
+      durationSeconds <= 0.0f) return false;
+  uint8_t selected = 0;
+  float oldest = -1.0f;
+  for (uint8_t i = 0; i < visual_config::kMaximumSemanticEffects; ++i) {
+    if (!effects_[i].active) { selected = i; oldest = -1.0f; break; }
+    if (effects_[i].ageSeconds > oldest) { oldest = effects_[i].ageSeconds; selected = i; }
+  }
+  effects_[selected] = {node, color, intensity > 1.0f ? 1.0f : intensity,
+                        0.0f, durationSeconds, true};
+  return true;
+}
+
+uint8_t ConstellationEngine::activeSemanticEffectCount() const {
+  uint8_t count = 0;
+  for (uint8_t i = 0; i < visual_config::kMaximumSemanticEffects; ++i)
+    if (effects_[i].active) ++count;
   return count;
 }

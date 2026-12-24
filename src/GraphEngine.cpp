@@ -38,20 +38,26 @@ NodeId GraphEngine::addNode(const NodeSeed& seed, bool initiallyVisible) {
       !isfinite(seed.radius) || !isfinite(seed.energy) || !isfinite(seed.baseEnergy) ||
       !isfinite(seed.pulsePhase) || seed.radius <= 0.0f ||
       seed.energy < 0.0f || seed.energy > 1.0f ||
-      seed.baseEnergy < 0.0f || seed.baseEnergy > 1.0f) return kNoNodeId;
+      seed.baseEnergy < 0.0f || seed.baseEnergy > 1.0f ||
+      static_cast<uint8_t>(seed.layer) > static_cast<uint8_t>(NodeLayer::OPERATIONAL))
+    return kNoNodeId;
   if (seed.parentId != kNoNodeId) {
     const StarNode* parent = findNode(seed.parentId);
-    if (parent == nullptr || parent->removing || parent->clusterId != seed.clusterId) return kNoNodeId;
+    if (parent == nullptr || parent->removing || parent->clusterId != seed.clusterId ||
+        parent->layer != seed.layer) return kNoNodeId;
   }
 
-  for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i) {
+  const uint8_t begin = seed.layer == NodeLayer::AMBIENT ? 0 : visual_config::kAmbientNodeCapacity;
+  const uint8_t end = seed.layer == NodeLayer::AMBIENT ? visual_config::kAmbientNodeCapacity
+                                                       : visual_config::kMaxNodes;
+  for (uint8_t i = begin; i < end; ++i) {
     if (nodes_[i].active) continue;
     const NodeId id = allocateNodeId();
     if (id == kNoNodeId) return kNoNodeId;
     nodes_[i] = {id, seed.position, seed.velocity, seed.radius, seed.color,
                  seed.energy, seed.pulsePhase, seed.baseEnergy,
                  initiallyVisible ? 1.0f : 0.0f, 0.0f, seed.paletteIndex,
-                 seed.clusterId, seed.parentId, seed.role, true, false};
+                 seed.clusterId, seed.parentId, seed.role, seed.layer, true, false};
     return id;
   }
   return kNoNodeId;
@@ -87,7 +93,8 @@ bool GraphEngine::setParent(NodeId childId, NodeId parentId) {
     return true;
   }
   const StarNode* parent = findNode(parentId);
-  if (parent == nullptr || parent->removing || parent->clusterId != child->clusterId) return false;
+  if (parent == nullptr || parent->removing || parent->clusterId != child->clusterId ||
+      parent->layer != child->layer) return false;
 
   NodeId ancestorId = parentId;
   for (uint8_t depth = 0; ancestorId != kNoNodeId && depth < visual_config::kMaxNodes; ++depth) {
@@ -119,9 +126,14 @@ ConnectionId GraphEngine::addConnection(NodeId sourceId, NodeId destinationId,
   if (source == nullptr || destination == nullptr || sourceId == destinationId ||
       source->removing || destination->removing || !isfinite(energy) ||
       !isfinite(phase) || !isfinite(temporarySeconds) || energy < 0.0f || energy > 1.0f ||
-      temporarySeconds < 0.0f ||
+      temporarySeconds < 0.0f || source->layer != destination->layer ||
       hasConnection(sourceId, destinationId)) return kNoConnectionId;
-  for (uint8_t i = 0; i < visual_config::kMaxConnections; ++i) {
+  const uint8_t begin = source->layer == NodeLayer::AMBIENT
+                            ? 0 : visual_config::kAmbientConnectionCapacity;
+  const uint8_t end = source->layer == NodeLayer::AMBIENT
+                          ? visual_config::kAmbientConnectionCapacity
+                          : visual_config::kMaxConnections;
+  for (uint8_t i = begin; i < end; ++i) {
     if (connections_[i].active) continue;
     const ConnectionId id = allocateConnectionId();
     if (id == kNoConnectionId) return kNoConnectionId;
@@ -130,7 +142,7 @@ ConnectionId GraphEngine::addConnection(NodeId sourceId, NodeId destinationId,
     const bool temporary = temporarySeconds > 0.0f;
     connections_[i] = {id, sourceId, destinationId, energy, energy, phase,
                        sqrtf(dx * dx + dy * dy), temporarySeconds, temporarySeconds,
-                       temporary ? 0.0f : 1.0f, temporary, true};
+                       temporary ? 0.0f : 1.0f, source->layer, temporary, true};
     return id;
   }
   return kNoConnectionId;
@@ -143,10 +155,11 @@ bool GraphEngine::removeConnection(ConnectionId id) {
   return true;
 }
 
-void GraphEngine::advanceLifetimes(float dtSeconds, float fadeInSeconds) {
+void GraphEngine::advanceLifetimes(float dtSeconds, float ambientFadeInSeconds,
+                                   float operationalFadeInSeconds) {
   if (!isfinite(dtSeconds) || dtSeconds <= 0.0f) return;
-  if (!isfinite(fadeInSeconds) || fadeInSeconds <= 0.0f) fadeInSeconds = 0.001f;
-  const float fadeIn = dtSeconds / fadeInSeconds;
+  if (!isfinite(ambientFadeInSeconds) || ambientFadeInSeconds <= 0.0f) ambientFadeInSeconds = 0.001f;
+  if (!isfinite(operationalFadeInSeconds) || operationalFadeInSeconds <= 0.0f) operationalFadeInSeconds = 0.001f;
   for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i) {
     StarNode& node = nodes_[i];
     if (!node.active) continue;
@@ -158,6 +171,8 @@ void GraphEngine::advanceLifetimes(float dtSeconds, float fadeInSeconds) {
         node.removing = false;
       }
     } else if (node.opacity < 1.0f) {
+      const float fadeIn = dtSeconds / (node.layer == NodeLayer::AMBIENT
+          ? ambientFadeInSeconds : operationalFadeInSeconds);
       node.opacity += fadeIn;
       if (node.opacity > 1.0f) node.opacity = 1.0f;
     }
@@ -217,8 +232,22 @@ uint8_t GraphEngine::activeNodeCount() const {
   return count;
 }
 
+uint8_t GraphEngine::activeNodeCount(NodeLayer layer) const {
+  uint8_t count = 0;
+  for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i)
+    if (nodes_[i].active && nodes_[i].layer == layer) ++count;
+  return count;
+}
+
 uint8_t GraphEngine::activeConnectionCount() const {
   uint8_t count = 0;
   for (uint8_t i = 0; i < visual_config::kMaxConnections; ++i) if (connections_[i].active) ++count;
+  return count;
+}
+
+uint8_t GraphEngine::activeConnectionCount(NodeLayer layer) const {
+  uint8_t count = 0;
+  for (uint8_t i = 0; i < visual_config::kMaxConnections; ++i)
+    if (connections_[i].active && connections_[i].layer == layer) ++count;
   return count;
 }

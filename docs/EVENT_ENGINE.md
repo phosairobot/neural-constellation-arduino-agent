@@ -6,13 +6,17 @@
 
 The vocabulary is `SESSION_STARTED`, `PROMPT_RECEIVED`, `AGENT_STARTED`, `TOOL_STARTED`, `TOOL_COMPLETED`, `TOOL_FAILED`, `AGENT_COMPLETED`, `AGENT_FAILED`, and `SESSION_COMPLETED`. A session must exist before its agent starts; the agent must belong to that session before its tool starts. Completion/error events must reference their active entity. `AGENT_STARTED` may carry a parent agent ID in the same session, and prompt receipt pulses the correlated active agent. Tool category is preserved in the typed event. These checks are the firmware normalization seam; provider-specific adapters remain out of scope.
 
-Internal entity capacities are 4 sessions, 12 agents, and 16 tools. The graph itself remains bounded at 35 nodes and 70 links, so available graph slots can cap concurrent event-created nodes before those bookkeeping capacities are reached. EventEngine retains the latest 32 nonzero event IDs for duplicate suppression. Duplicate event IDs are rejected; malformed kinds/IDs and duplicate active entity starts are rejected; missing or mismatched references are counted separately; full entity or graph capacity is reported as a capacity drop. Calls are deterministic and perform no heap allocation.
+Internal entity capacities are 4 sessions, 12 agents, and 16 tools. `GraphEngine` reserves 40 operational node slots (32 live entities plus eight fading nodes) and 46 operational connection slots, independent from 32 ambient nodes and 24 ambient links. EventEngine can neither adopt ambient nodes nor use their capacity. Node IDs are allocated globally across both layers; cross-layer links and parent relationships are rejected. EventEngine retains the latest 32 nonzero event IDs for duplicate suppression. Duplicate event IDs are rejected; malformed kinds/IDs and duplicate active entity starts are rejected; missing or mismatched references are counted separately; full entity or operational graph capacity is reported as a capacity drop. Calls are deterministic and perform no heap allocation.
 
 ## Visual mapping
 
-Session nodes use cyan, agent nodes electric blue, and active tool nodes violet. Tool/agent completion applies a restrained mint energy pulse; failures use an amber pulse. Nodes are added as secondary stars near their correlated parent and linked temporarily; completion fades the active entity out. Agent activity pulses its node. The existing renderer still controls sizes, glow, palette defaults and black background; M04 only changes event-created node color and energy. The graph is stepped by the existing physics path.
+Session start creates a bright cyan primary node in the operational layer, with an observable birth fade. Agent nodes are bright electric-blue secondary stars parented to their session/agent. Tool nodes inherit their agent relationship and use category colors for read, write, edit, shell and search. Prompt receipt creates a violet pulse. Tool starts emit one-shot traveling particles over their operational parent links. Tool and agent completion use mint highlights; failures use a saturated red effect; session completion fades all active operational entities. Eight semantic effects are held in a fixed array. The approved `NEURAL_ENERGY` palette, black background and ambient profile are controlled separately by `VisualConfig.h`.
 
-The normal standalone artwork sends a deterministic synthetic session → agent → tool → completion sequence periodically through this same API. Diagnostic mode keeps the established display checks and does not run event scenarios.
+The normal standalone artwork begins with ambient art and sends a deterministic synthetic session → agent → tool → completion sequence periodically through this same API. SERIAL mode starts with the ambient graph only and does not inject synthetic operational events. Ambient entities never enter EventEngine's entity tables. The shared physics solver isolates ambient and operational nodes from cross-layer repulsion and cluster forces. Display diagnostic mode keeps the established checks and does not run event scenarios.
+
+## Dual-layer event checks
+
+`test/native/test_event_engine.cpp` verifies that the operational graph starts empty, accepted events create operational nodes, ambient node capacity can be filled without blocking session/agent/tool capacity, ambient and operational IDs remain separate, cross-layer graph relationships are rejected, and completed operational sessions eventually fade while the ambient graph persists. `test/native/test_graph_physics.cpp` covers the separate slot partitions and existing bounded movement behavior. The ten-minute host simulation is not an MCU performance result.
 
 ## Native validation
 
@@ -29,7 +33,13 @@ c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude src/GraphEngine.cpp src/Phy
 
 Build without uploading using `pio run -e arduino_nano_esp32`. For diagnostic compilation, change only `NC_DISPLAY_TEST_MODE` in `platformio.ini` to `1`, build, then restore it to `0`. No LCD configuration or backlight settings are changed.
 
-For physical review, connect the known Nano ESP32/LCD, confirm the serial upload port, and upload manually using the project's established PlatformIO procedure. In normal mode, watch the initial M02 scene, then wait about six seconds for a cyan session node, blue agent node, violet tool node and temporary links. Observe the tool completion pulse/fade and later agent/session fades, then confirm the base constellation and dynamic M03 motion continue. Check that the black background, star sizes, glow, palette and density remain acceptable. Retry repeated tool completion or unknown agent/session IDs only through a future caller; M04 native tests exercise duplicates and invalid references. Do not treat compilation or host simulation as owner hardware validation.
+For physical review, connect the known Nano ESP32/LCD, confirm the serial upload port, and upload the SERIAL-debug firmware manually. Then run the simulator's paced `visual-validation` scenario:
+
+```sh
+python3 tools/event_simulator.py --port /dev/cu.usbmodemXXXX --mode scenario --scenario visual-validation
+```
+
+Observe ambient-only idle, the cyan primary session, electric-blue agent, violet prompt pulse, semantic read/search/shell tools, traveling energy, saturated red tool error, and session fade. Confirm ambient nodes remain subdued but visible throughout and remain after operational node count returns to zero. The debug overlay distinguishes ambient and operational node counts. Build success and native scenarios are not owner physical validation.
 
 ## Limits
 

@@ -99,7 +99,8 @@ class EventSimulatorTests(unittest.TestCase):
         for scenario in simulator.scenarios():
             with self.subTest(scenario=scenario):
                 sim, wire = self.make_sim()
-                simulator.run_scenario(sim, scenario, 0, 0)
+                with patch.object(simulator.time, "sleep", return_value=None):
+                    simulator.run_scenario(sim, scenario, 0, 0)
                 self.assertGreater(len(wire.payloads), 4)
                 self.assertFalse(sim.active_sessions())
                 self.assertFalse(sim.active_tools())

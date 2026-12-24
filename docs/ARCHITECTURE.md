@@ -4,7 +4,7 @@ This document separates current implementation from planned components. Planned 
 
 ## Implemented architecture
 
-`main.cpp` composes the display driver and renderer. `DisplayDriver` is the only module that initializes the LovyanGFX panel. The renderer receives the already initialized display. Visual simulation is independent of panel configuration and is held in bounded data structures by `ConstellationEngine`.
+`main.cpp` composes the display driver and renderer. `DisplayDriver` is the only module that initializes the LovyanGFX panel. The renderer receives the already initialized display. Visual simulation is independent of panel configuration and is held in bounded data structures by `ConstellationEngine`. One `GraphEngine` stores both ambient and operational entities with layer tags and dedicated capacity partitions; this avoids duplicating the renderer or physics solver.
 
 ```mermaid
 flowchart TD
@@ -33,20 +33,22 @@ flowchart TD
 
 - **`DisplayDriver`:** Owns the concrete LovyanGFX device, applies the panel and SPI configuration once, sets RGB565 and landscape rotation, and reports whether logical dimensions are 320 × 240.
 - **`BoardDisplayConfig`:** Holds the verified LCD pins and bus/panel configuration values. It is hardware configuration, not visual tuning.
-- **`RenderEngine`:** Runs the approximately 25 FPS non-blocking draw schedule and calls the constellation update on every loop pass, independently from frame rendering. It selects normal artwork or preserved diagnostics, renders in layers, optionally pushes an RGB565 sprite, and exposes counters through `stats()` without drawing them.
-- **`ConstellationEngine`:** Orchestrates the graph, physics accumulator, deterministic pulses and particle progress. Physics uses fixed 1/30-second steps with no more than four catch-up steps per update; excess whole steps are dropped and counted. It does not own display calls.
-- **`GraphEngine`:** Owns fixed-capacity node and connection arrays. Monotonic 32-bit IDs identify nodes and links independently of storage slots. It validates endpoints/parents, manages cluster and parent-child metadata, cleans incident links on removal, fades nodes and temporary links, and expires temporary connections.
-- **`PhysicsEngine`:** Applies spring attraction, short-range repulsion, cluster cohesion, soft boundary forces, velocity damping, speed limits and energy recovery. Force scratch arrays are fixed-size stack storage; no frame-loop allocation occurs.
-- **`EventEngine`:** Accepts typed normalized lifecycle events, correlates bounded session/agent/tool entities by internal IDs, rejects duplicate or invalid references, and maps accepted activity to graph nodes, temporary links, semantic colors and energy pulses. It owns no input protocol.
+- **`RenderEngine`:** Runs the approximately 25 FPS non-blocking draw schedule and calls the constellation update on every loop pass, independently from frame rendering. It selects normal artwork or preserved diagnostics, draws decorative field stars, ambient links/nodes, operational links/particles/nodes, then semantic effects, optionally pushes an RGB565 sprite, and exposes counters through `stats()`.
+- **`ConstellationEngine`:** Initializes the ambient-only scene, orchestrates the graph, physics accumulator, bounded semantic effects and one-shot operational particle progress. DEMO sends synthetic events through `EventEngine`; SERIAL leaves operational graph capacity empty until an accepted event arrives.
+- **`GraphEngine`:** Owns one fixed-capacity graph with 32 ambient node slots and 40 operational node slots (the 32 live EventEngine entity limit plus eight fade slots). Its 70 links are also partitioned: 24 ambient and 46 operational. Globally monotonic 32-bit IDs identify nodes and links across both layers. Cross-layer parents and connections are rejected.
+- **`PhysicsEngine`:** Applies spring attraction, short-range repulsion, cluster cohesion, soft boundary forces, velocity damping, speed limits and energy recovery. Repulsion and cluster forces only compare nodes in the same layer; ambient motion uses a lower configured scale. Force scratch arrays are fixed-size stack storage; no frame-loop allocation occurs.
+- **`EventEngine`:** Accepts typed normalized lifecycle events, correlates bounded session/agent/tool entities by internal IDs, rejects duplicate or invalid references, and creates only operational nodes, links, traveling particles and semantic effects. It owns no input protocol and cannot promote ambient nodes into event entities.
 - **`SerialProtocol`:** Incrementally consumes USB CDC bytes into bounded JSON Lines records, validates protocol v1 and maps provider-scoped string identities into exact fixed-capacity internal ID tables before delivering typed events to `EventEngine`. It does not update graph, physics or rendering state directly.
 - **`VisualConfig`:** Holds artistic capacities, palette, timing, brightness and movement parameters, separate from hardware configuration.
 - **`main.cpp`:** Initializes `DisplayDriver`, validates geometry and calls `RenderEngine::update(millis())`. SERIAL builds read at most 64 available CDC bytes per loop; startup never waits for a host.
 
 With `NC_SERIAL_DEBUG=1`, `RenderEngine` draws a temporary LCD overlay from the SerialProtocol/EventEngine counters after the normal scene. This compile-time path is disabled by default, does not print on CDC, and is separate from `NC_DISPLAY_TEST_MODE`.
 
-### Rendering pipeline
+### Dual-layer scene and rendering pipeline
 
-In normal mode each frame is built in this order: black background, dim connections, traveling particles, small node halos, sharp node cores. The renderer writes to a full-screen sprite when the internal-heap check and allocation succeed, then pushes the frame once. If allocation is unsafe or fails, the same drawing routine targets the display directly.
+`ConstellationEngine::begin` creates 15 connected ambient stars plus 12 ambient field nodes. These use a muted blue-gray/violet palette, reduced brightness and saturation, fine connections and slow movement. No ambient entity is registered with `EventEngine`. The operational graph starts with zero nodes. Accepted events create prominent session, agent and tool entities using the approved `NEURAL_ENERGY` palette and semantic colors.
+
+In normal mode each frame is built in this order: black background; decorative pixel stars; ambient connections; ambient node glows and cores; operational connections; one-shot operational traveling particles; operational node glows and cores; temporary semantic pulse effects. Foreground operations are drawn after the ambient layer. The renderer writes to the existing full-screen sprite when the internal-heap check and allocation succeed, then pushes the frame once. If allocation is unsafe or fails, the same drawing routine targets the display directly.
 
 Diagnostic mode remains a separate compile-time path controlled by `NC_DISPLAY_TEST_MODE`; it shows RGB test screens followed by its boundary and animation scene. It does not allocate the normal-mode sprite.
 
@@ -54,7 +56,9 @@ The optional serial debug overlay does not change `DisplayDriver`, panel setting
 
 ### State and memory
 
-The graph uses fixed arrays sized by `VisualConfig`: 35 nodes and 70 connections. The initial scene has 27 nodes, 20 connections and 12 particles. The demo caps its active population at 29 nodes. Particles hold stable connection IDs and resolve them before use; they deactivate safely after link removal. No frame-loop heap allocation occurs.
+The graph uses fixed arrays sized by `VisualConfig`: 72 nodes and 70 connections. Ambient nodes have 32 reserved slots and ambient links have 24. Operational nodes have 40 slots, including a fade reserve beyond EventEngine's 32 live session/agent/tool entities; operational links have 46 slots. The initial scene has 27 ambient nodes and 20 ambient connections. The demo can grow ambient activity to 29 nodes. Operational particles are one-shot and reference stable connection IDs; they deactivate safely after link removal or arrival. Eight semantic effects are stored in a fixed array. No frame-loop heap allocation occurs.
+
+Layer counts and artistic defaults live in `VisualConfig.h`. The serial-debug overlay reports ambient and operational node counts separately.
 
 Normal rendering uses the graph's explicit star role, so M02 primary, secondary and background sizes remain unchanged. Physics and graph motion are disabled in compile-time diagnostic mode.
 

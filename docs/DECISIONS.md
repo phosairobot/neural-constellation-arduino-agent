@@ -137,3 +137,11 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Decision:** Provide a development-only single-port simulator with protocol-v1 events, bounded local lifecycle state, fresh per-invocation identifiers, paced scenarios, randomized activity, and an intentional same-ID resend action. Treat host writes as transport evidence only; use firmware debug counters for parse and EventEngine evidence.
 - **Rationale:** The simulator exercises richer visual sequences while preserving the M05 wire contract and firmware's existing duplicate suppression.
 - **Consequences:** The utility is not a provider collector or a firmware acknowledgement source. M05 remains physically pending until the owner reviews expected visual behavior.
+
+## ADR-018: Separate ambient and operational entities inside one bounded graph
+
+- **Status:** Accepted; implemented for M04/M05 visual validation
+- **Context:** The ambient artwork is visible before events, but owner review needs actual agent activity to read as a distinct foreground while preserving the ambient scene. Separate full graph/render/physics engines would duplicate lifecycle and timing code.
+- **Decision:** Keep one `GraphEngine` with explicit ambient/operational layer tags and dedicated fixed node/link slot partitions. Maintain globally unique graph IDs, reject cross-layer parents and links, and restrict repulsion/cluster physics to same-layer nodes. EventEngine creates only operational entities; DEMO synthetic events use that same path while SERIAL starts operationally empty.
+- **Rationale:** Layer tags and partitions provide graph identity and capacity isolation while retaining a shared bounded solver and renderer. Draw the ambient artwork first and operational activity afterward.
+- **Consequences:** Defaults reserve 32 ambient nodes/24 ambient links and 40 operational nodes/46 operational links; the operational node reserve covers 32 live EventEngine entities plus eight fading nodes. Palette, brightness, radius, motion, effects and fade values remain tunable in `VisualConfig.h`. Physical contrast, timing and sprite-path behavior still require owner review.

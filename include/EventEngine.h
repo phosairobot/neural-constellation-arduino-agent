@@ -52,8 +52,10 @@ private:
   Entity* allocate(Entity* entities, uint8_t capacity, uint32_t id, uint32_t owner,
                    NodeId node);
   NodeId createNode(uint32_t id, NodeId parent, uint8_t cluster,
-                    visual_config::RGB color, float energy, uint8_t palette);
+                    visual_config::RGB color, float energy, uint8_t palette,
+                    NodeRole role, float nodeRadius);
   void pulse(NodeId node, float energy, visual_config::RGB color);
+  visual_config::RGB toolColor(ToolCategory category) const;
   bool isDuplicate(uint32_t eventId) const;
   bool remember(uint32_t eventId);
 };

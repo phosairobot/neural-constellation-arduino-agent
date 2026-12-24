@@ -292,11 +292,29 @@ def pause(sim: EventSimulator, minimum: float, maximum: float):
 
 def scenarios():
     """Names are kept here for argparse and help output."""
-    return ("coding", "parallel-tools", "multi-agent", "error-recovery", "two-sessions", "idle-resume")
+    return ("coding", "parallel-tools", "multi-agent", "error-recovery", "two-sessions",
+            "idle-resume", "visual-validation")
 
 
 def run_scenario(sim: EventSimulator, name: str, minimum: float, maximum: float):
     def wait(): pause(sim, minimum, maximum)
+    if name == "visual-validation":
+        idle_seconds = max(6.0, maximum * 2.0)
+        print(f"INITIAL AMBIENT IDLE for {idle_seconds:.1f}s", file=sim.summary, flush=True)
+        time.sleep(idle_seconds)
+        session = sim.start_session(); wait()
+        root = sim.start_agent(session); wait()
+        sim.prompt(session, root); wait()
+        first = sim.start_tool(session, root, "read"); wait()
+        parallel = sim.start_tool(session, root, "search"); wait()
+        child = sim.start_agent(session, root); wait()
+        sim.finish_tool(first); wait()
+        failing = sim.start_tool(session, child, "shell"); wait()
+        sim.finish_tool(failing, failed=True); wait()
+        sim.finish_tool(parallel); wait()
+        sim.finish_session(session)
+        print("RETURN TO AMBIENT IDLE: operational entities are fading", file=sim.summary, flush=True)
+        return
     s = sim.start_session(); a = sim.start_agent(s); wait(); sim.prompt(s, a); wait()
     if name == "coding":
         t = sim.start_tool(s, a, "read"); wait(); sim.finish_tool(t); wait()

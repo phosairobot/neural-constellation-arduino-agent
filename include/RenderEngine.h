@@ -11,6 +11,8 @@ struct RenderStats {
   uint32_t averageRenderUs = 0;
   uint32_t maximumRenderUs = 0;
   uint8_t activeNodes = 0;
+  uint8_t ambientNodes = 0;
+  uint8_t operationalNodes = 0;
   uint8_t activeConnections = 0;
   uint8_t activeParticles = 0;
   bool spriteEnabled = false;
@@ -33,11 +35,17 @@ private:
   void drawConstellation(float fade);
   void drawSerialDebugOverlay();
   void drawArtOn(lgfx::LovyanGFX& canvas, float fade);
+  void drawDecorativeFieldStars(lgfx::LovyanGFX& canvas, float fade);
+  void drawConnections(lgfx::LovyanGFX& canvas, NodeLayer layer, float fade);
+  void drawLayerNodes(lgfx::LovyanGFX& canvas, NodeLayer layer, float fade);
+  void drawOperationalParticles(lgfx::LovyanGFX& canvas, float fade);
+  void drawSemanticEffects(lgfx::LovyanGFX& canvas, float fade);
   void drawLuminousStar(lgfx::LovyanGFX& canvas, int32_t x, int32_t y,
                         visual_config::RGB color, float energy,
                         uint8_t coreRadius, uint8_t glowRadius,
                         float glowIntensity, float coreBrightness,
-                        uint8_t phase, float fade, bool primary);
+                        uint8_t phase, float fade, bool primary,
+                        float saturation = visual_config::kColorSaturation);
   void initializeRadialLookup();
   void updateStats(uint32_t nowMs, uint32_t renderUs);
   void runSyntheticScenario();
@@ -60,7 +68,7 @@ private:
   uint32_t syntheticSessionId_ = 0;
   uint8_t syntheticStage_ = 0;
   uint8_t radialLookup_[visual_config::kRadialLookupSteps + 1]{};
-  static constexpr uint8_t kStarCount = 36;
+  static constexpr uint8_t kStarCount = visual_config::kDecorativeFieldStarCount;
   static constexpr uint8_t kNodeCount = 5;
   Star stars_[kStarCount];
   Node nodes_[kNodeCount];

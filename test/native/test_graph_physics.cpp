@@ -1,4 +1,5 @@
 #include "ConstellationEngine.h"
+#include "EventEngine.h"
 #include "PhysicsConfig.h"
 
 #include <assert.h>
@@ -6,9 +7,10 @@
 #include <stdio.h>
 
 namespace {
-NodeSeed makeSeed(float x, float y, uint8_t cluster = 0, NodeId parent = kNoNodeId) {
+NodeSeed makeSeed(float x, float y, uint8_t cluster = 0, NodeId parent = kNoNodeId,
+                  NodeLayer layer = NodeLayer::AMBIENT) {
   NodeSeed seed = {{x, y}, {0.0f, 0.0f}, 1.0f, {40, 120, 255}, 0.5f,
-                   0.0f, 0.25f, 0, cluster, parent, NodeRole::SECONDARY};
+                   0.0f, 0.25f, 0, cluster, parent, NodeRole::SECONDARY, layer};
   return seed;
 }
 
@@ -16,14 +18,17 @@ void testNodeCapacityAndStableIds() {
   GraphEngine graph;
   NodeId ids[visual_config::kMaxNodes]{};
   for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i) {
-    ids[i] = graph.addNode(makeSeed(20.0f + i, 30.0f));
+    const NodeLayer layer = i < visual_config::kAmbientNodeCapacity
+                                ? NodeLayer::AMBIENT : NodeLayer::OPERATIONAL;
+    ids[i] = graph.addNode(makeSeed(20.0f + i, 30.0f, 0, kNoNodeId, layer));
     assert(ids[i] != kNoNodeId);
     for (uint8_t j = 0; j < i; ++j) assert(ids[i] != ids[j]);
   }
   assert(graph.activeNodeCount() == visual_config::kMaxNodes);
   assert(graph.addNode(makeSeed(50.0f, 50.0f)) == kNoNodeId);
   assert(graph.beginRemoveNode(ids[4], 0.0f));
-  const NodeId replacement = graph.addNode(makeSeed(70.0f, 70.0f));
+  const NodeId replacement = graph.addNode(makeSeed(70.0f, 70.0f, 0, kNoNodeId,
+                                                      NodeLayer::AMBIENT));
   assert(replacement != kNoNodeId && replacement != ids[4]);
   assert(graph.findNode(ids[4]) == nullptr);
 }
@@ -31,15 +36,21 @@ void testNodeCapacityAndStableIds() {
 void testConnectionCapacityAndReferences() {
   GraphEngine graph;
   NodeId ids[visual_config::kMaxNodes]{};
-  for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i)
-    ids[i] = graph.addNode(makeSeed(30.0f + i, 50.0f));
+  for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i) {
+    const NodeLayer layer = i < visual_config::kAmbientNodeCapacity
+                                ? NodeLayer::AMBIENT : NodeLayer::OPERATIONAL;
+    ids[i] = graph.addNode(makeSeed(30.0f + i, 50.0f, 0, kNoNodeId, layer));
+  }
   uint8_t created = 0;
   ConnectionId first = kNoConnectionId;
+  ConnectionId firstOperational = kNoConnectionId;
   for (uint8_t i = 0; i < visual_config::kMaxNodes && created < visual_config::kMaxConnections; ++i) {
     for (uint8_t j = static_cast<uint8_t>(i + 1); j < visual_config::kMaxNodes && created < visual_config::kMaxConnections; ++j) {
       const ConnectionId id = graph.addConnection(ids[i], ids[j], 0.4f, 0.0f);
-      assert(id != kNoConnectionId);
+      if (id == kNoConnectionId) continue; // Cross-layer links are deliberately rejected.
       if (first == kNoConnectionId) first = id;
+      if (ids[i] == ids[visual_config::kAmbientNodeCapacity] &&
+          firstOperational == kNoConnectionId) firstOperational = id;
       ++created;
     }
   }
@@ -55,6 +66,7 @@ void testConnectionCapacityAndReferences() {
   assert(temporary != kNoConnectionId);
   graph.advanceLifetimes(0.06f, physics_config::kFadeInSeconds);
   assert(graph.findConnection(temporary) == nullptr);
+  assert(graph.removeConnection(firstOperational));
   const ConnectionId fading = graph.addConnection(ids[visual_config::kMaxNodes - 2],
                                                    ids[visual_config::kMaxNodes - 1],
                                                    0.3f, 0.0f, 2.0f);
@@ -92,6 +104,13 @@ void testRemovalCleanupParentAndFade() {
 void testPhysicsStabilityAndCatchUp() {
   ConstellationEngine constellation;
   constellation.begin(0x12345678U);
+  assert(constellation.activeNodeCount(NodeLayer::AMBIENT) ==
+         visual_config::kGraphNodes + visual_config::kAmbientStars);
+  assert(constellation.activeNodeCount(NodeLayer::OPERATIONAL) == 0);
+  EventEngine events(constellation);
+  assert(events.process({1, EventKind::SESSION_STARTED, 1, 0, 0, 0, ToolCategory::OTHER}));
+  assert(events.process({2, EventKind::AGENT_STARTED, 1, 2, 0, 0, ToolCategory::OTHER}));
+  assert(constellation.activeParticleCount() == 1);
   const ConnectionId removedConnection = constellation.particles()[0].connectionId;
   assert(constellation.graph().removeConnection(removedConnection));
   constellation.update(1.0f / 30.0f);
@@ -110,8 +129,9 @@ void testPhysicsStabilityAndCatchUp() {
   assert(constellation.physicsStats().completedSteps == simulationFrames);
   assert(constellation.physicsStats().droppedCatchUpSteps == 0);
   assert(constellation.demoGraphOperations() >= 20);
-  assert(constellation.activeNodeCount() >= initialNodes);
-  assert(constellation.activeNodeCount() <= physics_config::kMaximumDemoNodes);
+  assert(constellation.activeNodeCount(NodeLayer::AMBIENT) >= initialNodes);
+  assert(constellation.activeNodeCount(NodeLayer::AMBIENT) <= physics_config::kMaximumDemoNodes);
+  assert(constellation.activeNodeCount(NodeLayer::OPERATIONAL) == 0);
   const StarNode* nodes = constellation.nodes();
   for (uint8_t i = 0; i < constellation.nodeCount(); ++i) {
     if (!nodes[i].active) continue;
