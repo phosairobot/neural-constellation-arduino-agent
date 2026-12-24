@@ -195,3 +195,10 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - Expanded native coverage of real graph endpoints, shared render brightness/RGB565 helpers, category hues, subagent and lifecycle effects; expanded four-second simulator sequence and temporary diagnostics. See VISUAL_REGRESSION_RECOVERY.md for per-problem causes, event matrix and retest.
 - No firmware upload. No corrected appearance is claimed physically validated. Next task: owner manual SERIAL-debug transport/effect review, then SERIAL artwork review. Do not start M06.
 - Final validation: all three native suites and seven Python tests PASS. All four PlatformIO builds PASS: DEMO 72,556 / 532,099; SERIAL 72,556 / 538,635; SERIAL-debug 72,556 / 539,671; display diagnostic 72,556 / 523,243 bytes static RAM / flash. `git diff --check` passed. Tests cover shared graph-to-render data helpers, not full raster output or physical perception.
+
+### 2026-12-24 - M05 - Longer operational visual memory
+
+- Added separate graph lifecycle clocks, configured birth/minimum activity/completion/memory/fade defaults, retained semantic hue and parent connections, synchronized nonlinear opacity, safe one-shot particle completion and oldest-completed reclamation. Active EventEngine slots release immediately.
+- Retained fixed capacities after evaluating the eight-history-slot reserve at peak activity, 46-second ordinary tool retention and increased average density. Documented pressure truncation and parent dependencies in VISUAL_LIFECYCLE.md; no MCU performance claims.
+- Hardware: no upload or physical validation. Next task is owner review of persistence/fade and measured density/cadence on SERIAL, optionally using SERIAL-debug for acceptance evidence. M05 remains open; do not start M06.
+- Validation: all three native suites and seven Python tests PASS; all four final PlatformIO builds PASS. Static RAM 73,132 bytes for all environments (+576); flash DEMO 533,087, SERIAL 539,611, SERIAL-debug 540,695, diagnostic 523,503 bytes. `git diff --check` passes. Physical timing/appearance remains pending.

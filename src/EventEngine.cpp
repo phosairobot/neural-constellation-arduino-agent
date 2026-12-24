@@ -182,8 +182,8 @@ bool EventEngine::process(const NormalizedEvent& e) {
                  effectColor);
     scene_.triggerSemanticEffect(t->node, effectColor, visual_config::kEventPulseIntensity,
         e.kind == EventKind::TOOL_FAILED ? visual_config::kErrorEffectDurationSeconds
-                                         : visual_config::kEventEffectDurationSeconds);
-    scene_.graph().beginRemoveNode(t->node, visual_config::kToolFadeDurationSeconds);
+                                         : visual_config::kCompletionPulseSeconds);
+    scene_.graph().completeNode(t->node, visual_config::kToolFadeDurationSeconds);
     t->active = false; ok = true;
   } else if (e.kind == EventKind::AGENT_COMPLETED || e.kind == EventKind::AGENT_FAILED) {
     Entity* a = find(agents_, kAgents, e.agentId);
@@ -193,14 +193,14 @@ bool EventEngine::process(const NormalizedEvent& e) {
     pulse(a->node, e.kind == EventKind::AGENT_FAILED ? 1.0f : 0.72f, effectColor);
     for (uint8_t i = 0; i < kTools; ++i) {
       if (tools_[i].active && tools_[i].owner == e.agentId) {
-        scene_.graph().beginRemoveNode(tools_[i].node, visual_config::kToolFadeDurationSeconds);
+        scene_.graph().completeNode(tools_[i].node, visual_config::kToolFadeDurationSeconds);
         tools_[i].active = false;
       }
     }
     scene_.triggerSemanticEffect(a->node, effectColor, visual_config::kEventPulseIntensity,
         e.kind == EventKind::AGENT_FAILED ? visual_config::kErrorEffectDurationSeconds
-                                          : visual_config::kEventEffectDurationSeconds);
-    scene_.graph().beginRemoveNode(a->node, visual_config::kAgentFadeDurationSeconds);
+                                          : visual_config::kCompletionPulseSeconds);
+    scene_.graph().completeNode(a->node, visual_config::kAgentFadeDurationSeconds);
     a->active = false; ok = true;
   } else { // session completion
     Entity* s = find(sessions_, kSessions, e.sessionId);
@@ -210,17 +210,17 @@ bool EventEngine::process(const NormalizedEvent& e) {
       if (agents_[i].active && agents_[i].owner == e.sessionId) {
         for (uint8_t j = 0; j < kTools; ++j) {
           if (tools_[j].active && tools_[j].owner == agents_[i].id) {
-            scene_.graph().beginRemoveNode(tools_[j].node, visual_config::kToolFadeDurationSeconds);
+            scene_.graph().completeNode(tools_[j].node, visual_config::kToolFadeDurationSeconds);
             tools_[j].active = false;
           }
         }
-        scene_.graph().beginRemoveNode(agents_[i].node, visual_config::kAgentFadeDurationSeconds);
+        scene_.graph().completeNode(agents_[i].node, visual_config::kAgentFadeDurationSeconds);
         agents_[i].active = false;
       }
     }
     scene_.triggerSemanticEffect(s->node, kCompleteColor, visual_config::kEventPulseIntensity,
-                                 visual_config::kEventEffectDurationSeconds);
-    scene_.graph().beginRemoveNode(s->node, visual_config::kSessionFadeDurationSeconds);
+                                 visual_config::kCompletionPulseSeconds);
+    scene_.graph().completeNode(s->node, visual_config::kSessionFadeDurationSeconds);
     s->active = false; ok = true;
   }
   if (!ok) ++stats_.capacityDrops;

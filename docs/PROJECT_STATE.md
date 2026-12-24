@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> 2026-12-24 lifecycle update: operational entities now retain completed visual memory with configurable 1.5s birth, 3s minimum activity, 1s completion pulse, 30s memory at 60% brightness and 15s fade (sessions 20s). Historical traces are reclaimed oldest-first before rejecting active work. See [visual lifecycle](VISUAL_LIFECYCLE.md) for precise timing, capacity analysis and hardware retest. M05 remains open; M06 is not started.
+
+
 > 2026-12-24: Owner physical visual review of `23366d7` FAILED. M05 remains open. Regression recovery restores ambient packets/visibility, persistent entity links, category colors and transient effects while preserving dual layers. See [recovery evidence and event matrix](VISUAL_REGRESSION_RECOVERY.md). Corrected firmware still requires owner physical validation; do not start M06.
 
 
@@ -143,3 +146,16 @@ All three native suites passed (EventEngine, graph/physics including ten simulat
 | Display diagnostic | 72,556 | 523,243 |
 
 All four PlatformIO builds succeeded on the final source. Optional RGB565 sprite storage remains 153,600 runtime bytes behind the existing reserve/allocation checks. No upload occurred.
+
+## Lifecycle validation results
+
+All three native suites and all seven Python tests passed. The EventEngine suite adds exact timing/fade assertions, retained links, parent dependency survival, deterministic oldest-history reclamation, active-child preservation, full-active rejection, and eighty rapid tool cycles. All four final PlatformIO builds passed:
+
+| Environment | Static RAM | Flash |
+|---|---:|---:|
+| DEMO | 73,132 | 533,087 |
+| SERIAL | 73,132 | 539,611 |
+| SERIAL-debug | 73,132 | 540,695 |
+| Display diagnostic | 73,132 | 523,503 |
+
+Static RAM increases by 576 bytes from the regression recovery baseline. The optional sprite remains separate runtime storage. No upload or physical validation occurred. Next task: owner persistence/fade review and measured frame cadence under a full history population; M05 stays open.

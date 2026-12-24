@@ -154,3 +154,8 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Status:** Implemented; physical validation pending following failed review of `23366d7`.
 - **Decision:** Preserve layer partitions and the approved radial algorithm. Use saturated ambient input with one explicit layer brightness, restore eight ambient particle loops within the shared twenty slots, and retain operational edges until entity removal. Render operational links/packets after node halos; separate persistent entity hue from semantic effect color.
 - **Consequences:** Twelve simultaneous operational packets fit beside ambient loops; excess emissions may drop. Diagnostic overlay is temporary and can obscure art. Shared RGB565/link helpers permit native graph-to-render data regression checks; owner retesting remains required.
+
+## ADR-020: Decouple completed artwork from active event entities
+
+- **Decision:** Release completed EventEngine bookkeeping immediately and retain bounded graph traces with independent age/completion clocks. Preserve persistent semantic colors and parent edges, apply a smooth brightness envelope, and reclaim oldest completed traces under pressure before rejecting new active nodes. Retain the current capacities pending measured render performance.
+- **Consequences:** Full retention is best effort under pressure. Historical parent reclamation may remove links but never removes active children; natural expiry preserves child dependencies. Two floats per node add 576 bytes; no arrays or sprite size increase. See VISUAL_LIFECYCLE.md. Physical validation remains pending.

@@ -41,6 +41,8 @@ struct StarNode {
   float baseEnergy;
   float opacity;
   float fadeOutSeconds;
+  float ageSeconds;
+  float completedAgeSeconds;
   uint8_t paletteIndex;
   uint8_t clusterId;
   NodeId parentId;
@@ -82,6 +84,8 @@ public:
 
   NodeId addNode(const NodeSeed& seed, bool initiallyVisible = false);
   bool beginRemoveNode(NodeId id, float fadeSeconds);
+  bool completeNode(NodeId id, float fadeSeconds);
+  bool reclaimOldestCompleted();
   bool setParent(NodeId childId, NodeId parentId);
   ConnectionId addConnection(NodeId sourceId, NodeId destinationId,
                              float energy, float phase,
@@ -109,6 +113,7 @@ public:
   uint8_t activeConnectionCount(NodeLayer layer) const;
 
 private:
+  void eraseNode(StarNode& node);
   NodeId allocateNodeId();
   ConnectionId allocateConnectionId();
   bool hasConnection(NodeId sourceId, NodeId destinationId) const;

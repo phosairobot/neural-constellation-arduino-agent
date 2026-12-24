@@ -78,7 +78,7 @@ static void testAmbientOperationalIsolationAndFade() {
   for (uint32_t sid = 1; sid <= 4; ++sid)
     assert(engine.process(make(eventId++, EventKind::SESSION_COMPLETED, sid)));
   assert(scene.activeNodeCount(NodeLayer::OPERATIONAL) == 32); // Fade begins, not immediate deletion.
-  for (uint16_t i = 0; i < 100; ++i) scene.update(1.0f / 30.0f);
+  for (uint16_t i = 0; i < 2000; ++i) scene.update(1.0f / 30.0f);
   assert(scene.activeNodeCount(NodeLayer::OPERATIONAL) == 0);
   assert(scene.activeNodeCount(NodeLayer::AMBIENT) == visual_config::kAmbientNodeCapacity);
   assert(scene.activeSemanticEffectCount() == 0);
@@ -151,7 +151,75 @@ static void testVisualRecovery() {
   assert(engine.stats().acceptedByType[3]==6);
 }
 
+static void testVisualMemoryTimingAndReclamation() {
+  GraphEngine graph;
+  NodeSeed seed={{80,80},{0,0},2,{255,173,50},0.7f,0,0.7f,0,3,0,NodeRole::TOOL,NodeLayer::OPERATIONAL};
+  const NodeId id=graph.addNode(seed);
+  graph.advanceLifetimes(1.5f,2.1f,1.5f);
+  assert(graph.findNode(id)->opacity==1);
+  assert(graph.completeNode(id,15));
+  graph.advanceLifetimes(1.5f,2.1f,1.5f); // Minimum three seconds since birth.
+  assert(graph.findNode(id)->opacity==1);
+  graph.advanceLifetimes(1,2.1f,1.5f);
+  assert(graph.findNode(id)->opacity > .599f && graph.findNode(id)->opacity < .601f);
+  graph.advanceLifetimes(30,2.1f,1.5f);
+  assert(graph.findNode(id)->opacity > .599f);
+  graph.advanceLifetimes(7.5f,2.1f,1.5f);
+  assert(graph.findNode(id)->opacity > .299f && graph.findNode(id)->opacity < .301f);
+  graph.advanceLifetimes(7.6f,2.1f,1.5f);
+  assert(!graph.findNode(id));
+  const NodeId root=graph.addNode(seed,true);
+  seed.parentId=root;
+  const NodeId child=graph.addNode(seed,true);
+  const ConnectionId link=graph.addConnection(root,child,.85f,0);
+  assert(graph.completeNode(root,20));
+  graph.advanceLifetimes(80,2.1f,1.5f);
+  assert(graph.findNode(root) && graph.findNode(child) && graph.findConnection(link));
+  assert(graph.reclaimOldestCompleted()); // Pressure may truncate history, never active children.
+  assert(!graph.findNode(root) && graph.findNode(child) && !graph.findConnection(link));
+  assert(graph.findNode(child)->parentId == kNoNodeId);
+  assert(graph.completeNode(child,15));
+  seed.parentId=0;
+  const NodeId history=graph.addNode(seed,true);
+  assert(graph.completeNode(history,15));
+  for(uint8_t i=graph.activeNodeCount(NodeLayer::OPERATIONAL);i<visual_config::kOperationalNodeCapacity;++i) assert(graph.addNode(seed,true));
+  const NodeId replacement=graph.addNode(seed,true);
+  assert(replacement && !graph.findNode(child)); // Oldest completed trace reclaimed first.
+  assert(graph.addNode(seed,true)); // Remaining history reclaimed before rejection.
+  assert(!graph.addNode(seed,true)); // Only active entities remain.
+}
+
+static void testRapidToolsAndMemoryPressure() {
+  ConstellationEngine scene; scene.begin(); EventEngine engine(scene);
+  assert(engine.process(make(1,EventKind::SESSION_STARTED,1)));
+  assert(engine.process(make(2,EventKind::AGENT_STARTED,1,2)));
+  for(uint32_t n=0;n<80;++n) {
+    assert(engine.process(make(3+n*2,EventKind::TOOL_STARTED,1,2,100+n)));
+    const StarNode* tool=nullptr;
+    for(uint8_t i=0;i<scene.nodeCount();++i) if(scene.nodes()[i].active && !scene.nodes()[i].removing && scene.nodes()[i].role==NodeRole::TOOL) tool=&scene.nodes()[i];
+    assert(tool);
+    const NodeId toolId=tool->id;
+    assert(engine.process(make(4+n*2,EventKind::TOOL_COMPLETED,1,2,100+n)));
+    assert(engine.toolCount()==0 && engine.sessionCount()==1 && engine.agentCount()==1);
+    assert(scene.graph().findNode(toolId) && tool->parentId);
+    bool edgeFound=false;
+    for(uint8_t i=0;i<scene.connectionCount();++i) {
+      const auto& edge=scene.connections()[i];
+      if(edge.active && edge.destinationNodeId==toolId) {
+        edgeFound=true;
+        assert(!scene.emitOperationalParticle(edge.id,tool->color));
+      }
+    }
+    assert(edgeFound);
+    scene.update(0.1f);
+    assert(scene.activeNodeCount(NodeLayer::OPERATIONAL)<=visual_config::kOperationalNodeCapacity);
+  }
+  assert(engine.stats().capacityDrops==0);
+}
+
 int main() {
+  testVisualMemoryTimingAndReclamation();
+  testRapidToolsAndMemoryPressure();
   testVisualRecovery();
   testAmbientOperationalIsolationAndFade();
   ConstellationEngine scene;

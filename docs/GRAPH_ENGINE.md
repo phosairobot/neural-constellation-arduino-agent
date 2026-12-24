@@ -1,5 +1,8 @@
 # Graph engine and physics
 
+> 2026-12-24 lifecycle update: operational entities now retain completed visual memory with configurable 1.5s birth, 3s minimum activity, 1s completion pulse, 30s memory at 60% brightness and 15s fade (sessions 20s). Historical traces are reclaimed oldest-first before rejecting active work. See [visual lifecycle](VISUAL_LIFECYCLE.md) for precise timing, capacity analysis and hardware retest. M05 remains open; M06 is not started.
+
+
 ## Ownership and limits
 
 `ConstellationEngine` orchestrates three independent bounded components:

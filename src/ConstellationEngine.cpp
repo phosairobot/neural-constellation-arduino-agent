@@ -255,6 +255,8 @@ bool ConstellationEngine::emitOperationalParticle(ConnectionId connection,
                                                    visual_config::RGB color) {
   const Connection* edge = graph_.findConnection(connection);
   if (edge == nullptr || edge->layer != NodeLayer::OPERATIONAL) return false;
+  const auto* destination = graph_.findNode(edge->destinationNodeId);
+  if (!destination || destination->removing) return false;
   for (uint8_t i = 0; i < visual_config::kMaxParticles; ++i) {
     if (particles_[i].active) continue;
     particles_[i] = {connection, 0.0f, visual_config::kParticleSpeed * 1.8f,
