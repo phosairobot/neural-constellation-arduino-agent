@@ -1,5 +1,8 @@
 # Hardware
 
+> M06 host collector IMPLEMENTED (2026-12-24); automated validation recorded below and in [COLLECTOR.md](COLLECTOR.md). M04/M05 remain owner-approved at `abda943`. Host→physical USB→LCD collector validation is pending; M07 is not authorized. Firmware/visual sources are unchanged.
+
+
 > Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
 
 
@@ -88,3 +91,7 @@ Validation checklist:
 - Chromatic refinement: verify blue, cyan, violet and amber stars remain distinguishable; most stars should remain cool-toned, with warm accents appearing occasionally. Check that the inner halo remains saturated, the outer halo is dim but colored, and only the small core is pale.
 - Flicker: watch for tearing, flashes, or full-screen instability during the black-background scene. The direct-draw path has not yet been assessed on-panel.
 - Frame timing: use a high-frame-rate camera to record the animated scene and inspect consecutive visible update intervals; the target is about 40 ms per frame (25 FPS). USB Serial is not needed by this renderer.
+
+## M06 host-only validation boundary
+
+The owner approved all M04/M05 event-driven visuals at `abda943`. M06 changes only host tooling/docs/tests: no LCD pins, firmware, visual configuration or upload. Leave approved SERIAL firmware installed for collector→USB→LCD review. Native parser acceptance and mocked serial reconnection do not establish physical CDC reset/reconnect behavior, throughput, sprite allocation or measured cadence. Use COLLECTOR.md for the owner procedure.

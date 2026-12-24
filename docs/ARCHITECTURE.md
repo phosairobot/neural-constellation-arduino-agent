@@ -1,5 +1,8 @@
 # Architecture
 
+> M06 host collector IMPLEMENTED (2026-12-24); automated validation recorded below and in [COLLECTOR.md](COLLECTOR.md). M04/M05 remain owner-approved at `abda943`. Host→physical USB→LCD collector validation is pending; M07 is not authorized. Firmware/visual sources are unchanged.
+
+
 > Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
 
 
@@ -80,16 +83,16 @@ The sprite is 320 × 240 × 2 bytes = 153,600 bytes and uses internal RAM only. 
 
 The following components are roadmap design, not implemented modules:
 
-- **Python collector:** Sole owner of USB Serial, reconnect logic, bounded queues and normalized provider events.
+- **Python collector:** Implemented in M06; see the host section below.
 - **Claude Code adapter:** Provider-specific source using verified official hooks and privacy-preserving metadata.
 - **OpenAI Codex adapter:** Provider-specific source using verified supported mechanisms and normalized provider events.
 - **LedEngine:** Non-blocking 16-LED ring behavior, after hardware is identified and verified.
 
-M04 implements the EventEngine and the in-process synthetic source. M05 adds the firmware SerialProtocol and a development fixture sender; the host collector and provider integrations above remain planned.
+M04 implements the EventEngine and the in-process synthetic source. M05 adds the firmware SerialProtocol and development senders; M06 now implements the host collector. Provider integrations remain planned.
 
 ```mermaid
 flowchart LR
-  Claude[Planned Claude adapter] --> Collector[Planned Python collector]
+  Claude[Planned Claude adapter] --> Collector[Implemented Python collector]
   Codex[Planned Codex adapter] --> Collector
   Collector --> Protocol[Implemented USB SerialProtocol]
   Protocol --> Events[Implemented firmware EventEngine]
@@ -101,3 +104,9 @@ flowchart LR
 ```
 
 The future Python collector is intended to be the single host serial-port owner. Provider adapters should emit only approved minimal normalized metadata. The current firmware protocol accepts normalized metadata from a development utility; no collector or provider adapter is present.
+
+## Implemented M06 host service
+
+`collector/` is a standard-library asyncio service with pyserial confined to `serial_transport.py`. Configuration validates capacities/timeouts/loopback binding. TCP handlers validate an explicit metadata allowlist, assign sequence IDs and enqueue bounded FIFO records without awaiting between normalization and insertion. One worker owns USB and performs timeout-bounded writes in a thread. Queue age is monotonic; default overflow/expiry invalidates a provider/session's queued suffix. Recovery is best effort because protocol v1 has no acknowledgements.
+
+`forwarder.py` sends one sanitized event with a short deadline. `tools/event_simulator.py --transport tcp` reuses all existing modes without opening serial. Dry run never opens USB. No real provider adapters or hooks exist. COLLECTOR.md documents module boundaries, queue limitations, concurrency, diagnostics, restart/reset and owner validation. The approved firmware remains unchanged.

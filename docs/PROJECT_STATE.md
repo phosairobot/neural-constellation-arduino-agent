@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> M06 host collector IMPLEMENTED (2026-12-24); automated validation recorded below and in [COLLECTOR.md](COLLECTOR.md). M04/M05 remain owner-approved at `abda943`. Host→physical USB→LCD collector validation is pending; M07 is not authorized. Firmware/visual sources are unchanged.
+
+
 > Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
 
 
@@ -20,21 +23,15 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M04/M05 COMPLETED; owner-approved baseline `abda943`. M06 authorized next.**
+**M06 Python collector IMPLEMENTED; automated validation passed; owner physical collector review pending.**
 
-- M02: **COMPLETED**; owner-approved physical baseline preserved.
-- M03 implementation: **COMPLETED** with bounded graph lifecycle and independent 30 Hz physics stepping.
-- M03 compilation: **VERIFIED** in normal and diagnostic firmware modes.
-- M03 automated checks: **PASSED** in the native graph/physics harness, including a ten-minute simulated run.
-- M03 hardware validation: **OWNER CONFIRMED**; the project owner physically tested M03 and reports that it works correctly.
-- Validated implementation baseline: **`24134d2`**; this documentation update does not amend it.
-- M04: **IMPLEMENTED** with typed bounded event correlation, deterministic semantic visual effects, synthetic normal-mode events and native tests.
-- M04 physical validation: **OWNER APPROVED** at `abda943`.
-- M04/M05 visual update: **IMPLEMENTED; physical contrast review pending**. One bounded `GraphEngine` now separates ambient and operational entities through layer tags and reserved node/link partitions. SERIAL starts with ambient art only and an empty operational layer; DEMO still exercises accepted synthetic EventEngine events.
-- M05: **IMPLEMENTED; serial/LCD validation pending**. The owner confirmed USB serial events reach firmware, but the fixture was inadequate for evaluating event-driven visuals and the debug view showed duplicate events. The fixture sender reused static `event_id` values unless `--fresh-session` was given; `seq` is advisory and does not affect deduplication. Added `tools/event_simulator.py`, a paced interactive/random/scenario sender with invocation-fresh IDs, bounded lifecycle tracking, explicit duplicate resend and mocked-serial tests. Firmware deduplication remains enabled and has a protocol regression assertion.
-- M05 physical serial validation: **OWNER APPROVED** at `abda943`; USB event processing and visible behavior were physically tested by the owner.
-
-M03 implementation baseline `24134d2` is preserved unchanged; this owner-validation record is committed separately.
+- M01–M03 remain completed with their recorded owner validation.
+- M04 and M05 are COMPLETED. The owner physically approved `abda943`: USB serial event processing, dual-layer visual separation, semantic hues, dynamic clusters, placement/separation, connections/particles, extended visual memory and slow fade.
+- `abda943` remains the approved visual/firmware baseline. Approval was recorded separately in documentation commit `549d6d5`.
+- M06 implements bounded loopback TCP input, allowlisted v1 normalization, a bounded age-limited queue, sole-owner pyserial transport/reconnection, a generic short-timeout forwarder and simulator TCP mode. No provider hooks are configured.
+- M06 automated tests use real localhost sockets and mocked serial; the actual native firmware parser accepts both collector-normalized scenarios. Physical collector→USB→LCD behavior, reset/reconnect recovery and throughput remain pending owner review.
+- Quantitative MCU render/physics cost, cadence, sprite allocation and flicker are still unmeasured. Owner visual approval does not imply these measurements.
+- Do not start M07 without explicit authorization.
 
 ## Latest implementation summary
 
@@ -101,11 +98,8 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 - The direct-render fallback uses the same radial drawing routine and may be slower or show tearing/flicker; no board-side timing was measured for this refinement.
 - M03 fixed-step throughput and render cadence have not been measured on the Nano ESP32. The native ten-minute simulation is a host stability check, not an MCU performance result.
 - M03 motion and dynamic graph behavior have owner-confirmed physical validation; measured MCU physics throughput, render cadence, sprite allocation and flicker remain unverified.
-- M04 event processing time under concurrent event load, visual quality of semantic pulses on the physical LCD, and interaction with sprite fallback remain unverified until owner hardware review.
-- The dual-layer defaults (ambient 22% brightness, 42% saturation, 0.30 motion scale; operational 98% brightness, 1.24 saturation) are software-tuned starting values. Their perceived contrast and render cost have not been checked physically.
-- M05 CDC throughput under sustained bursts, physical port/reconnect behavior and end-to-end serial visualization after the pacing/debug fix are unverified. Native tests do not model hardware CDC buffer overflow. The reported initial symptom is consistent with sending an entire lifecycle fixture without pauses: the session completion immediately begins the 2.4-second fade, and tool/agent completion starts their own fades. This is a likely observability issue, not evidence that the owner hardware path is now verified.
 - M05 protocol v1 has no acknowledgements. Simulator write summaries prove only that the host serial API accepted each complete write; inspect optional on-screen counters to establish parser/EventEngine acceptance. CDC backpressure behavior has not been tested on hardware.
-- No Python collector, provider adapter or LED effects are implemented.
+- The M06 collector is implemented; no real provider adapter or LED effects are implemented.
 - LED ring model, wiring and GPIO remain unconfirmed. No LED GPIO is assigned.
 - No touch controller, IMU, audio hardware or persistent settings are established.
 
@@ -134,7 +128,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 
 ## Next recommended task
 
-Implement the explicitly authorized M06 Python collector while preserving `abda943` firmware. Do not start M07.
+Owner physical M06 review: leave approved SERIAL firmware installed, start the collector on the actual port, run galaxy-validation over TCP, then test reconnect/reset recovery using fresh session lifecycles per COLLECTOR.md. Do not start M07 or configure real provider hooks.
 
 ## Repository and history inspection
 
@@ -178,3 +172,9 @@ All three native suites and all seven Python tests PASS. New checks cover unique
 | Display diagnostic | 73,708 | 523,515 |
 
 All four final builds PASS. Static RAM increases by576 bytes; graph capacities and the optional153,600-byte runtime sprite are unchanged. No upload or physical success is claimed. Next action: owner galaxy-validation review of multicolored distributed clusters, with debug evidence as needed and measured cadence at higher density. M05 remains open.
+
+## M06 validation results
+
+The complete Python suite passes25 tests (including the existing seven simulator tests), with no skips in this environment. It uses real loopback TCP and mocked serial, plus the actual native firmware parser. Collector-normalized visual-validation and galaxy-validation produce45/45 accepted lines, zero invalid events and zero EventEngine rejections. All three existing native suites pass again. CLI help and single-event dry-run checks pass.
+
+`git diff abda943 -- src include platformio.ini` is empty: no approved firmware/config change and no rebuild or upload was needed for M06. Physical collector→USB→LCD, reset/reconnect recovery and sustained throughput still need owner review. MCU cadence, sprite allocation and quantitative flicker remain unmeasured.

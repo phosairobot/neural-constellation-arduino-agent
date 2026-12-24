@@ -1,5 +1,8 @@
 # USB event protocol v1 (M05)
 
+> M06 host collector IMPLEMENTED (2026-12-24); automated validation recorded below and in [COLLECTOR.md](COLLECTOR.md). M04/M05 remain owner-approved at `abda943`. Host→physical USB→LCD collector validation is pending; M07 is not authorized. Firmware/visual sources are unchanged.
+
+
 > Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
 
 
@@ -168,3 +171,7 @@ c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude \
 ```
 
 The protocol harness is separate from the existing EventEngine and graph/physics harnesses in `test/README`.
+
+## M06 collector integration
+
+The implemented collector accepts the same sanitized fields (with generated missing v/seq/event_id/timestamp as documented), then emits compact protocol v1 with strict UTF-8 byte sizing. See COLLECTOR.md for lifecycle loss/reconnect limitations and simulator TCP commands. Firmware remains the approved `abda943` baseline. Collector USB writes carry no acknowledgements.

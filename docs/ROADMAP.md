@@ -1,5 +1,8 @@
 # Neural Constellation roadmap
 
+> M06 host collector IMPLEMENTED (2026-12-24); automated validation recorded below and in [COLLECTOR.md](COLLECTOR.md). M04/M05 remain owner-approved at `abda943`. Host→physical USB→LCD collector validation is pending; M07 is not authorized. Firmware/visual sources are unchanged.
+
+
 > Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
 
 
@@ -65,7 +68,7 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Objective:** Receive bounded, versioned normalized events over the Nano ESP32 USB CDC link and deliver them to M04 `EventEngine`.
 - **Dependencies:** M04 event vocabulary.
 - **Deliverables:** USB CDC at 115200 baud; incremental JSON Lines v1 parsing and strict field validation; 384-byte maximum line; fixed exact-string identity maps; DEMO/SERIAL source builds; bounded per-loop byte budget; in-memory protocol counters; minimal and full manual JSONL fixtures; paced one-shot sender with fresh-ID support; optional `NC_SERIAL_DEBUG` LCD counters; interactive/random/scenario development simulator, including the paced dual-layer `visual-validation` scenario; mocked-serial simulator tests; native protocol and event-to-graph tests; firmware builds and manual validation instructions.
-- **Acceptance criteria:** Fragmented, multi-line, LF/CRLF, malformed, oversized, invalid, unsupported-version, duplicate, missing-reference and burst inputs recover or fail safely within fixed limits; no identifier truncation or provider/agent conflation; simulator lifecycle references remain valid, all generated IDs are fresh/valid and each JSONL event fits 384 bytes; intentional duplicates continue to be suppressed; accepted session/agent/tool starts create graph nodes and accepted events reach EventEngine; demo and serial builds compile; source modes stay exclusive; optional diagnostics do not write to the protocol stream and remain disabled by default; serial startup does not wait for a host; paced manual testing is documented. Physical USB CDC-to-LCD validation remains owner-pending.
+- **Acceptance criteria:** Fragmented, multi-line, LF/CRLF, malformed, oversized, invalid, unsupported-version, duplicate, missing-reference and burst inputs recover or fail safely within fixed limits; no identifier truncation or provider/agent conflation; simulator lifecycle references remain valid, all generated IDs are fresh/valid and each JSONL event fits 384 bytes; intentional duplicates continue to be suppressed; accepted session/agent/tool starts create graph nodes and accepted events reach EventEngine; demo and serial builds compile; source modes stay exclusive; optional diagnostics do not write to the protocol stream and remain disabled by default; serial startup does not wait for a host; paced manual testing is documented. Physical USB CDC-to-LCD visualization is owner-approved at `abda943`; measured runtime performance remains unverified.
 - **Implementation status:** COMPLETED; owner physically approved `abda943`.
 - **Compilation status:** VERIFIED for DEMO, SERIAL, temporary SERIAL debug, and display diagnostics (sizes recorded in `PROJECT_STATE.md`).
 - **Automated validation status:** Native serial parser, M04 EventEngine and graph/physics tests passed; Python mocked-serial simulator tests pass for ID freshness, lifecycle/hierarchy, scenarios, random seed, duplicate resend and maximum message length; regression confirms accepted session and tool starts add graph nodes.
@@ -73,13 +76,14 @@ The repository's initial local Git baseline captures the current LCD foundation 
 
 ## M06 - Python Event Collector
 
-- **Objective:** Collect normalized events locally and forward them to firmware.
-- **Dependencies:** M05.
-- **Deliverables:** Local TCP receiver; provider normalization seam; bounded queue; sole-owner serial transport; reconnection; synthetic demo events; automated tests.
-- **Acceptance criteria:** Synthetic and normalized events traverse collector and protocol with bounded queues and tested reconnect/error behavior.
-- **Implementation status:** PLANNED.
-- **Compilation status:** NOT STARTED (host software).
-- **Hardware validation status:** NOT STARTED.
+- **Objective:** Receive sanitized provider-independent normalized metadata locally and deliver protocol-v1 events to approved firmware.
+- **Dependencies:** M04/M05 physically approved at `abda943`; explicit owner authorization granted.
+- **Deliverables:** Modular config, bounded concurrent localhost JSONL receiver, strict allowlist/types/IDs/UTF-8 sizing, collector-local sequence and fresh event IDs when missing, bounded age-limited FIFO with loss policies, sole-owner pyserial transport/partial writes/reconnect, safe shutdown, short-timeout generic forwarder, port/CLI/logging commands, optional simulator TCP and synthetic scenarios.
+- **Acceptance criteria:** Fragmented/concurrent/malformed input stays bounded; sensitive unknown metadata is rejected without logging contents; identifiers preserve correlation; encoded output fits M05; queue overflow/age/reconnect and partial writes are tested; real provider hooks remain absent; installation and ambiguous delivery are documented.
+- **Implementation status:** IMPLEMENTED.
+- **Compilation status:** Host Python software; approved embedded sources/config remain unchanged.
+- **Automated validation status:** PASS: complete Python suite and existing three native firmware suites; actual M05 parser accepts45/45 collector-normalized visual/galaxy scenario lines with zero invalid/rejected events.
+- **Hardware validation status:** PENDING owner collector→USB→LCD and reconnect review. M04/M05 visual approval remains intact.
 
 ## M07 - Claude Code Integration
 

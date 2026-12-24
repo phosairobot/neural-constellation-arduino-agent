@@ -1,5 +1,8 @@
 # Architecture decisions
 
+> M06 host collector IMPLEMENTED (2026-12-24); automated validation recorded below and in [COLLECTOR.md](COLLECTOR.md). M04/M05 remain owner-approved at `abda943`. Host→physical USB→LCD collector validation is pending; M07 is not authorized. Firmware/visual sources are unchanged.
+
+
 > Owner approval, 2026-12-24: `abda943` is the physically approved visual and external-event baseline. M04 and M05 are COMPLETED. Approved USB serial processing, ambient/operational separation, semantic colors, dynamic composition, node placement/separation, connections/particles, extended persistence and slow fading. Earlier pending/failed review notes below are historical. Frame cadence, render/physics cost, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured. M06 is explicitly authorized; M07 is not.
 
 
@@ -82,11 +85,9 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 
 ## ADR-010: Python collector as the sole owner of USB Serial
 
-- **Status:** Accepted (planned; not implemented)
-- **Context:** Future integrations need a single reliable path to firmware.
-- **Decision:** The planned Python collector owns USB Serial; provider adapters communicate through the collector rather than opening the port.
-- **Rationale:** One owner can serialize events, reconnect and enforce bounded buffering.
-- **Consequences:** Firmware protocol and host collector must be designed together; there is no such collector or protocol in the current repository.
+- **Status:** Accepted; implemented in M06.
+- **Decision:** One collector owns the serial port, serializes v1 metadata and manages bounded buffering/reconnection. Generic forwarders and simulator TCP use the loopback receiver; direct development senders run only with the collector stopped.
+- **Consequences:** POSIX exclusive opens request an advisory lock. No v1 acknowledgements imply exactly-once delivery; ambiguous writes are not blindly retried. Actual firmware is `abda943`, unchanged and physically approved.
 
 ## ADR-011: Generative art instead of a monitoring dashboard
 
@@ -167,3 +168,8 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 
 - **Decision:** Allocate independent session anchor slots from actual live roots, not their count. Store an immutable spawn home per node. Search bounded angular/radial candidates using rendered halo sizes and retained traces; use operational-specific tether, repulsion, spring and damping instead of centroid attraction. Keep ambient physics independent. Main agents are violet focal stars; small session roots support the cluster, with magenta subagents and semantic satellites.
 - **Consequences:** Adds 576 bytes of node state without increasing graph capacities. Crowded layouts use best available clearance; full-panel separation and runtime cadence require owner review. Preserve existing visual memory and safe oldest-history reclamation. White completion is transient ring only; persistent semantic halo remains colored. See GALAXY_VALIDATION.md.
+
+## ADR-022: Bounded local collector with explicit loss semantics
+
+- **Decision:** Use loopback asyncio TCP JSONL and strict allowlisted normalized metadata, with byte-based384-content limits and no payload logging. Preserve entity/event correlation IDs, assign collector-local sequence and generate only absent event IDs/timestamps. Use one bounded FIFO and monotonic age; default session-suffix invalidation favors lifecycle consistency under overflow/expiry/ambiguous writes. Block history is also bounded.
+- **Consequences:** Best-effort cleanup session_complete is allowed for blocked scopes; other descendants wait for a fresh session_start. No persistent replay or automatic firmware-state reconstruction is claimed. Reconnect newline restores framing but board reset requires fresh lifecycles. Serial and TCP writes are not acknowledgements. See COLLECTOR.md; M07 remains unstarted.

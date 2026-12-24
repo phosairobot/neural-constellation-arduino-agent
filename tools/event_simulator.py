@@ -421,9 +421,27 @@ def randomized(sim: EventSimulator, minimum: float, maximum: float, duration: Op
                       file=sim.summary, flush=True)
 
 
+class TCPWriter:
+    """One persistent TCP connection; no serial import or port access."""
+    def __init__(self, host, port, timeout=0.25):
+        import socket
+        self.connection = socket.create_connection((host, port), timeout=timeout)
+        self.connection.settimeout(timeout)
+
+    def __call__(self, payload):
+        self.connection.sendall(payload)
+        return len(payload)
+
+    def close(self):
+        self.connection.close()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", help="USB CDC serial port")
+    parser.add_argument("--port", help="USB CDC serial port (direct development mode)")
+    parser.add_argument("--transport", choices=("serial", "tcp"), default="serial")
+    parser.add_argument("--tcp-host", default="127.0.0.1")
+    parser.add_argument("--tcp-port", type=int, default=8765)
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument("--mode", choices=("manual", "random", "scenario"), default="manual")
     parser.add_argument("--scenario", choices=scenarios(), default="coding")
@@ -450,6 +468,10 @@ def main(argv=None):
     try:
         if args.dry_run:
             writer = DryWriter(sys.stdout)
+        elif args.transport == "tcp":
+            if args.port: parser.error("--port cannot be used with TCP transport")
+            device = TCPWriter(args.tcp_host, args.tcp_port)
+            writer = device
         else:
             if not args.port: parser.error("--port is required unless --dry-run is set")
             try: import serial
@@ -468,7 +490,7 @@ def main(argv=None):
                 print(f"Waiting {args.startup_wait:g}s for USB CDC startup.")
                 time.sleep(args.startup_wait)
         sim = EventSimulator(writer, seed=args.seed)
-        print("USB write status is reported; protocol v1 has no acknowledgements, so firmware acceptance is unknown.")
+        print("Transport writes are reported; collector/firmware acceptance is unknown without acknowledgements.")
         if args.mode == "manual": manual(sim)
         elif args.mode == "scenario": run_scenario(sim, args.scenario, args.min_interval, args.max_interval)
         else: randomized(sim, args.min_interval, args.max_interval, args.duration,

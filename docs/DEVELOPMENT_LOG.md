@@ -216,3 +216,12 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - Owner physically tested and approved USB serial events, dual layers, semantic colors, growing dynamic clusters, placement/separation, links/particles, persistence and slow fading. M04 and M05 acceptance criteria are satisfied using existing automated/build evidence plus this owner physical approval. Both milestones are completed.
 - Preserve `abda943` as approved firmware/visual baseline; this separate commit changes documentation only. No tests or builds rerun for this record. Runtime cadence, render/physics costs, sprite allocation, quantitative flicker and burst/reconnect throughput remain unmeasured.
 - Next: explicitly authorized M06 collector; no M07 or real provider hooks.
+
+### 2026-12-24 - M06 - Local Python event collector
+
+- Explicitly authorized after owner M04/M05 approval, recorded separately in `549d6d5`; approved firmware/visual baseline `abda943` is unchanged.
+- Implemented loopback concurrent JSONL input, strict privacy allowlist and v1 normalization/serialization, bounded age-limited queue with session-suffix invalidation, exclusive POSIX pyserial owner, partial-write deadlines/reconnect/framing recovery, graceful shutdown, CLI/port listing/dry run and single-event generic forwarder. Added simulator TCP without touching its direct serial mode or configuring real provider hooks.
+- Tests use real ephemeral localhost sockets plus mocked serial; native compatibility sends collector-normalized visual/galaxy scenarios to actual SerialProtocol.cpp.45/45 lines accepted with zero invalid/EventEngine rejections. Existing three native suites also PASS. Complete Python results recorded below.
+- Documentation: COLLECTOR.md covers installation, commands, module architecture, metadata, queue policies, ambiguous delivery, reset/reconnect and physical review. All required project memory updated.
+- Physical collector→USB→LCD and reset/reconnect review remain pending. No firmware upload, no M07. Next task: owner end-to-end collector scenario using approved SERIAL firmware and fresh session lifecycles after reset.
+- Final automated results:25 Python tests PASS, no skips; three existing native suites PASS; actual firmware parser45/45 accepted collector scenario lines, zero invalid/rejected. CLI help/dry-run and whitespace checks PASS. Approved src/include/platformio.ini diff from abda943 is empty. Socket tests required sandbox permission for localhost binding; serial remained mocked.
