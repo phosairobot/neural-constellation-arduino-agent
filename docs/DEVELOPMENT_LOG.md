@@ -1,5 +1,13 @@
 # Development log
 
+### 2026-12-24 — Public README and visual guide
+
+- Rewrote `README.md` for first-time GitHub visitors, covering verified features, visual states/colors, hardware, compatibility limits, setup, hook installation, daily use, simulator, architecture, privacy, troubleshooting and contribution paths.
+- Added eleven original black-background SVG illustrations in `docs/assets/` for the hero, ambient/session/tool/subagent/parallel states, energy propagation, visual memory, semantic colors, the eight-pixel linear strip and architecture.
+- Updated references to the M09 integrated LED validation boundary and Codex surface uncertainty. No firmware, collector behavior, provider configuration or license claim was changed.
+- Validation: reviewed commands against repository CLI/configuration and provider documentation; checked relative links and SVG XML/structure; `git diff --check` passed. No firmware build, automated tests or hardware validation were run because this was documentation-only.
+- Next recommended task: obtain the pending owner validation of integrated LCD+LED operation; do not begin another milestone without authorization.
+
 ### 2026-12-24 — M09 LED strip and energy engine (initial implementation)
 
 - Updated M08 records from the owner report: real Codex activity produced visible LCD states. The specific client surface/version was not supplied, so documentation does not claim individual CLI, IDE or desktop compatibility. Concurrent-provider, multi-agent and runtime-performance checks remain open.

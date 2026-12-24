@@ -1,5 +1,7 @@
 # Neural Constellation roadmap
 
+> Documentation update (2026-12-24): Public-facing README and ten conceptual SVG assets completed. This documentation task does not advance or alter firmware milestones; integrated LCD+LED validation remains pending, and no later milestone was started.
+
 > Latest owner report (2026-12-24): M01–M07 are completed, real Codex activity has produced visible LCD states, and the M09 LED diagnostic was physically tested and owner-confirmed working at `3a3d7a5`. The exact Codex surface/version, LED chipset, supply voltage and color order remain unspecified. Integrated LCD+LED operation remains pending. Earlier status notices below are historical.
 
 

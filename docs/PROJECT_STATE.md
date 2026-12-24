@@ -1,5 +1,7 @@
 # Project state and handoff
 
+> Documentation update (2026-12-24): Replaced the repository README with a public developer guide and added original conceptual SVG illustrations under `docs/assets/`. The guide reflects current provider, hardware, simulator, build and privacy boundaries. No firmware or collector behavior changed. Validation is limited to documentation/link/SVG review and `git diff --check`; no firmware build, automated test or hardware validation was needed or performed. No license file is present.
+
 > Latest owner report (2026-12-24): M01–M07 are completed; real Codex activity has produced visible LCD states. The owner also physically tested the M09 LED diagnostic at `3a3d7a5` and confirmed it works. Integrated LCD+LED validation remains pending. The 8-LED strip uses the existing D7/GPIO10 FastLED configuration; actual chipset, supply voltage and color order are not confirmed.
 
 

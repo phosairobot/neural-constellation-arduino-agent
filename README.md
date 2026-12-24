@@ -1,84 +1,350 @@
 # Neural Constellation
 
-Generative constellation artwork on Arduino Nano ESP32 and an ILI9341 LCD, driven by sanitized AI activity metadata. Approved visual firmware: `abda943`; owner-approved collector baseline: `01a4735`. M07 Claude Code activity reaches the LCD according to owner feedback; complete rapid-event visual coverage and the corrective candidate remain pending review. M08 is implemented with real Codex/hardware validation pending.
+**Make AI activity visible.**
 
-## Claude Code hooks
+[![ESP32-S3](https://img.shields.io/badge/ESP32--S3-Arduino_Nano-24292f?logo=espressif)](https://docs.arduino.cc/hardware/nano-esp32/)
+[![PlatformIO](https://img.shields.io/badge/PlatformIO-supported-orange?logo=platformio)](https://platformio.org/)
+[![C++](https://img.shields.io/badge/C++-11%2B-blue?logo=cplusplus)](https://isocpp.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python)](https://www.python.org/)
+[![Claude Code](https://img.shields.io/badge/Claude_Code-hooks_supported-d97757)](https://docs.anthropic.com/en/docs/claude-code/hooks)
+[![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-hooks_supported-111111)](https://learn.chatgpt.com/docs/hooks)
 
-From this repository:
+![Neural Constellation concept: a violet agent star and colorful tool stars form a glowing constellation](docs/assets/hero.svg)
+
+Neural Constellation is an open hardware and software project that turns observable AI coding-agent activity into a living, physical constellation of light. As you work with Claude Code or OpenAI Codex, local provider hooks send a small set of sanitized event metadata to an Arduino Nano ESP32. Its display draws sessions, agents, tools and their relationships as stars, luminous connections and traveling particles. An optional straight strip of eight addressable LEDs expresses system energy.
+
+The result is ambient generative artwork that makes activity visible without showing prompts, code or terminal output. Provider hooks are optional; the firmware also includes a standalone visual demo and an event simulator.
+
+> **Illustrations:** The images in this README are original conceptual diagrams, not photographs or screenshots of hardware.
+
+## Features
+
+- Claude Code and OpenAI Codex local hook adapters, with provider-specific coverage limits.
+- Persistent ambient artwork plus a separate event-driven operational layer.
+- Sessions, primary agents, observable subagents and tool activity represented as graph entities.
+- Semantic colors, dynamic graph physics, traveling energy particles, retained visual memory and gradual fading.
+- Optional eight-pixel linear LED energy visualization (separate LED-enabled firmware environments).
+- Local Python TCP event collector that is the sole USB serial owner.
+- Interactive, random and named-scenario event simulator; no AI provider needed.
+- Project-level and user-global provider hook installation, preview, status and selective removal.
+- Privacy-preserving normalized metadata; details and limits are in [Privacy](#privacy).
+
+## What the display means
+
+The artwork presents only activity that a provider hook can observe. It does not expose hidden model reasoning.
+
+| Visual state | Meaning |
+|---|---|
+| ![Dim ambient constellation on black](docs/assets/ambient-universe.svg) | **Ambient universe:** a dim procedural constellation remains visible with no active agent. |
+| ![Session nebula with a cyan session marker and violet main agent](docs/assets/session-nebula.svg) | **Session nebula:** an independent coding session gets a spatial cluster; its main agent is a prominent violet star. |
+| ![Violet agent connected to semantic tool stars](docs/assets/tool-activity.svg) | **Tool activity:** smaller colored stars or pulses connect to an agent. The exact category depends on available provider metadata. |
+| ![Magenta subagent branch connected to a violet main agent](docs/assets/multi-agent.svg) | **Multi-agent collaboration:** observed subagents appear as magenta branches. Missing parent detail is not guessed. |
+| ![Two separated session constellations](docs/assets/parallel-sessions.svg) | **Parallel sessions:** independently observed sessions form spatially distinct clusters, within fixed firmware capacity. |
+| ![Light particles traveling along constellation connections](docs/assets/energy-propagation.svg) | **Energy propagation:** traveling particles show accepted activity along graph connections. |
+| ![Completed stars and connections fading over time](docs/assets/visual-memory.svg) | **Visual memory:** completed entities and links stay briefly, then gradually fade. |
+
+### Semantic colors
+
+The firmware palette is authoritative. Some events create or update graph nodes; others create pulses or completion effects without adding a new node.
+
+![Semantic color legend for agent, read, search, write, shell, subagent, error and completion](docs/assets/semantic-colors.svg)
+
+Violet marks primary-agent and prompt activity; blue read operations; cyan search operations; orange write/edit operations; amber/yellow shell commands; magenta subagents; red observable errors; and white completion effects. Ambient stars use muted blue-violet tones. Provider adapters may not expose every category: for example, Codex currently classifies from tool names conservatively and does not infer read/search/write intent from shell text.
+
+## Optional LED energy strip
+
+**The display shows the structure of the constellation. The LED strip expresses its energy.**
+
+The optional output is a straight line of eight addressable LEDs on physical D7 (ESP32 GPIO10). Its implemented effects include ambient breathing, agent activity waves, semantic tool-colored packets, overlapping activity, error pulses, completion waves and a gradual return to inactivity.
+
+![Eight linear LEDs showing ambient, tool packet, concurrent, error and completion states](docs/assets/led-energy-strip.svg)
+
+The chipset, supply voltage and physical color order have not been confirmed. Check the strip datasheet and [LED guide](docs/LED_STRIP.md) before wiring; firmware brightness settings are not electrical protection. The owner has tested the separate LED diagnostic, while combined LCD and LED operation remains unverified.
+
+## Hardware
+
+| Part | Required? | Notes |
+|---|---:|---|
+| Arduino Nano ESP32 | Yes | Selected PlatformIO board is `arduino_nano_esp32`. |
+| ILI9341 SPI TFT | Yes | Native resolution 240 × 320; firmware uses landscape orientation. |
+| USB data cable | Yes | Connects the board for programming and serial event input. |
+| Eight-pixel addressable LED strip | Optional | Linear layout; data pin is physical D7 / GPIO10. Part and electrical requirements are not established here. |
+| Appropriate LED power supply | Optional, with strip | Select from the exact strip datasheet. Do not assume board 3.3 V can power it. |
+| Level conversion and protection components | As required by strip | Follow the verified strip and board electrical specifications; use a common ground where required. |
+| Connecting wires | Yes | For the display and optional strip. |
+| Enclosure | Optional | Mechanical design is up to the builder. |
+
+Verified display GPIO assignments:
+
+| Signal | ESP32-S3 GPIO |
+|---|---:|
+| SPI clock (SCLK) | 48 |
+| SPI data out (MOSI) | 38 |
+| SPI data/command (DC) | 17 |
+| Chip select (CS) | 21 |
+| Display reset (RST) | 18 |
+| SPI data in (MISO) | Not connected |
+| Backlight control | Unassigned; unmanaged |
+| Optional LED data | 10 (physical D7) |
+
+Use the [hardware guide](docs/HARDWARE.md) for the complete fixed LCD configuration and [LED guide](docs/LED_STRIP.md) for the separate optional output.
+
+## Compatibility and requirements
+
+| Provider / surface | Status |
+|---|---|
+| Claude Code CLI hooks | Implemented and owner-reported working on hardware. Hook behavior depends on the installed Claude Code version and configuration. |
+| OpenAI Codex interactive CLI hooks | Native adapter targets CLI 0.180.0. The owner reports real Codex activity on the display but did not identify the client surface/version. |
+| Codex desktop | Local hook support is described by current provider docs; this installed desktop build has not been validated. |
+| Codex IDE extension | Hook-capable version observed, but IDE runtime/payload behavior is not certified. |
+| Remote/cloud agent sessions | Not supported by these local command hooks. |
+| macOS | Host development and integration environment used for validation. |
+| Linux | Not yet certified by this project. The Python collector uses standard local TCP and pyserial; validate your setup. |
+| Windows | Not verified or claimed as supported. |
+
+Software: Python 3.11+, PlatformIO Core, Arduino framework for ESP32, LovyanGFX 1.3.1 and ArduinoJson 6.21.5. LED-enabled builds also use FastLED 3.10.8. The provider hook installer uses Python 3.11+ and the local collector uses `pyserial` from `requirements-collector.txt`.
+
+## Getting started
+
+These steps build and upload firmware. Uploading is an explicit action in the command below; inspect the target port and wiring before running it.
+
+### 1. Clone the repository
 
 ```sh
+git clone <repository-url>
+cd neural-constellation-arduino-agent
+```
+
+### 2. Connect the hardware
+
+Wire the Nano ESP32 and ILI9341 according to the verified table above and [hardware guide](docs/HARDWARE.md). Leave the optional strip disconnected until its exact electrical requirements are known.
+
+### 3. Build and upload firmware
+
+Install PlatformIO Core, then choose the environment matching your setup:
+
+| Use | Environment |
+|---|---|
+| LCD-only standalone visual demo (recommended first build) | `arduino_nano_esp32` |
+| LCD with event input from collector | `arduino_nano_esp32_serial` |
+| LCD and optional LED strip with event input | `arduino_nano_esp32_serial_led` |
+| Standalone demo plus optional LED strip | `arduino_nano_esp32_demo_led` |
+| LCD wiring/RGB diagnostics | `arduino_nano_esp32_display_diagnostic` |
+| LED strip diagnostics | `arduino_nano_esp32_led_diagnostic` |
+| LCD serial counters for troubleshooting | `arduino_nano_esp32_serial_debug` |
+
+Build the serial LCD mode:
+
+```sh
+pio run -e arduino_nano_esp32_serial
+```
+
+After confirming the selected board and port, upload it:
+
+```sh
+pio run -e arduino_nano_esp32_serial -t upload
+```
+
+The plain `arduino_nano_esp32` environment is the easiest LCD-only visual demo. The two diagnostic environments are for hardware checks, not everyday provider use. See [protocol modes](docs/EVENT_PROTOCOL.md) and [LED build modes](docs/LED_STRIP.md).
+
+### 4. Set up Python
+
+From the repository root, create a local environment and install the collector dependency:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-collector.txt
+```
+
+### 5. Install provider hooks
+
+Preview and install hooks for the current project. Installation previews changes and asks for confirmation:
+
+```sh
+./install-hooks.sh --provider both --project "$PWD" --dry-run
+./install-hooks.sh --provider both --project "$PWD"
+```
+
+To configure a different project, use its path in `--project`; project-specific settings are stored there. `--global` installs for the current user across projects. See [Provider installation](#provider-installation) and each provider guide for details.
+
+### 6. Start the collector
+
+Find the board's serial device and start the local collector (replace the example port):
+
+```sh
+python -m collector ports
+python -m collector run --serial-port /dev/cu.usbmodemXXXX
+```
+
+Linux device names commonly look like `/dev/ttyACM0`; select the actual device shown by `ports`. Keep the collector running in this terminal. It owns USB serial, accepts local TCP events on `127.0.0.1:8765`, and reconnects if the device disconnects.
+
+### 7. Start Claude Code or Codex
+
+In another terminal, enter the configured project and launch the provider normally. Work as usual; observed lifecycle/tool events appear on the LCD. Hook installation does not start the collector or change provider permissions. For Codex, review the configured hooks through the provider's normal trust flow.
+
+## Provider installation
+
+The installer supports interactive selection or explicit CLI options. Project installation writes project-scoped provider configuration; global installation writes user-scoped configuration and can apply in other projects. It previews changes, confirms before writes, backs up changed files privately and preserves unrelated settings/hooks.
+
+```sh
+# Interactive menu
 ./install-hooks.sh
-```
 
-The menu installs into the current/another project or globally, shows status, and removes only Neural Constellation hooks. It previews first, asks for confirmation, and creates a private backup before each changed configuration. No change happens on cancellation or EOF. Repeating an unchanged installation does not rewrite files or create another backup.
-
-Exact non-menu commands:
-
-```sh
-# Preview a project (no files changed).
-./install-hooks.sh --project "$PWD" --dry-run
-
-# Install here or in another project; both ask for confirmation.
-./install-hooks.sh --project "$PWD"
-./install-hooks.sh --project "/absolute/path/to/another-project"
-
-# Global preview and installation for the current user.
-./install-hooks.sh --global --dry-run
-./install-hooks.sh --global
-
-# Status includes this project and the configured user scope.
-./install-hooks.sh --project "/absolute/path/to/project" --status
-
-# Preview removal, then remove with confirmation.
-./install-hooks.sh --project "/absolute/path/to/project" --uninstall --dry-run
-./install-hooks.sh --project "/absolute/path/to/project" --uninstall
-./install-hooks.sh --global --uninstall
-```
-
-You can invoke `/absolute/path/to/neural-constellation/install-hooks.sh` from the target project's directory. Relative project arguments are interpreted from that invocation directory. Python is selected from `NC_PYTHON` if set, then this repository's `.venv/bin/python`, then `python3`; Python3.11+ is required. Installed commands use absolute paths and work independently of Claude's working directory. Reinstall after moving the repository or interpreter.
-
-Project installs use `.claude/settings.local.json`; user installs use `~/.claude/settings.json`, or the user configuration directory selected by `CLAUDE_CONFIG_DIR`. The utility preserves other settings and hooks. With updated hooks in both scopes, the project's hooks run and global callbacks skip that project. Previous unguarded global hooks take safety precedence until updated with `--global`; status reports these. Existing marked hooks in shared project `settings.json` require explicit project uninstall before migration to the local file. Do not mix the old unguarded low-level installer in both scopes.
-
-Backups are sibling `settings*.json.nc-backup-<UTC>-<unique>.json` files with mode0600. They contain the complete previous configuration and may contain private settings: retain them privately and exclude them from version control in other projects too. For a newly created configuration, the backup contains `{}`. Uninstall retains unrelated configuration and private adapter state; it does not restore an entire older backup over newer unrelated settings.
-
-[Claude integration and manual LCD procedure](docs/CLAUDE_CODE_INTEGRATION.md) · [Collector installation/commands](docs/COLLECTOR.md) · [Project state](docs/PROJECT_STATE.md) · [Firmware protocol](docs/EVENT_PROTOCOL.md).
-
-The script manages hooks only; it does not start the collector, configure permissions, upload firmware or run a real Claude task.
-
-## OpenAI Codex (M08)
-
-The owner explicitly authorized M08 while M07 Claude physical validation remains pending. Codex integration uses official native hooks, targeting local CLI0.180.0; older IDE/desktop harnesses need separate validation. It does not replace the interactive client or scrape logs.
-
-```sh
+# Explicit providers: claude, codex or both
+./install-hooks.sh --provider claude --project "$PWD" --dry-run
 ./install-hooks.sh --provider codex --project "$PWD" --dry-run
+./install-hooks.sh --provider both --project "$PWD" --dry-run
+
+# Install after reviewing the preview
+./install-hooks.sh --provider claude --project "$PWD"
 ./install-hooks.sh --provider codex --project "$PWD"
-./install-hooks.sh --provider codex --project "$PWD" --status
-./install-hooks.sh --provider codex --project "$PWD" --uninstall
-./install-hooks.sh --provider codex --global --dry-run
-./install-hooks.sh --provider codex --global
-./install-hooks.sh --provider codex --global --uninstall
-./install-hooks.sh --provider both --project "/absolute/project" --dry-run
-./install-hooks.sh --provider both --project "/absolute/project"
+./install-hooks.sh --provider both --project "$PWD"
+
+# User-global configuration
+./install-hooks.sh --provider both --global --dry-run
+./install-hooks.sh --provider both --global
+
+# Inspect status and remove only this installer's marked hooks
+./install-hooks.sh --provider both --project "$PWD" --status
+./install-hooks.sh --provider both --project "$PWD" --uninstall --dry-run
+./install-hooks.sh --provider both --project "$PWD" --uninstall
+./install-hooks.sh --provider both --global --uninstall
 ```
 
-Claude remains the default provider; `--provider claude` explicitly selects the existing installer. Provider `both` confirms each provider independently. Codex settings go only into trusted-project `.codex/hooks.json` or `$CODEX_HOME/hooks.json` (default `~/.codex/hooks.json`), with preview, confirmation, private backups, idempotence and selective marker-based removal. No permissions/trust/notify values are modified; review hooks normally in Codex. Project/global guards prevent supported overlapping standalone installs from both sending.
+Example for a separate codebase:
 
-Codex colors reflect observed metadata: Bash is shell, apply_patch is edit, unknown tools are other. No success/failure or read/search intent is inferred from commands/results. M08 real hardware validation and M07 real Claude validation remain pending. [Compatibility, limitations and manual procedure](docs/CODEX_INTEGRATION.md).
+```sh
+./install-hooks.sh --provider claude --project "$HOME/src/my-app" --dry-run
+./install-hooks.sh --provider claude --project "$HOME/src/my-app"
+```
 
-## Tests
+Claude project settings are stored in `.claude/settings.local.json`; Codex project hooks use `.codex/hooks.json`. Global locations and scope precedence are provider-specific. The installer uses absolute paths to this checkout and its selected Python interpreter, so rerun installation after moving either. Read [Claude integration](docs/CLAUDE_CODE_INTEGRATION.md) and [Codex integration](docs/CODEX_INTEGRATION.md) for exact scope and event behavior.
+
+## Daily usage
+
+After setup, normal use is:
+
+1. Connect the Arduino.
+2. Start the collector: `python -m collector run --serial-port /dev/cu.usbmodemXXXX`.
+3. Launch your configured Claude Code or Codex project.
+4. Work normally.
+
+Stop the collector with **Ctrl+C**. To identify a port, run `python -m collector ports`; close other serial monitors because only one process should own the USB device.
+
+For example, ask your agent to find where a setting is defined and update its default. The session and main agent become visible first; observable tool starts add semantic satellites or energy pulses; completed work leaves a brief trace that fades.
+
+## Demo without an AI provider
+
+With `arduino_nano_esp32` firmware, the display runs its standalone ambient/demo activity. To drive the SERIAL firmware, use the simulator. The collector must be the only USB owner for TCP mode:
+
+```sh
+# Start collector in one terminal
+python -m collector run --serial-port /dev/cu.usbmodemXXXX
+
+# In another terminal: interactive events
+python3 tools/event_simulator.py --transport tcp --mode manual
+
+# Random activity
+python3 tools/event_simulator.py --transport tcp --mode random --seed 42 --duration 180
+
+# Spatial/graph validation scenario
+python3 tools/event_simulator.py --transport tcp --mode scenario --scenario galaxy-validation
+```
+
+For direct serial testing, stop the collector first, then run:
+
+```sh
+python3 tools/event_simulator.py --port /dev/cu.usbmodemXXXX --mode manual
+```
+
+Direct serial simulation and the collector must never open the same USB port at the same time. More scenarios and options are documented in [Event Protocol](docs/EVENT_PROTOCOL.md) and [Collector](docs/COLLECTOR.md).
+
+## How it works
+
+![Architecture from provider hooks through local collector and USB serial to the ESP32 graph, LCD and LED engines](docs/assets/architecture.svg)
+
+Provider adapters normalize a small allowlist of event fields into provider-independent JSON Lines. A local Python collector validates events, keeps a bounded in-memory queue and exclusively owns USB serial. Firmware parses accepted records into bounded session/agent/tool graph entities; physics and rendering update the ambient and operational layers independently. The optional LED energy engine consumes accepted activity events without driving graph layout.
+
+There are no TCP or firmware acknowledgements in protocol v1. A successful host write does not prove that the firmware accepted an event. See [Architecture](docs/ARCHITECTURE.md) for technical details.
+
+## Configuration and customization
+
+Start with these source files; defaults remain bounded and are compiled into firmware:
+
+| Customize | File |
+|---|---|
+| Palette, star colors, glow, brightness and background balance | [`include/VisualConfig.h`](include/VisualConfig.h) |
+| Graph placement, connection and node behavior | [`include/PhysicsConfig.h`](include/PhysicsConfig.h), [`include/GraphEngine.h`](include/GraphEngine.h) |
+| Node persistence and fade timing | [`include/VisualConfig.h`](include/VisualConfig.h) |
+| LED brightness, colors, pulse timing and effect limits | [`include/LedConfig.h`](include/LedConfig.h) |
+| Collector queue, port and timeouts | [`collector/config.py`](collector/config.py) or CLI flags |
+
+For example, choose a palette preset by changing `visual_config::kActivePalettePreset`, or adjust `led_config::kMaxBrightness` within its `uint8_t` range after checking the strip's electrical requirements. See [Visual Engine](docs/VISUAL_ENGINE.md) and [LED Strip](docs/LED_STRIP.md) for the relevant parameters.
+
+## Privacy
+
+The device receives sanitized event metadata such as opaque session/agent/tool identifiers, lifecycle event types and selected tool categories. The integrations do not need to transmit raw prompts, source code, file contents, terminal output, tool arguments/results or credentials to the collector or device. Provider adapters inspect only the fields needed for their supported event mapping; the collector validates an explicit normalized schema and logs fixed status/counter information rather than payloads.
+
+This is a local telemetry path, not a claim that Claude or Codex runs locally. Hook callbacks and the collector run on your machine, but the AI provider may process requests under its own service model. Local TCP is loopback-only and has no authentication; use it only with trusted local processes. Hook availability, delivery and lifecycle ordering vary by provider/version, and protocol v1 has no end-to-end acknowledgement. Review provider permissions and configuration before installing hooks.
+
+## Troubleshooting
+
+- **Arduino not detected:** check the USB data cable, board connection and `python -m collector ports`; select the listed device.
+- **Collector cannot open serial:** close serial monitors and direct simulator processes, confirm the port, and check that `pyserial` is installed in the active `.venv`.
+- **Agent activity is not displayed:** use `arduino_nano_esp32_serial` or `arduino_nano_esp32_serial_led`, start the collector, verify project/global hook scope and provider trust, then inspect collector status. Host writes are not firmware acknowledgements.
+- **Duplicate or rejected events:** lifecycle references and duplicate IDs are validated; restart a fresh provider session after a board reset and review the [event protocol](docs/EVENT_PROTOCOL.md).
+- **LED colors are wrong:** verify the actual strip model and color order; the current GRB setting is provisional. See [LED troubleshooting](docs/LED_STRIP.md).
+- **Wrong firmware mode:** base environment is standalone DEMO; `_serial` reads event input. Use the exact environment names listed above.
+
+See [Collector](docs/COLLECTOR.md), [Claude integration](docs/CLAUDE_CODE_INTEGRATION.md), [Codex integration](docs/CODEX_INTEGRATION.md), and [hardware diagnostics](docs/HARDWARE.md) for more detail.
+
+## Development and contributing
+
+Repository map: `src/` and `include/` contain firmware and bounded engines; `collector/` contains the local Python service; `integrations/` and `install-hooks.sh` contain provider adapters and setup; `tools/` has simulator utilities; `test/` has Python and native checks; `docs/` contains hardware, protocol and design guides.
+
+Build firmware with PlatformIO, for example:
+
+```sh
+pio run -e arduino_nano_esp32
+pio run -e arduino_nano_esp32_serial
+pio run -e arduino_nano_esp32_demo_led
+pio run -e arduino_nano_esp32_serial_led
+```
+
+Run the Python suite:
 
 ```sh
 python3 -m unittest discover -s test/python -v
 ```
 
-Tests use temporary configurations and mocked serial. Existing collector tests require localhost sockets; native protocol compatibility requires the C++ compiler and installed `.pio` ArduinoJson dependency. See [test commands](test/README).
-
-## Rapid Claude activity investigation
-
-[Findings, event-to-visual matrix, counters, capacities and manual review](docs/EVENT_VISUAL_COVERAGE.md). The corrective candidate preserves visual/hardware parameters and protects the3s minimum during history reclamation. It has not been uploaded. To exercise the existing collector with fixed20/100/250/500/1000ms activity:
+Representative native checks:
 
 ```sh
-python3 tools/event_simulator.py --transport tcp --mode scenario --scenario burst-validation
+c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude \
+  src/LedEnergyEngine.cpp test/native/test_led_energy.cpp \
+  -o /tmp/neural-constellation-led-tests
+/tmp/neural-constellation-led-tests
+
+c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude \
+  src/GraphEngine.cpp src/PhysicsEngine.cpp src/ConstellationEngine.cpp \
+  src/EventEngine.cpp test/native/test_graph_physics.cpp \
+  -o /tmp/neural-constellation-graph-tests
+/tmp/neural-constellation-graph-tests
 ```
 
-The collector supports `--diagnostics-interval 5` for numeric per-stage/per-type snapshots; USB writes remain unacknowledged. SERIAL-debug adds firmware/graph/effect accounting, disabled in normal artwork. M08 remains separate.
+Native protocol and test boundaries are in [`test/README`](test/README). Contributions are most useful when they preserve the generative-art direction, keep embedded memory bounded, avoid blocking execution paths, include focused tests where appropriate, and update the relevant technical documentation. Do not include real provider payloads, credentials or private configuration in examples or test fixtures.
+
+## Documentation
+
+- [Hardware and wiring](docs/HARDWARE.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Visual engine](docs/VISUAL_ENGINE.md)
+- [Event protocol](docs/EVENT_PROTOCOL.md)
+- [Local collector](docs/COLLECTOR.md)
+- [Claude Code integration](docs/CLAUDE_CODE_INTEGRATION.md)
+- [OpenAI Codex integration](docs/CODEX_INTEGRATION.md)
+- [Optional LED strip](docs/LED_STRIP.md)
+- [Development roadmap](docs/ROADMAP.md)
+
+No license file is present in this repository, so no license is asserted here.
