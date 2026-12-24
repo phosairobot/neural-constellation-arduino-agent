@@ -11,7 +11,7 @@ constexpr float kTau = 6.28318530718f;
 const visual_config::RGB kSessionColor = {0, 229, 255};
 const visual_config::RGB kAgentColor = {0, 123, 255};
 const visual_config::RGB kPromptColor = {181, 43, 255};
-const visual_config::RGB kCompleteColor = {70, 235, 190};
+const visual_config::RGB kCompleteColor = {255, 255, 255};
 const visual_config::RGB kErrorColor = {255, 38, 72};
 }
 
@@ -61,7 +61,7 @@ NodeId EventEngine::createNode(uint32_t id, NodeId parent, uint8_t cluster,
   // Hash-based placement keeps event mapping deterministic without a PRNG or heap.
   uint32_t h = id * 2654435761UL;
   const float angle = (h & 0xFFFFU) * (kTau / 65536.0f);
-  const float radius = 11.0f + ((h >> 16) % 8U);
+  const float radius = 38.0f + ((h >> 16) % 8U);
   const float centerX[4] = {72.0f, 248.0f, 72.0f, 248.0f};
   const float centerY[4] = {72.0f, 72.0f, 168.0f, 168.0f};
   const float x = p ? p->position.x + cosf(angle) * radius
@@ -74,7 +74,7 @@ NodeId EventEngine::createNode(uint32_t id, NodeId parent, uint8_t cluster,
   if (node == kNoNodeId) return node;
   if (parent != kNoNodeId) {
     const ConnectionId connection = scene_.graph().addConnection(
-        parent, node, 0.58f, angle, visual_config::kOperationalConnectionLifetimeSeconds);
+        parent, node, 0.85f, angle, 0.0f);
     if (connection == kNoConnectionId) {
       scene_.graph().beginRemoveNode(node, 0.0f);
       return kNoNodeId;
@@ -90,16 +90,16 @@ void EventEngine::pulse(NodeId id, float energy, visual_config::RGB color) {
   StarNode* node = scene_.graph().findNode(id);
   if (!node || node->removing) return;
   node->energy = energy > 1.0f ? 1.0f : energy;
-  node->color = color;
+  (void)color; // Semantic colors live in transient effects; preserve entity hue.
 }
 
 visual_config::RGB EventEngine::toolColor(ToolCategory category) const {
   switch (category) {
-    case ToolCategory::READ: return {0, 213, 230};
+    case ToolCategory::READ: return {0, 123, 255};
     case ToolCategory::WRITE: return {255, 173, 50};
-    case ToolCategory::EDIT: return {181, 43, 255};
-    case ToolCategory::SHELL: return {70, 235, 190};
-    case ToolCategory::SEARCH: return {0, 123, 255};
+    case ToolCategory::EDIT: return {255, 173, 50};
+    case ToolCategory::SHELL: return {255, 220, 40};
+    case ToolCategory::SEARCH: return {0, 229, 255};
     default: return {216, 112, 255};
   }
 }
@@ -154,7 +154,7 @@ bool EventEngine::process(const NormalizedEvent& e) {
     const NodeId parentId = parentAgent ? parentAgent->node : s->node;
     const StarNode* parent = scene_.graph().findNode(parentId);
     const NodeId n = parent ? createNode(e.agentId, parentId, parent->clusterId,
-                                         kAgentColor, 0.92f, 0, NodeRole::SECONDARY,
+                                         parentAgent ? visual_config::RGB{255, 40, 230} : kAgentColor, 0.92f, 0, NodeRole::SECONDARY,
                                          visual_config::kAgentCoreRadius) : 0;
     // Keep parent-child edges in the graph even for nested agent runs.
     if (n && parentAgent) scene_.graph().setParent(n, parentAgent->node);
@@ -224,7 +224,7 @@ bool EventEngine::process(const NormalizedEvent& e) {
     s->active = false; ok = true;
   }
   if (!ok) ++stats_.capacityDrops;
-  else { remember(e.eventId); ++stats_.accepted; }
+  else { remember(e.eventId); ++stats_.accepted; ++stats_.acceptedByType[static_cast<uint8_t>(e.kind)]; stats_.lastAccepted = e.kind; }
   return ok;
 }
 

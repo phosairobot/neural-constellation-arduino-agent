@@ -1,5 +1,8 @@
 # Event Engine (M04)
 
+> 2026-12-24: Owner physical visual review of `23366d7` FAILED. M05 remains open. Regression recovery restores ambient packets/visibility, persistent entity links, category colors and transient effects while preserving dual layers. See [recovery evidence and event matrix](VISUAL_REGRESSION_RECOVERY.md). Corrected firmware still requires owner physical validation; do not start M06.
+
+
 `EventEngine` accepts typed `NormalizedEvent` values from in-process callers. It has no USB Serial or JSON code. Event records contain only an internal nonzero idempotency key, an `EventKind`, and opaque session/agent/tool IDs; they carry no prompts, source text, paths, credentials, or provider identity.
 
 ## Vocabulary and correlation

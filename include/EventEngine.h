@@ -23,6 +23,8 @@ struct NormalizedEvent {
 };
 
 struct EventEngineStats {
+  uint32_t acceptedByType[9];
+  EventKind lastAccepted;
   uint32_t accepted, duplicates, missingReferences, invalidEvents, capacityDrops;
 };
 

@@ -1,6 +1,8 @@
 #include "EventEngine.h"
+#include "VisualRenderData.h"
 #include <assert.h>
 #include <stdio.h>
+#include <initializer_list>
 
 static NormalizedEvent make(uint32_t eventId, EventKind kind, uint32_t session,
                             uint32_t agent = 0, uint32_t tool = 0) {
@@ -82,7 +84,75 @@ static void testAmbientOperationalIsolationAndFade() {
   assert(scene.activeSemanticEffectCount() == 0);
 }
 
+static void testVisualRecovery() {
+  ConstellationEngine scene; scene.begin(); EventEngine engine(scene);
+  assert(scene.activeParticleCount() == visual_config::kInitialParticles);
+  const auto& ambientEdge = scene.connections()[0];
+  const auto* from = scene.graph().findNode(ambientEdge.sourceNodeId);
+  const auto* to = scene.graph().findNode(ambientEdge.destinationNodeId);
+  assert(visual_render::rgb565(from->color, visual_render::connectionBrightness(ambientEdge, *from, *to, 1)) != 0);
+  assert(visual_render::particleEdge(scene.graph(), scene.particles()[0]));
+  uint32_t id=1;
+  assert(engine.process(make(id++, EventKind::SESSION_STARTED, 1)));
+  assert(engine.process(make(id++, EventKind::AGENT_STARTED, 1, 2)));
+  for (int step=0; step<40; ++step) scene.update(1.0f/30);
+  assert(engine.process(make(id++, EventKind::PROMPT_RECEIVED, 1, 2)));
+  assert(scene.lastSemanticColor().r == 181 && scene.lastSemanticColor().b == 255);
+  const visual_config::RGB expected[]={{216,112,255},{0,123,255},{255,173,50},{255,173,50},{255,220,40},{0,229,255}};
+  for (uint8_t category=0; category<6; ++category) {
+    auto event=make(id++, EventKind::TOOL_STARTED, 1, 2, 10+category);
+    event.toolCategory=static_cast<ToolCategory>(category);
+    assert(engine.process(event));
+    const StarNode* tool=nullptr;
+    for (uint8_t i=0;i<scene.nodeCount();++i) if(scene.nodes()[i].active && !scene.nodes()[i].removing && scene.nodes()[i].role==NodeRole::TOOL) tool=&scene.nodes()[i];
+    assert(tool && tool->color.r==expected[category].r && tool->color.g==expected[category].g && tool->color.b==expected[category].b);
+    for(int step=0;step<40;++step) scene.update(1.0f/30);
+    bool visibleEdge=false;
+    for(uint8_t i=0;i<scene.connectionCount();++i) {
+      const auto& e=scene.connections()[i];
+      if(e.active && e.destinationNodeId==tool->id) {
+        const auto* parent=scene.graph().findNode(e.sourceNodeId);
+        assert(parent && parent->layer==tool->layer);
+        visibleEdge=visual_render::rgb565(parent->color, visual_render::connectionBrightness(e,*parent,*tool,1))!=0;
+      }
+    }
+    assert(visibleEdge);
+    event.eventId=id++; event.kind=category==4 ? EventKind::TOOL_FAILED : EventKind::TOOL_COMPLETED;
+    assert(engine.process(event));
+    assert(scene.activeSemanticEffectCount()>0);
+    assert(scene.lastSemanticColor().r == 255);
+    assert(scene.lastSemanticColor().g == (category==4 ? 38 : 255));
+    const auto* parent = scene.graph().findNode(tool->parentId);
+    assert(parent && parent->color.r == 0 && parent->color.b == 255);
+    assert(tool->color.r==expected[category].r);
+    for(int step=0;step<45;++step) scene.update(1.0f/30);
+  }
+  for (auto kind : {EventKind::AGENT_COMPLETED, EventKind::AGENT_FAILED}) {
+    auto event=make(id++, EventKind::AGENT_STARTED,1,50);
+    event.parentAgentId=2; assert(engine.process(event));
+    const StarNode* child=nullptr;
+    for(uint8_t i=0;i<scene.nodeCount();++i) if(scene.nodes()[i].active && !scene.nodes()[i].removing && scene.nodes()[i].color.r==255 && scene.nodes()[i].color.b==230) child=&scene.nodes()[i];
+    assert(child);
+    assert(engine.process(make(id++,kind,1,50)));
+    assert(child->removing);
+    bool effectFound=false;
+    for(uint8_t i=0;i<visual_config::kMaximumSemanticEffects;++i) {
+      const auto& effect=scene.semanticEffects()[i];
+      if(effect.active && effect.nodeId==child->id) {
+        effectFound=effect.color.r==255 && effect.color.g==(kind==EventKind::AGENT_FAILED ? 38 : 255);
+        assert(visual_render::rgb565(effect.color,effect.intensity)!=0);
+      }
+    }
+    assert(effectFound);
+    for(int step=0;step<60;++step) scene.update(1.0f/30);
+  }
+  assert(engine.process(make(id++,EventKind::SESSION_COMPLETED,1)));
+  assert(scene.activeSemanticEffectCount()>0);
+  assert(engine.stats().acceptedByType[3]==6);
+}
+
 int main() {
+  testVisualRecovery();
   testAmbientOperationalIsolationAndFade();
   ConstellationEngine scene;
   scene.begin(0x1234U);

@@ -1,5 +1,8 @@
 # Standalone visual engine
 
+> 2026-12-24: Owner physical visual review of `23366d7` FAILED. M05 remains open. Regression recovery restores ambient packets/visibility, persistent entity links, category colors and transient effects while preserving dual layers. See [recovery evidence and event matrix](VISUAL_REGRESSION_RECOVERY.md). Corrected firmware still requires owner physical validation; do not start M06.
+
+
 Normal mode runs a self-contained generative constellation. Its ambient layer remains visible without USB Serial, agent integrations, or LED hardware. A distinct operational layer is created only by accepted EventEngine events. The owner-approved M02 `NEURAL_ENERGY` treatment remains the foreground baseline.
 
 ## Structure and animation

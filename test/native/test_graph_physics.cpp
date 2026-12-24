@@ -110,8 +110,8 @@ void testPhysicsStabilityAndCatchUp() {
   EventEngine events(constellation);
   assert(events.process({1, EventKind::SESSION_STARTED, 1, 0, 0, 0, ToolCategory::OTHER}));
   assert(events.process({2, EventKind::AGENT_STARTED, 1, 2, 0, 0, ToolCategory::OTHER}));
-  assert(constellation.activeParticleCount() == 1);
-  const ConnectionId removedConnection = constellation.particles()[0].connectionId;
+  assert(constellation.activeParticleCount() == visual_config::kInitialParticles + 1);
+  const ConnectionId removedConnection = constellation.particles()[visual_config::kInitialParticles].connectionId;
   assert(constellation.graph().removeConnection(removedConnection));
   constellation.update(1.0f / 30.0f);
   bool particleStillReferencesRemovedConnection = false;

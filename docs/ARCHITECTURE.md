@@ -1,5 +1,8 @@
 # Architecture
 
+> 2026-12-24: Owner physical visual review of `23366d7` FAILED. M05 remains open. Regression recovery restores ambient packets/visibility, persistent entity links, category colors and transient effects while preserving dual layers. See [recovery evidence and event matrix](VISUAL_REGRESSION_RECOVERY.md). Corrected firmware still requires owner physical validation; do not start M06.
+
+
 This document separates current implementation from planned components. Planned components are not implied to exist in firmware or the host repository.
 
 ## Implemented architecture
@@ -33,8 +36,8 @@ flowchart TD
 
 - **`DisplayDriver`:** Owns the concrete LovyanGFX device, applies the panel and SPI configuration once, sets RGB565 and landscape rotation, and reports whether logical dimensions are 320 × 240.
 - **`BoardDisplayConfig`:** Holds the verified LCD pins and bus/panel configuration values. It is hardware configuration, not visual tuning.
-- **`RenderEngine`:** Runs the approximately 25 FPS non-blocking draw schedule and calls the constellation update on every loop pass, independently from frame rendering. It selects normal artwork or preserved diagnostics, draws decorative field stars, ambient links/nodes, operational links/particles/nodes, then semantic effects, optionally pushes an RGB565 sprite, and exposes counters through `stats()`.
-- **`ConstellationEngine`:** Initializes the ambient-only scene, orchestrates the graph, physics accumulator, bounded semantic effects and one-shot operational particle progress. DEMO sends synthetic events through `EventEngine`; SERIAL leaves operational graph capacity empty until an accepted event arrives.
+- **`RenderEngine`:** Runs the approximately 25 FPS non-blocking draw schedule and calls the constellation update on every loop pass, independently from frame rendering. It selects normal artwork or preserved diagnostics, draws decorative field stars, ambient links/nodes, operational nodes/links/particles, then semantic effects, optionally pushes an RGB565 sprite, and exposes counters through `stats()`.
+- **`ConstellationEngine`:** Initializes the ambient-only scene, orchestrates the graph, physics accumulator, bounded semantic effects, ambient looping particles and one-shot operational particle progress. DEMO sends synthetic events through `EventEngine`; SERIAL leaves operational graph capacity empty until an accepted event arrives.
 - **`GraphEngine`:** Owns one fixed-capacity graph with 32 ambient node slots and 40 operational node slots (the 32 live EventEngine entity limit plus eight fade slots). Its 70 links are also partitioned: 24 ambient and 46 operational. Globally monotonic 32-bit IDs identify nodes and links across both layers. Cross-layer parents and connections are rejected.
 - **`PhysicsEngine`:** Applies spring attraction, short-range repulsion, cluster cohesion, soft boundary forces, velocity damping, speed limits and energy recovery. Repulsion and cluster forces only compare nodes in the same layer; ambient motion uses a lower configured scale. Force scratch arrays are fixed-size stack storage; no frame-loop allocation occurs.
 - **`EventEngine`:** Accepts typed normalized lifecycle events, correlates bounded session/agent/tool entities by internal IDs, rejects duplicate or invalid references, and creates only operational nodes, links, traveling particles and semantic effects. It owns no input protocol and cannot promote ambient nodes into event entities.
@@ -46,9 +49,9 @@ With `NC_SERIAL_DEBUG=1`, `RenderEngine` draws a temporary LCD overlay from the 
 
 ### Dual-layer scene and rendering pipeline
 
-`ConstellationEngine::begin` creates 15 connected ambient stars plus 12 ambient field nodes. These use a muted blue-gray/violet palette, reduced brightness and saturation, fine connections and slow movement. No ambient entity is registered with `EventEngine`. The operational graph starts with zero nodes. Accepted events create prominent session, agent and tool entities using the approved `NEURAL_ENERGY` palette and semantic colors.
+`ConstellationEngine::begin` creates 15 connected ambient stars plus 12 ambient field nodes. These use the approved saturated palette at reduced brightness, visible connections and slow movement. No ambient entity is registered with `EventEngine`. The operational graph starts with zero nodes. Accepted events create prominent session, agent and tool entities using the approved `NEURAL_ENERGY` palette and semantic colors.
 
-In normal mode each frame is built in this order: black background; decorative pixel stars; ambient connections; ambient node glows and cores; operational connections; one-shot operational traveling particles; operational node glows and cores; temporary semantic pulse effects. Foreground operations are drawn after the ambient layer. The renderer writes to the existing full-screen sprite when the internal-heap check and allocation succeed, then pushes the frame once. If allocation is unsafe or fails, the same drawing routine targets the display directly.
+In normal mode each frame is built in this order: black background; decorative pixel stars; ambient connections; ambient node glows and cores; operational node glows and cores; operational connections; ambient looping and operational one-shot traveling particles; temporary semantic pulse effects. Foreground operations are drawn after the ambient layer. The renderer writes to the existing full-screen sprite when the internal-heap check and allocation succeed, then pushes the frame once. If allocation is unsafe or fails, the same drawing routine targets the display directly.
 
 Diagnostic mode remains a separate compile-time path controlled by `NC_DISPLAY_TEST_MODE`; it shows RGB test screens followed by its boundary and animation scene. It does not allocate the normal-mode sprite.
 

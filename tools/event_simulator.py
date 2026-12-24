@@ -107,7 +107,7 @@ class EventSimulator:
         if remember:
             self.previous = data.copy()
         print(f"WRITE #{self.sequence} {event} session={session.id} "
-              f"agent={agent.id if agent else '-'} tool_id={tool_id or '-'} "
+              f"category={data.get('tool', '-')} agent={agent.id if agent else '-'} tool_id={tool_id or '-'} "
               f"event_id={data['event_id']} ({len(payload)-1} bytes; firmware acceptance unknown)",
               file=self.summary, flush=True)
         return data
@@ -297,7 +297,7 @@ def scenarios():
 
 
 def run_scenario(sim: EventSimulator, name: str, minimum: float, maximum: float):
-    def wait(): pause(sim, minimum, maximum)
+    def wait(): pause(sim, 4.0, 4.0) if name == "visual-validation" else pause(sim, minimum, maximum)
     if name == "visual-validation":
         idle_seconds = max(6.0, maximum * 2.0)
         print(f"INITIAL AMBIENT IDLE for {idle_seconds:.1f}s", file=sim.summary, flush=True)
@@ -305,13 +305,14 @@ def run_scenario(sim: EventSimulator, name: str, minimum: float, maximum: float)
         session = sim.start_session(); wait()
         root = sim.start_agent(session); wait()
         sim.prompt(session, root); wait()
-        first = sim.start_tool(session, root, "read"); wait()
-        parallel = sim.start_tool(session, root, "search"); wait()
+        for category in ("read", "search", "write", "edit", "shell", "other"):
+            tool = sim.start_tool(session, root, category); wait()
+            sim.finish_tool(tool, failed=category == "shell"); wait()
         child = sim.start_agent(session, root); wait()
-        sim.finish_tool(first); wait()
-        failing = sim.start_tool(session, child, "shell"); wait()
-        sim.finish_tool(failing, failed=True); wait()
-        sim.finish_tool(parallel); wait()
+        sim.finish_agent(session, child, failed=True); wait()
+        child = sim.start_agent(session, root); wait()
+        sim.finish_agent(session, child); wait()
+        sim.finish_agent(session, root); wait()
         sim.finish_session(session)
         print("RETURN TO AMBIENT IDLE: operational entities are fading", file=sim.summary, flush=True)
         return

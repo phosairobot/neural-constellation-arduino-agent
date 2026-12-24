@@ -30,6 +30,7 @@ uint8_t choosePaletteIndex(uint8_t preferred, uint8_t nodeIndex) {
 
 void ConstellationEngine::begin(uint32_t seed) {
   graph_.reset();
+  lastSemanticColor_ = {};
   physics_.reset();
   for (uint8_t i = 0; i < visual_config::kMaxParticles; ++i) particles_[i] = TravelingParticle{};
   for (uint8_t i = 0; i < visual_config::kMaximumSemanticEffects; ++i) effects_[i] = SemanticEffect{};
@@ -121,7 +122,12 @@ void ConstellationEngine::begin(uint32_t seed) {
   graph_.addConnection(initialIds[2], initialIds[7], 0.40f, randomUnit() * 2.0f * kPi);
   graph_.addConnection(initialIds[7], initialIds[12], 0.36f, randomUnit() * 2.0f * kPi);
 
-  particleCount_ = 0;
+  particleCount_ = visual_config::kInitialParticles;
+  for (uint8_t i = 0; i < particleCount_; ++i) {
+    const Connection& edge = graph_.connections()[i * 2];
+    particles_[i] = {edge.id, i / float(particleCount_), visual_config::kParticleSpeed,
+                     visual_config::ambientColor(i), true, false};
+  }
 }
 
 void ConstellationEngine::update(float elapsedSeconds) {
@@ -271,6 +277,7 @@ bool ConstellationEngine::triggerSemanticEffect(NodeId node, visual_config::RGB 
     if (!effects_[i].active) { selected = i; oldest = -1.0f; break; }
     if (effects_[i].ageSeconds > oldest) { oldest = effects_[i].ageSeconds; selected = i; }
   }
+  lastSemanticColor_ = color;
   effects_[selected] = {node, color, intensity > 1.0f ? 1.0f : intensity,
                         0.0f, durationSeconds, true};
   return true;

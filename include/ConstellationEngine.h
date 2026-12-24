@@ -32,6 +32,7 @@ public:
   uint8_t activeConnectionCount(NodeLayer layer) const { return graph_.activeConnectionCount(layer); }
   uint8_t activeParticleCount() const;
   uint8_t activeSemanticEffectCount() const;
+  visual_config::RGB lastSemanticColor() const { return lastSemanticColor_; }
   const SemanticEffect* semanticEffects() const { return effects_; }
   bool emitOperationalParticle(ConnectionId connection, visual_config::RGB color);
   bool triggerSemanticEffect(NodeId node, visual_config::RGB color, float intensity,
@@ -39,6 +40,7 @@ public:
   uint32_t demoGraphOperations() const { return demoGraphOperations_; }
 
 private:
+  visual_config::RGB lastSemanticColor_{};
   void fixedUpdate();
   void scheduleDemoGraphChange();
   uint32_t random32();

@@ -1,5 +1,8 @@
 # Neural Constellation roadmap
 
+> 2026-12-24: Owner physical visual review of `23366d7` FAILED. M05 remains open. Regression recovery restores ambient packets/visibility, persistent entity links, category colors and transient effects while preserving dual layers. See [recovery evidence and event matrix](VISUAL_REGRESSION_RECOVERY.md). Corrected firmware still requires owner physical validation; do not start M06.
+
+
 Milestones are ordered and gated. A later milestone must not start automatically when an earlier milestone finishes. Record implementation, compilation and physical validation separately.
 
 The repository's initial local Git baseline captures the current LCD foundation and implemented M02 visual engine. Version-control setup does not change milestone or validation status.
@@ -57,7 +60,7 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Implementation status:** COMPLETED; physical serial validation pending.
 - **Compilation status:** VERIFIED for DEMO, SERIAL, temporary SERIAL debug, and display diagnostics (sizes recorded in `PROJECT_STATE.md`).
 - **Automated validation status:** Native serial parser, M04 EventEngine and graph/physics tests passed; Python mocked-serial simulator tests pass for ID freshness, lifecycle/hierarchy, scenarios, random seed, duplicate resend and maximum message length; regression confirms accepted session and tool starts add graph nodes.
-- **Hardware validation status:** NOT PHYSICALLY VALIDATED. No serial firmware upload or host-to-board test was performed.
+- **Hardware validation status:** FAILED owner visual review of `23366d7`. Recovery implemented; owner retest pending.
 
 ## M06 - Python Event Collector
 

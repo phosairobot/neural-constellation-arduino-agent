@@ -101,6 +101,10 @@ class EventSimulatorTests(unittest.TestCase):
                 sim, wire = self.make_sim()
                 with patch.object(simulator.time, "sleep", return_value=None):
                     simulator.run_scenario(sim, scenario, 0, 0)
+                if scenario == "visual-validation":
+                    events = [json.loads(payload) for payload in wire.payloads]
+                    self.assertEqual({e["event"] for e in events}, simulator.EVENTS)
+                    self.assertEqual({e["tool"] for e in events if "tool" in e}, simulator.TOOLS)
                 self.assertGreater(len(wire.payloads), 4)
                 self.assertFalse(sim.active_sessions())
                 self.assertFalse(sim.active_tools())

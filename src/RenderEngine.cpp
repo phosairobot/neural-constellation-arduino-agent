@@ -1,5 +1,6 @@
 #include "RenderEngine.h"
 #include "EventSourceConfig.h"
+#include "VisualRenderData.h"
 
 #include <Arduino.h>
 #include <math.h>
@@ -25,13 +26,7 @@ constexpr uint32_t kFullFrameBytes = kCanvasWidth * kCanvasHeight * 2;
 constexpr uint32_t kHeapReserveAfterSprite = 48 * 1024;
 
 uint16_t scaledColor(visual_config::RGB color, float brightness) {
-  if (brightness < 0.0f) brightness = 0.0f;
-  if (brightness > 1.0f) brightness = 1.0f;
-  brightness *= visual_config::kGlobalVisualBrightness;
-  if (brightness > 1.0f) brightness = 1.0f;
-  return lgfx::color565(static_cast<uint8_t>(color.r * brightness),
-                        static_cast<uint8_t>(color.g * brightness),
-                        static_cast<uint8_t>(color.b * brightness));
+  return visual_render::rgb565(color, brightness);
 }
 
 visual_config::RGB saturatedColor(visual_config::RGB color,
@@ -219,7 +214,7 @@ void RenderEngine::drawSerialDebugOverlay() {
   const EventEngineStats& e = eventEngine_.stats();
   const char* mode = NC_EVENT_SOURCE_MODE == 1 ? "SERIAL" : "DEMO";
   const uint32_t rejected = p.invalidEvents + p.unsupportedVersions + p.oversizedMessages;
-  char lines[12][64];
+  char lines[16][64];
   snprintf(lines[0], sizeof(lines[0]), "NC SERIAL DEBUG | %s", mode);
   snprintf(lines[1], sizeof(lines[1]), "RX bytes: %lu", static_cast<unsigned long>(p.receivedBytes));
   snprintf(lines[2], sizeof(lines[2]), "JSON lines: %lu", static_cast<unsigned long>(p.receivedLines));
@@ -235,7 +230,19 @@ void RenderEngine::drawSerialDebugOverlay() {
            static_cast<unsigned>(constellation_.activeNodeCount(NodeLayer::OPERATIONAL)));
   display_.setTextColor(lgfx::color565(150, 235, 255), kBlack);
   display_.setTextDatum(top_left);
-  for (uint8_t i = 0; i < 11; ++i) display_.drawString(lines[i], 4, 4 + i * 18);
+  snprintf(lines[11], sizeof(lines[11]), "Links A/O: %u/%u Sprite:%u", constellation_.activeConnectionCount(NodeLayer::AMBIENT), constellation_.activeConnectionCount(NodeLayer::OPERATIONAL), stats_.spriteEnabled);
+  unsigned ambientParticles = 0, operationalParticles = 0;
+  for (uint8_t i=0; i<constellation_.particleCount(); ++i) {
+    const auto& particle = constellation_.particles()[i];
+    const auto* edge = constellation_.graph().findConnection(particle.connectionId);
+    if (particle.active && edge) { if (edge->layer == NodeLayer::AMBIENT) ++ambientParticles; else ++operationalParticles; }
+  }
+  snprintf(lines[12], sizeof(lines[12]), "Particles A/O:%u/%u Cap:%lu LastOK:%u", ambientParticles, operationalParticles, (unsigned long)e.capacityDrops, (unsigned)e.lastAccepted);
+  snprintf(lines[13], sizeof(lines[13]), "Types %lu %lu %lu %lu %lu", (unsigned long)e.acceptedByType[0], (unsigned long)e.acceptedByType[1], (unsigned long)e.acceptedByType[2], (unsigned long)e.acceptedByType[3], (unsigned long)e.acceptedByType[4]);
+  snprintf(lines[14], sizeof(lines[14]), "Types %lu %lu %lu %lu", (unsigned long)e.acceptedByType[5], (unsigned long)e.acceptedByType[6], (unsigned long)e.acceptedByType[7], (unsigned long)e.acceptedByType[8]);
+  const auto lastColor = constellation_.lastSemanticColor();
+  snprintf(lines[15], sizeof(lines[15]), "Last effect RGB:%u,%u,%u", lastColor.r, lastColor.g, lastColor.b);
+  for (uint8_t i = 0; i < 16; ++i) display_.drawString(lines[i], 4, 2 + i * 14);
 }
 
 void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
@@ -243,9 +250,9 @@ void RenderEngine::drawArtOn(lgfx::LovyanGFX& canvas, float fade) {
   drawDecorativeFieldStars(canvas, fade);
   drawConnections(canvas, NodeLayer::AMBIENT, fade);
   drawLayerNodes(canvas, NodeLayer::AMBIENT, fade);
+  drawLayerNodes(canvas, NodeLayer::OPERATIONAL, fade);
   drawConnections(canvas, NodeLayer::OPERATIONAL, fade);
   drawOperationalParticles(canvas, fade);
-  drawLayerNodes(canvas, NodeLayer::OPERATIONAL, fade);
   drawSemanticEffects(canvas, fade);
 }
 
@@ -272,10 +279,7 @@ void RenderEngine::drawConnections(lgfx::LovyanGFX& canvas, NodeLayer layer, flo
     const float saturation = layer == NodeLayer::AMBIENT ? visual_config::kAmbientSaturation
                                                          : visual_config::kOperationalSaturation;
     const auto color = saturatedColor(from->color, saturation);
-    const float endpointOpacity = from->opacity < to->opacity ? from->opacity : to->opacity;
-    const float layerBrightness = layer == NodeLayer::AMBIENT
-        ? visual_config::kAmbientConnectionOpacity : visual_config::kOperationalConnectionBrightness;
-    const float brightness = edge.energy * edge.opacity * layerBrightness * fade * endpointOpacity;
+    const float brightness = visual_render::connectionBrightness(edge, *from, *to, fade);
     canvas.drawLine(static_cast<int32_t>(from->position.x), static_cast<int32_t>(from->position.y),
                     static_cast<int32_t>(to->position.x), static_cast<int32_t>(to->position.y),
                     scaledColor(color, brightness));
@@ -287,15 +291,15 @@ void RenderEngine::drawOperationalParticles(lgfx::LovyanGFX& canvas, float fade)
   const GraphEngine& graph = constellation_.graph();
   for (uint8_t i = 0; i < constellation_.particleCount(); ++i) {
     const TravelingParticle& particle = particles[i];
-    if (!particle.active || !particle.oneShot) continue;
-    const Connection* edge = graph.findConnection(particle.connectionId);
-    if (edge == nullptr || edge->layer != NodeLayer::OPERATIONAL) continue;
+    if (!particle.active) continue;
+    const Connection* edge = visual_render::particleEdge(graph, particle);
+    if (edge == nullptr) continue;
     const StarNode* from = graph.findNode(edge->sourceNodeId);
     const StarNode* to = graph.findNode(edge->destinationNodeId);
     if (from == nullptr || to == nullptr) continue;
     const int32_t x = static_cast<int32_t>(from->position.x + (to->position.x - from->position.x) * particle.progress);
     const int32_t y = static_cast<int32_t>(from->position.y + (to->position.y - from->position.y) * particle.progress);
-    const float particleFade = fade * visual_config::kOperationalBrightness * edge->opacity *
+    const float particleFade = fade * (edge->layer == NodeLayer::AMBIENT ? 0.55f : visual_config::kOperationalBrightness) * edge->opacity *
                                (from->opacity < to->opacity ? from->opacity : to->opacity);
     drawLuminousStar(canvas, x, y, particle.color, 1.0f,
                      1, 3, visual_config::kParticleGlow,

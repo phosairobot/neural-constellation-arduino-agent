@@ -187,3 +187,11 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - **Automated validation:** Python simulator suite passed (7 tests). Native EventEngine, graph/physics and serial protocol suites passed, including layer isolation and fade checks. PlatformIO DEMO, SERIAL, SERIAL-debug and display-diagnostic builds all succeeded: 72,508 / 531,675; 72,508 / 538,223; 72,508 / 538,799; and 72,508 / 523,039 bytes of static RAM / flash, respectively.
 - **Hardware validation:** No firmware upload or physical review was performed. Ambient/foreground contrast, effect legibility, frame cadence and physical fade quality remain pending owner review.
 - **Next action:** Owner should review the SERIAL-debug firmware with the `visual-validation` scenario documented in `docs/VISUAL_ENGINE.md`. Do not start M06.
+
+### 2026-12-24 - M05 - Failed physical review and regression recovery
+
+- Owner reports `23366d7` failed physical visual validation: ambient, links, packets and semantic effects were not recognizable. M05 remains open.
+- Compared approved M02 `2f7f4ed`, pre-layer `8f1211d` and dual-layer implementation. Restored ambient packets, RGB565-visible ambient tuning, event-lifetime edges with wider placement and visible render ordering, expected category colors and independent transient effects. Kept bounded graph/layer separation, LCD settings, glow algorithm and sprite checks.
+- Expanded native coverage of real graph endpoints, shared render brightness/RGB565 helpers, category hues, subagent and lifecycle effects; expanded four-second simulator sequence and temporary diagnostics. See VISUAL_REGRESSION_RECOVERY.md for per-problem causes, event matrix and retest.
+- No firmware upload. No corrected appearance is claimed physically validated. Next task: owner manual SERIAL-debug transport/effect review, then SERIAL artwork review. Do not start M06.
+- Final validation: all three native suites and seven Python tests PASS. All four PlatformIO builds PASS: DEMO 72,556 / 532,099; SERIAL 72,556 / 538,635; SERIAL-debug 72,556 / 539,671; display diagnostic 72,556 / 523,243 bytes static RAM / flash. `git diff --check` passed. Tests cover shared graph-to-render data helpers, not full raster output or physical perception.

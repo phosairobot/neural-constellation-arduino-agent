@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> 2026-12-24: Owner physical visual review of `23366d7` FAILED. M05 remains open. Regression recovery restores ambient packets/visibility, persistent entity links, category colors and transient effects while preserving dual layers. See [recovery evidence and event matrix](VISUAL_REGRESSION_RECOVERY.md). Corrected firmware still requires owner physical validation; do not start M06.
+
+
 This is the primary handoff document for future Codex sessions and coding agents. Update it after each task.
 
 ## Project objective
@@ -8,7 +11,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M04/M05 dual-layer visual architecture: IMPLEMENTED; awaiting owner physical validation**
+**M04/M05 dual-layer visual architecture: OWNER PHYSICAL REVIEW FAILED; regression recovery awaiting retest**
 
 - M02: **COMPLETED**; owner-approved physical baseline preserved.
 - M03 implementation: **COMPLETED** with bounded graph lifecycle and independent 30 Hz physics stepping.
@@ -33,7 +36,7 @@ M03 implementation baseline `24134d2` is preserved unchanged; this owner-validat
 - The active `NEURAL_ENERGY` palette uses saturated RGB565-aware halos, a limited white tint on the small core, and one warm accent per nine scene nodes. `COSMIC` and `DEEP_SPACE` presets are also configurable.
 - `GraphEngine` owns one fixed-capacity store partitioned into 32 ambient and 40 operational node slots, plus 24 ambient and 46 operational connection slots. Node/link IDs are globally unique across both layers; cross-layer links and parent relationships are rejected.
 - `PhysicsEngine` applies bounded spring, repulsion, cluster, damping, energy and boundary forces at a 30 Hz fixed timestep. Cross-layer repulsion and cluster forces are skipped; ambient motion uses a lower speed scale. `ConstellationEngine` caps catch-up at four steps and schedules sparse ambient graph changes.
-- Traveling particles are one-shot operational events referencing stable connection IDs. Eight bounded semantic pulse effects add violet prompt pulses, completion highlights and saturated red error effects.
+- Traveling particles include eight ambient loops and operational one-shot events referencing stable connection IDs. Eight bounded semantic pulse effects add violet prompt pulses, white completion highlights and saturated red error effects.
 - `EventEngine` accepts typed session/prompt/agent/tool lifecycle events, including nested parent IDs and tool categories. It keeps fixed capacities (4/12/16) and a 32-event duplicate window, correlates internal IDs, and creates only operational nodes/effects. Session starts create bright primary stars; agents and semantic tool nodes become foreground children.
 - `SerialProtocol` receives JSON Lines over the board's CDC-backed `Serial`, validates v1, and maps exact provider/session/agent/tool strings into fixed internal-ID tables before calling EventEngine. It reads no more than 64 bytes per loop; DEMO and SERIAL are separate builds.
 - `tools/event_simulator.py` is a development-only single-port v1 event sender with manual, randomized and predefined scenarios, including `visual-validation` for ambient idle, event activity and return to ambient. It tracks valid lifecycle references, obeys firmware capacities, uses fresh IDs per invocation and explicitly reports that USB writes are not firmware acknowledgements.
@@ -127,3 +130,16 @@ The next task is owner physical review of ambient/foreground contrast using the 
 ## Repository and history inspection
 
 The initial local Git baseline was established with the LCD and M02 constellation source, build configuration, project memory and ignore rules. Existing `origin` configuration was already present and was not changed; nothing was pushed. Generated PlatformIO artifacts and machine-specific IDE files are excluded. There was no usable prior commit history: the current `main` branch had no commits and its `origin/main` reference was gone. M03's host test source is `test/native/test_graph_physics.cpp`; no on-device test framework is configured.
+
+## Recovery build and test results
+
+All three native suites passed (EventEngine, graph/physics including ten simulated minutes, SerialProtocol). All seven Python simulator tests passed, including full supported event/category coverage in the review scenario. Native checks exercise the shared RGB565 conversion and connection/particle data used by the renderer; no panel screenshot or physical perception is tested.
+
+| Environment | Static RAM | Flash |
+|---|---:|---:|
+| DEMO | 72,556 | 532,099 |
+| SERIAL | 72,556 | 538,635 |
+| SERIAL-debug | 72,556 | 539,671 |
+| Display diagnostic | 72,556 | 523,243 |
+
+All four PlatformIO builds succeeded on the final source. Optional RGB565 sprite storage remains 153,600 runtime bytes behind the existing reserve/allocation checks. No upload occurred.

@@ -1,5 +1,8 @@
 # Architecture decisions
 
+> 2026-12-24: Owner physical visual review of `23366d7` FAILED. M05 remains open. Regression recovery restores ambient packets/visibility, persistent entity links, category colors and transient effects while preserving dual layers. See [recovery evidence and event matrix](VISUAL_REGRESSION_RECOVERY.md). Corrected firmware still requires owner physical validation; do not start M06.
+
+
 Lightweight decision records. A future design decision marked **Accepted (planned)** is an agreed direction, not evidence that the component is implemented.
 
 ## ADR-001: Arduino Nano ESP32 as current hardware target
@@ -145,3 +148,9 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Decision:** Keep one `GraphEngine` with explicit ambient/operational layer tags and dedicated fixed node/link slot partitions. Maintain globally unique graph IDs, reject cross-layer parents and links, and restrict repulsion/cluster physics to same-layer nodes. EventEngine creates only operational entities; DEMO synthetic events use that same path while SERIAL starts operationally empty.
 - **Rationale:** Layer tags and partitions provide graph identity and capacity isolation while retaining a shared bounded solver and renderer. Draw the ambient artwork first and operational activity afterward.
 - **Consequences:** Defaults reserve 32 ambient nodes/24 ambient links and 40 operational nodes/46 operational links; the operational node reserve covers 32 live EventEngine entities plus eight fading nodes. Palette, brightness, radius, motion, effects and fade values remain tunable in `VisualConfig.h`. Physical contrast, timing and sprite-path behavior still require owner review.
+
+## ADR-019: Recover visibility without merging graph layers
+
+- **Status:** Implemented; physical validation pending following failed review of `23366d7`.
+- **Decision:** Preserve layer partitions and the approved radial algorithm. Use saturated ambient input with one explicit layer brightness, restore eight ambient particle loops within the shared twenty slots, and retain operational edges until entity removal. Render operational links/packets after node halos; separate persistent entity hue from semantic effect color.
+- **Consequences:** Twelve simultaneous operational packets fit beside ambient loops; excess emissions may drop. Diagnostic overlay is temporary and can obscure art. Shared RGB565/link helpers permit native graph-to-render data regression checks; owner retesting remains required.

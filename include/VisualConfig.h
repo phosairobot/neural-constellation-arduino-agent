@@ -23,7 +23,7 @@ constexpr uint8_t kDecorativeFieldStarCount = 36;
 constexpr uint8_t kInitialConnections = kAmbientInitialConnectionCount;
 constexpr uint8_t kAmbientConnectionCapacity = 24;
 constexpr uint8_t kOperationalConnectionCapacity = kMaxConnections - kAmbientConnectionCapacity;
-constexpr uint8_t kInitialParticles = 0; // Traveling particles are emitted by operational events.
+constexpr uint8_t kInitialParticles = 8; // Ambient loops reserve eight of the shared twenty slots.
 constexpr uint8_t kMaximumSemanticEffects = 8;
 constexpr uint16_t kBackground = 0x0000;
 constexpr uint16_t kTargetFrameMs = 40;
@@ -34,17 +34,17 @@ constexpr float kParticleSpeed = 0.105f;      // normalized edge progress/second
 constexpr uint32_t kRandomSeed = 0x4E435354UL;
 
 // Ambient and operational visual layers use separate graph slot partitions.
-constexpr float kAmbientBrightness = 0.22f;
-constexpr float kAmbientSaturation = 0.42f;
+constexpr float kAmbientBrightness = 0.42f;
+constexpr float kAmbientSaturation = 1.0f;
 constexpr float kAmbientStarRadius = 1.0f;
-constexpr float kAmbientGlowIntensity = 0.20f;
-constexpr uint8_t kAmbientGlowRadius = 4;
-constexpr float kAmbientCoreBrightness = 0.48f;
+constexpr float kAmbientGlowIntensity = 0.95f;
+constexpr uint8_t kAmbientGlowRadius = 9;
+constexpr float kAmbientCoreBrightness = 1.0f;
 constexpr float kAmbientMotionSpeed = 0.30f;
-constexpr float kAmbientConnectionOpacity = 0.16f;
+constexpr float kAmbientConnectionOpacity = 0.52f;
 constexpr float kAmbientPulseIntensity = 0.07f;
 
-constexpr float kOperationalBrightness = 0.98f;
+constexpr float kOperationalBrightness = 1.0f;
 constexpr float kOperationalSaturation = 1.24f;
 constexpr uint8_t kSessionCoreRadius = 4;
 constexpr uint8_t kAgentCoreRadius = 3;
@@ -62,7 +62,7 @@ constexpr float kSessionFadeDurationSeconds = 2.40f;
 constexpr float kAgentFadeDurationSeconds = 1.70f;
 constexpr float kToolFadeDurationSeconds = 1.35f;
 constexpr float kEventPulseIntensity = 0.78f;
-constexpr float kEventEffectDurationSeconds = 0.90f;
+constexpr float kEventEffectDurationSeconds = 2.8f;
 constexpr float kErrorEffectDurationSeconds = 1.35f;
 
 // Render profile tuned for the 320 x 240 RGB565 ILI9341 panel.
@@ -115,6 +115,6 @@ inline RGB paletteColor(uint8_t index) {
   return kActivePalette.colors[index % kPaletteSize];
 }
 inline RGB ambientColor(uint8_t index) {
-  return kAmbientPalette.colors[index % kPaletteSize];
+  return paletteColor(index);
 }
 }
