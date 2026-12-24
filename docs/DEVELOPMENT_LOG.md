@@ -225,3 +225,7 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - Documentation: COLLECTOR.md covers installation, commands, module architecture, metadata, queue policies, ambiguous delivery, reset/reconnect and physical review. All required project memory updated.
 - Physical collector→USB→LCD and reset/reconnect review remain pending. No firmware upload, no M07. Next task: owner end-to-end collector scenario using approved SERIAL firmware and fresh session lifecycles after reset.
 - Final automated results:25 Python tests PASS, no skips; three existing native suites PASS; actual firmware parser45/45 accepted collector scenario lines, zero invalid/rejected. CLI help/dry-run and whitespace checks PASS. Approved src/include/platformio.ini diff from abda943 is empty. Socket tests required sandbox permission for localhost binding; serial remained mocked.
+
+### 2026-12-24 - M06 owner end-to-end approval
+
+- Owner physically confirmed collector→USB→LCD. M06 completed; preserve implementation `01a4735` and visual baseline `abda943`. Documentation-only approval commit; no new tests/upload. Throughput, reconnect stress, quantitative runtime performance and sprite metrics remain unverified. M07 expressly authorized; no M08.

@@ -1,5 +1,8 @@
 # Neural Constellation roadmap
 
+> Owner M06 approval (2026-12-24): collector→USB→LCD physically confirmed. M06 COMPLETED, implementation baseline `01a4735`; visual baseline `abda943`. Earlier pending notes are historical. Throughput, reconnect stress, MCU/runtime performance and sprite metrics remain unmeasured. M07 explicitly authorized; M08 not authorized.
+
+
 > M06 host collector IMPLEMENTED (2026-12-24); automated validation recorded below and in [COLLECTOR.md](COLLECTOR.md). M04/M05 remain owner-approved at `abda943`. Host→physical USB→LCD collector validation is pending; M07 is not authorized. Firmware/visual sources are unchanged.
 
 
@@ -80,10 +83,10 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Dependencies:** M04/M05 physically approved at `abda943`; explicit owner authorization granted.
 - **Deliverables:** Modular config, bounded concurrent localhost JSONL receiver, strict allowlist/types/IDs/UTF-8 sizing, collector-local sequence and fresh event IDs when missing, bounded age-limited FIFO with loss policies, sole-owner pyserial transport/partial writes/reconnect, safe shutdown, short-timeout generic forwarder, port/CLI/logging commands, optional simulator TCP and synthetic scenarios.
 - **Acceptance criteria:** Fragmented/concurrent/malformed input stays bounded; sensitive unknown metadata is rejected without logging contents; identifiers preserve correlation; encoded output fits M05; queue overflow/age/reconnect and partial writes are tested; real provider hooks remain absent; installation and ambiguous delivery are documented.
-- **Implementation status:** IMPLEMENTED.
+- **Implementation status:** COMPLETED; owner end-to-end approved.
 - **Compilation status:** Host Python software; approved embedded sources/config remain unchanged.
 - **Automated validation status:** PASS: complete Python suite and existing three native firmware suites; actual M05 parser accepts45/45 collector-normalized visual/galaxy scenario lines with zero invalid/rejected events.
-- **Hardware validation status:** PENDING owner collector→USB→LCD and reconnect review. M04/M05 visual approval remains intact.
+- **Hardware validation status:** OWNER CONFIRMED collector→USB→LCD. Reconnect stress/throughput remain unverified.
 
 ## M07 - Claude Code Integration
 

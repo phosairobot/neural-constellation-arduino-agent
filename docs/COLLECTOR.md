@@ -1,5 +1,8 @@
 # M06 local event collector
 
+> Owner M06 approval (2026-12-24): collector→USB→LCD physically confirmed. M06 COMPLETED, implementation baseline `01a4735`; visual baseline `abda943`. Earlier pending notes are historical. Throughput, reconnect stress, MCU/runtime performance and sprite metrics remain unmeasured. M07 explicitly authorized; M08 not authorized.
+
+
 M04/M05 firmware and visual behavior at `abda943` are owner approved. M06 adds host software only. The collector→physical USB→LCD path still requires its own owner end-to-end review. No firmware upload or real provider hooks are configured here; M07 is not started.
 
 ## Installation and ownership
