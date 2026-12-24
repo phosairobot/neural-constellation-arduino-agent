@@ -38,3 +38,7 @@ Run `python3 -m unittest discover -s test/python -v` from the repository root. T
 ## M07 adapter tests
 
 The full Python discovery command also runs sanitized Claude hook fixtures and temporary-only settings installation/removal, privacy/correlation/resume/duplicate/lock/capacity tests and silent collector-unavailability checks. Native compatibility adds13 adapter events to the45 collector scenario lines; actual SerialProtocol.cpp accepts all58. No active Claude settings, real provider tasks or USB port are accessed.
+
+## Hook installation utility tests
+
+The full Python suite also exercises install-hooks.sh and its M07-backed front end with temporary HOME/configuration directories, confirmation and cancellation, private backups/failure cleanup, repeated installs, selective removal, global/project precedence, legacy hooks, custom config locations, worktrees, script/interpreter symlinks, relative paths and spaces. No active owner settings are changed.

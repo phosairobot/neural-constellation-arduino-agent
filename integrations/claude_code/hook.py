@@ -47,6 +47,9 @@ def main():
         parser.add_argument("--state-dir", required=True)
         parser.add_argument("--host", default="127.0.0.1")
         parser.add_argument("--port", type=int, default=8765)
+        parser.add_argument("--scope",choices=("project","global"))
+        parser.add_argument("--settings-path")
+        parser.add_argument("--global-settings")
         args = parser.parse_args()
         # Provider input can contain sensitive content; keep it ephemeral, bounded and never log it.
         deadline = time.monotonic() + 0.15
@@ -61,7 +64,12 @@ def main():
             raw.extend(chunk)
         if len(raw) > 1048576:
             return 0
-        run(args.state_dir, json.loads(raw), host=args.host, port=args.port)
+        payload=json.loads(raw)
+        if args.scope:
+            from integrations.claude_code.scope import permitted
+            if not permitted(args.scope,args.settings_path,args.global_settings,payload):
+                return 0
+        run(args.state_dir, payload, host=args.host, port=args.port)
     except BaseException:
         pass
     return 0

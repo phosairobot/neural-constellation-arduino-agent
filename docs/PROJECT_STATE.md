@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> M07 installer convenience update: executable install-hooks.sh reuses the M07 editor, previews/confirms changes, creates private backups, reports status, and guards project/global overlap. Tests use temporary configurations only; no active owner configuration or firmware changed. M07 physical validation remains pending; M08 not started. See README.md and CLAUDE_CODE_INTEGRATION.md.
+
+
 > M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
 
 
@@ -190,3 +193,9 @@ The complete Python suite passes25 tests (including the existing seven simulator
 Complete Python suite:35 tests PASS, no skips. All three existing native suites PASS. Native contract coverage now includes45 collector scenario lines plus13 Claude-adapter fixture events, with all58 accepted by the actual M05 parser and no invalid/EventEngine rejections. Fixtures are sanitized; this is not a real Claude hook session or hardware validation. Settings --apply tests used temporary directories only. CLI help, silent unavailable-collector behavior, configuration preview/idempotence/removal, lock/capacity policies and whitespace checks passed.
 
 Approved firmware/configuration remains unchanged (`git diff abda943 -- src include platformio.ini` is empty). Collector baseline01a4735 remains preserved; only an additive ordered batch forwarder was needed, with its original single-event API untouched. No upload or active hook installation. M07 physical approval is pending; M08 is not started.
+
+## Hook utility validation results
+
+Complete Python suite:45 tests PASS, no skips. This includes the existing collector/adapter tests and actual M05 parser compatibility (58 accepted fixture/scenario events), plus temporary-only installer tests for confirmation, exact-byte private backups, idempotence, backup failure preservation/cleanup, removal, scope overlap/legacy handling, stale callbacks, custom configuration directories, relative/space/symlink paths, Python resolution and git worktree locations. `bash -n install-hooks.sh` and `git diff --check` pass.
+
+No active owner configuration was changed. No approved firmware/config diff from abda943, no upload, no M08. Next task remains owner preview/confirmed hook installation and real M07 Claude→LCD validation; quantitative performance and reconnect stress remain unverified.

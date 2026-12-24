@@ -2,6 +2,22 @@
 
 M06 is owner-approved end to end at `01a4735`; visual/firmware baseline is `abda943`. M07 implementation and sanitized automated validation do not establish real Claude→collector→USB→LCD approval. No active Claude settings have been changed and no firmware uploaded. M08 is not started.
 
+## Simple installer (recommended)
+
+Use the root `install-hooks.sh` menu or the exact commands in [README.md](../README.md#claude-code-hooks). It calls this existing M07 editor; merge/removal is not reimplemented. `--project PATH`, `--global`, `--dry-run`, `--uninstall` and `--status` are supported. Mutating actions always preview and request confirmation; there is deliberately no --yes bypass. Without interactive stdin, use --dry-run/status or explicitly supply a confirmation yourself. Normal cancellation writes nothing.
+
+The editor now backs up the previous bytes before atomic replacement, mode0600 with a unique UTC filename, even when called through the low-level interface. A new file has an empty-object backup. Idempotent edits create no new backups. JSON/type/symlink errors fail without replacing configuration. A multi-file project uninstall previews/confirms both local/shared files and backs up each changed file; it is not an all-or-nothing transaction across files. Inspect status and retry if a later file fails. Never commit backups containing unrelated private settings.
+
+Scope policy is implemented by our callbacks, not assumed from Claude's list merging: updated project-local hooks win over global hooks in that project. Shared/local marked hooks are both visible in status; installing local hooks while shared hooks remain is refused, with an explicit project uninstall/migration path that preserves unrelated entries. The global callback detects an existing legacy project hook and skips itself. A guarded project callback defers to legacy global hooks that cannot suppress themselves; update --global to switch to normal project precedence. Legacy duplicate installs in multiple old unguarded scopes must be explicitly cleaned up/upgraded; status reports them, and this utility does not silently edit another scope. Arbitrary external/manual configurations cannot be certified automatically.
+
+Generated commands contain scope and settings paths. The hook reads `cwd` solely for bounded configuration discovery (ancestor settings, plus a git worktree lookup with a50ms timeout); it never forwards, logs or persists that path. The default user settings path is excluded from project candidates, including when CLAUDE_CONFIG_DIR selects a different user directory. Without a discoverable cwd, a configured global scope is the sole fallback; project-only callbacks still work. Missing own marked entries suppress stale callbacks after uninstall. Malformed scope configuration fails open by dropping telemetry, never blocking Claude.
+
+All new script installs share the current user's private adapter state directory `~/.local/state/neural-constellation-claude`. This preserves correlation when the winning scope changes; session IDs still separate projects/Claude processes. Existing legacy state remains untouched. Stop/restart the affected Claude sessions after configuration changes to avoid cached legacy handlers, and test the actual LCD path before declaring M07 physically validated.
+
+For project selection, relative paths are based on the directory from which the shell script was called, not the Neural Constellation repository. In a git repository it resolves the root, using the main checkout's local settings location for worktrees. Status prints the resolved settings paths; check them before confirming. The executable/script paths remain absolute, including through script symlinks and spaces. NC_PYTHON is an optional interpreter-selection configuration, never activity metadata.
+
+Official configuration scopes were rechecked against [Claude settings documentation](https://code.claude.com/docs/en/settings). Project local is `.claude/settings.local.json`; shared project is `.claude/settings.json`; user scope is `~/.claude/settings.json` (or CLAUDE_CONFIG_DIR). The old low-level examples below are retained for advanced use; do not install unguarded hooks into overlapping scopes. Prefer the wrapper for new installations.
+
 ## Verified sources and version
 
 Research date:2026-12-24. Installed CLI: `/Users/francescoazzola/.local/bin/claude`, version2.1.353. The implementation targets that version's documented schema; earlier versions are not certified. Recheck after upgrades.
@@ -126,3 +142,9 @@ If nothing appears: first verify collector scenario TCP behavior, installed abso
 Complete Python suite:35 tests PASS, no skips. All three existing native suites PASS. Native contract coverage now includes45 collector scenario lines plus13 Claude-adapter fixture events, with all58 accepted by the actual M05 parser and no invalid/EventEngine rejections. Fixtures are sanitized; this is not a real Claude hook session or hardware validation. Settings --apply tests used temporary directories only. CLI help, silent unavailable-collector behavior, configuration preview/idempotence/removal, lock/capacity policies and whitespace checks passed.
 
 Approved firmware/configuration remains unchanged (`git diff abda943 -- src include platformio.ini` is empty). Collector baseline01a4735 remains preserved; only an additive ordered batch forwarder was needed, with its original single-event API untouched. No upload or active hook installation. M07 physical approval is pending; M08 is not started.
+
+## Hook utility validation results
+
+Complete Python suite:45 tests PASS, no skips. This includes the existing collector/adapter tests and actual M05 parser compatibility (58 accepted fixture/scenario events), plus temporary-only installer tests for confirmation, exact-byte private backups, idempotence, backup failure preservation/cleanup, removal, scope overlap/legacy handling, stale callbacks, custom configuration directories, relative/space/symlink paths, Python resolution and git worktree locations. `bash -n install-hooks.sh` and `git diff --check` pass.
+
+No active owner configuration was changed. No approved firmware/config diff from abda943, no upload, no M08. Next task remains owner preview/confirmed hook installation and real M07 Claude→LCD validation; quantitative performance and reconnect stress remain unverified.

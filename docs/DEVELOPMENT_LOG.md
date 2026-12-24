@@ -237,3 +237,11 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - Added sanitized fixtures, correlation/privacy/duplicate/resume/capacity/lock/configuration tests, ordered batch integration and actual C++ parser fixture compatibility. Existing native suites passed; complete Python results below.
 - No real Claude task or physical M07 validation occurred. No firmware upload. Next action: owner review/explicit project-local installation and manual disposable task per CLAUDE_CODE_INTEGRATION.md. Keep M07 physical pending; do not start M08.
 - Final results:35 Python tests PASS/no skips; existing three native suites PASS. Actual M05 parser accepts58/58 lines (45 collector scenarios +13 adapter fixture events), zero invalid/rejected. No active settings edits, real Claude task, physical M07 claim or firmware/configuration changes. M07 owner review remains pending.
+
+### 2026-12-24 - M07 - Thin hook installation utility
+
+- Added executable root menu/noninteractive wrapper, reliable invocation/repository/interpreter resolution, status and explicit confirmation. Reused the existing M07 configuration editor for all merges/removals; added private exact-byte backups there.
+- Added configuration-only scope guard to prevent duplicate forwarding in supported project/global combinations. Project precedence for updated hooks; legacy global safety precedence until upgrade. Shared/local migration requires explicit cleanup. State remains private and bounded; no raw provider data transmitted.
+- Added temporary-directory tests for backup/idempotence/confirmation, project/global precedence/removal, legacy hooks, custom config directories, paths with spaces, script symlinks and cwd-independent hook execution. Full validation results below.
+- No active owner settings edited, no firmware changes/upload, no M08. Next: owner preview/confirmed installation and actual M07 LCD review.
+- Final validation:45 Python tests PASS/no skips (including existing58-event actual M05 parser compatibility). Bash syntax/whitespace checks PASS. Backup failure leaves original configuration intact and removes temporary files. No active settings or firmware/configuration changes, no upload. M07 physical approval still pending.

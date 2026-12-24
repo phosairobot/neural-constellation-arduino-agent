@@ -47,3 +47,6 @@ id_ed25519
 # Private observational hook settings and bounded metadata state.
 /.claude/settings.local.json
 /.neural-constellation-state/
+
+# Private Claude settings backups created only after confirmation.
+*.nc-backup-*.json

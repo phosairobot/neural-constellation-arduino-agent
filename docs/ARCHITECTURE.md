@@ -120,3 +120,7 @@ The future Python collector is intended to be the single host serial-port owner.
 ## M07 observational hook path
 
 Official async command callbacks invoke integrations/claude_code/hook.py. The adapter extracts only correlation metadata and known tool names, maintains a bounded mode0600 opaque-ID state under a nonwaiting lock, and emits protocol-compatible batches via collector.forwarder.forward_batch. One TCP connection per batch preserves structural initialization ordering. The original forward(event) API and the collector/firmware behavior remain compatible. The hook never opens serial, prints model context, changes permissions or reads transcripts. Configuration tooling previews by default and touches active settings only through a manual --apply; tests use temporary settings only.
+
+## M07 thin installation utility
+
+Root install-hooks.sh resolves its own repository/interpreter and delegates to integrations/claude_code/setup.py, which only selects scopes/menu/status and invokes the existing M07 configuration editor for preview/apply/remove. Backups and all configuration merges live in that editor. scope.py provides configuration-only runtime precedence: project over global, with legacy safety handling and stale-callback suppression. Activity content remains excluded; cwd is read solely to locate applicable settings. No setup daemon, collector lifecycle management, permission changes or embedded modifications are introduced.

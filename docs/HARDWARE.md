@@ -105,3 +105,7 @@ The owner approved all M04/M05 event-driven visuals at `abda943`. M06 changes on
 ## M06 approval and M07 boundary
 
 Owner physically confirmed M06 collector→USB→LCD at01a4735. Throughput, reconnect stress, measured MCU/render performance and sprite/flicker metrics remain unverified. M07 changes host metadata tooling only. No upload or change to approved abda943 embedded sources/configuration; actual Claude→LCD validation remains pending the owner's explicit hook installation/review.
+
+## Hook installer convenience update
+
+Host-only shell/Python configuration utility and runtime scope guard. No firmware, LCD configuration or upload changes. Temporary settings tests establish configuration behavior, not physical Claude→LCD validation or measured runtime performance.
