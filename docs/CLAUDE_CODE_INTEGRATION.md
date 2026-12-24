@@ -26,18 +26,18 @@ Official references: [hook input/events and async execution](https://code.claude
 
 ## Adapter mapping (implementation policy)
 
-| Verified hook | Normalized operation |
-|---|---|
-| SessionStart | Ensure session_start and structural main agent_start |
-| UserPromptSubmit | Ensure current main agent; prompt_received |
-| PreToolUse | Ensure actor; tool_start |
-| PostToolUse | tool_complete for a previously observed matching start |
-| PostToolUseFailure | tool_error for a matching start |
-| SubagentStart | Connected agent_start branch |
-| SubagentStop | agent_complete for known branch |
-| Stop | agent_complete for known main turn; session remains open |
-| StopFailure | agent_error for the known main turn |
-| SessionEnd | Complete known agents, then session_complete |
+| Verified hook      | Normalized operation                                     |
+| ------------------ | -------------------------------------------------------- |
+| SessionStart       | Ensure session_start and structural main agent_start     |
+| UserPromptSubmit   | Ensure current main agent; prompt_received               |
+| PreToolUse         | Ensure actor; tool_start                                 |
+| PostToolUse        | tool_complete for a previously observed matching start   |
+| PostToolUseFailure | tool_error for a matching start                          |
+| SubagentStart      | Connected agent_start branch                             |
+| SubagentStop       | agent_complete for known branch                          |
+| Stop               | agent_complete for known main turn; session remains open |
+| StopFailure        | agent_error for the known main turn                      |
+| SessionEnd         | Complete known agents, then session_complete             |
 
 Provider is always `claude-code`. Starts created solely to satisfy the firmware hierarchy are structural initialization, not invented tool/model observations. Tools are never synthesized from a completion alone. The payload allowlist is hook_event_name, session_id, prompt_id, agent_id, tool_use_id, tool_name. Required: supported hook plus session_id; PreToolUse also requires tool_use_id/tool_name, SubagentStart requires agent_id. Terminal tool hooks need tool_use_id to resolve an existing record. Other official fields are deliberately ignored, including source/reason, agent_type, transcripts, model output and error text.
 
@@ -156,3 +156,4 @@ Owner authorized Codex M08 before M07 physical validation; the later M07 owner r
 ## Rapid-event corrective validation (current)
 
 Owner report (2026-12-24): the corrected integration at `5619be4` was physically tested and appears to work correctly. M07 is COMPLETED against its documented acceptance criteria. The report is positive physical validation of the corrected path; it does not establish untested stress or performance results.60 Python tests and three existing native suites pass. A timed actual-parser harness accepts349/349 mixed burst events; the interleaved provider regression remains71/71. Protecting the3s minimum can explicitly reject starts when all40 graph nodes are active/young: no capacity or graphic tuning was increased to mask that limit. Use EVENT_VISUAL_COVERAGE.md for every-event effect expectations, diagnostic commands, counters, build sizes and physical retest. The owner-reported test did exercise the real Claude integration and display path. The implementation task itself did not upload firmware.
+a
