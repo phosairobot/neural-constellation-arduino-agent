@@ -1,1 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 240" role="img" aria-labelledby="t d"><title id="t">Visual memory and fading</title><desc id="d">A completed constellation trail dims across three stages before disappearing into black.</desc><defs><radialGradient id="bright"><stop stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="dim"><stop stop-color="#6973b0" stop-opacity=".26"/><stop offset="1" stop-color="#6973b0" stop-opacity="0"/></radialGradient></defs><path fill="#000" d="M0 0h720v240H0z"/><g stroke="#a98bdd"><path d="M100 121 230 70 355 128 477 83 615 145"/></g><g fill="url(#bright)"><circle cx="100" cy="121" r="34"/><circle cx="230" cy="70" r="29"/></g><g fill="url(#dim)"><circle cx="355" cy="128" r="30"/><circle cx="477" cy="83" r="28"/><circle cx="615" cy="145" r="26"/></g><g fill="#fff"><circle cx="100" cy="121" r="4"/><circle cx="230" cy="70" r="3.5"/></g><g fill="#7a75a0"><circle cx="355" cy="128" r="3"/><circle cx="477" cy="83" r="2.4"/><circle cx="615" cy="145" r="1.7"/></g><text x="81" y="187" fill="#eee" font-family="Arial,sans-serif" font-size="12">JUST COMPLETE</text><text x="331" y="187" fill="#77758b" font-family="Arial,sans-serif" font-size="12">FADING MEMORY</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
+  <title id="t">Visual memory through four lifecycle stages</title>
+  <desc id="d">The same violet agent and connected blue, cyan and orange tool stars appear active, in a bright completion pulse, in retained memory and fading with their semantic hues preserved.</desc>
+  <defs>
+    <radialGradient id="v"><stop stop-color="#fff"/><stop offset=".2" stop-color="#e8ceff"/><stop offset=".5" stop-color="#b52bff"/><stop offset="1" stop-color="#b52bff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b"><stop stop-color="#fff"/><stop offset=".2" stop-color="#c9e8ff"/><stop offset=".5" stop-color="#007bff"/><stop offset="1" stop-color="#007bff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="c"><stop stop-color="#fff"/><stop offset=".2" stop-color="#caffff"/><stop offset=".5" stop-color="#00e5ff"/><stop offset="1" stop-color="#00e5ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="o"><stop stop-color="#fff"/><stop offset=".2" stop-color="#fff0cf"/><stop offset=".5" stop-color="#ffad32"/><stop offset="1" stop-color="#ffad32" stop-opacity="0"/></radialGradient>
+    <filter id="g"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <path fill="#000" d="M0 0h800v600H0z"/>
+  <g stroke="#363e61" stroke-width="2"><path d="M0 150h800M0 300h800M0 450h800"/></g>
+  <g font-family="Arial,sans-serif" font-size="29" font-weight="700" letter-spacing="1.2"><text x="38" y="88" fill="#d9c0ff">ACTIVE</text><text x="38" y="238" fill="#f5f2ff">COMPLETION</text><text x="38" y="388" fill="#c8afd9">MEMORY</text><text x="38" y="538" fill="#a18caf">FADE</text></g>
+  <!-- Identical graph coordinates in every row: agent at x=320, tools at 480/600/720. -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#b6a0e9" stroke-width="4" opacity=".95"><path d="M320 84 480 84M320 84 600 84M320 84 720 84"/></g>
+    <g stroke="#fff" stroke-width="5" opacity="1"><path d="M320 234 480 234M320 234 600 234M320 234 720 234"/></g>
+    <g stroke="#aa8cc9" stroke-width="4" opacity=".6"><path d="M320 384 480 384M320 384 600 384M320 384 720 384"/></g>
+    <g stroke="#92769f" stroke-width="4" opacity=".3"><path d="M320 534 480 534M320 534 600 534M320 534 720 534"/></g>
+  </g>
+  <g>
+    <circle cx="320" cy="84" r="39" fill="url(#v)"/><circle cx="320" cy="84" r="7" fill="#fff"/><circle cx="480" cy="84" r="31" fill="url(#b)"/><circle cx="480" cy="84" r="5" fill="#fff"/><circle cx="600" cy="84" r="31" fill="url(#c)"/><circle cx="600" cy="84" r="5" fill="#fff"/><circle cx="720" cy="84" r="31" fill="url(#o)"/><circle cx="720" cy="84" r="5" fill="#fff"/>
+    <circle cx="320" cy="234" r="48" fill="#fff" opacity=".36" filter="url(#g)"/><circle cx="320" cy="234" r="41" fill="url(#v)"/><circle cx="320" cy="234" r="8" fill="#fff"/><circle cx="480" cy="234" r="32" fill="url(#b)"/><circle cx="480" cy="234" r="5" fill="#fff"/><circle cx="600" cy="234" r="32" fill="url(#c)"/><circle cx="600" cy="234" r="5" fill="#fff"/><circle cx="720" cy="234" r="32" fill="url(#o)"/><circle cx="720" cy="234" r="5" fill="#fff"/>
+    <g opacity=".6"><circle cx="320" cy="384" r="37" fill="url(#v)"/><circle cx="320" cy="384" r="6" fill="#e8d9ff"/><circle cx="480" cy="384" r="29" fill="url(#b)"/><circle cx="480" cy="384" r="4" fill="#d5eaff"/><circle cx="600" cy="384" r="29" fill="url(#c)"/><circle cx="600" cy="384" r="4" fill="#d8ffff"/><circle cx="720" cy="384" r="29" fill="url(#o)"/><circle cx="720" cy="384" r="4" fill="#fff0d6"/></g>
+    <g opacity=".31"><circle cx="320" cy="534" r="36" fill="url(#v)"/><circle cx="320" cy="534" r="5" fill="#d5b9e8"/><circle cx="480" cy="534" r="28" fill="url(#b)"/><circle cx="480" cy="534" r="3.5" fill="#bfd6e8"/><circle cx="600" cy="534" r="28" fill="url(#c)"/><circle cx="600" cy="534" r="3.5" fill="#c4e5e5"/><circle cx="720" cy="534" r="28" fill="url(#o)"/><circle cx="720" cy="534" r="3.5" fill="#e5c7aa"/></g>
+  </g>
+</svg>

@@ -31,25 +31,57 @@ The result is ambient generative artwork that makes activity visible without sho
 
 ## What the display means
 
-The artwork presents only activity that a provider hook can observe. It does not expose hidden model reasoning.
+The artwork presents only activity a provider hook can observe. It does not expose hidden model reasoning. Each illustration below is shown at full content width so the star field and labels remain clear on smaller screens.
 
-| Visual state | Meaning |
-|---|---|
-| ![Dim ambient constellation on black](docs/assets/ambient-universe.svg) | **Ambient universe:** a dim procedural constellation remains visible with no active agent. |
-| ![Session nebula with a cyan session marker and violet main agent](docs/assets/session-nebula.svg) | **Session nebula:** an independent coding session gets a spatial cluster; its main agent is a prominent violet star. |
-| ![Violet agent connected to semantic tool stars](docs/assets/tool-activity.svg) | **Tool activity:** smaller colored stars or pulses connect to an agent. The exact category depends on available provider metadata. |
-| ![Magenta subagent branch connected to a violet main agent](docs/assets/multi-agent.svg) | **Multi-agent collaboration:** observed subagents appear as magenta branches. Missing parent detail is not guessed. |
-| ![Two separated session constellations](docs/assets/parallel-sessions.svg) | **Parallel sessions:** independently observed sessions form spatially distinct clusters, within fixed firmware capacity. |
-| ![Light particles traveling along constellation connections](docs/assets/energy-propagation.svg) | **Energy propagation:** traveling particles show accepted activity along graph connections. |
-| ![Completed stars and connections fading over time](docs/assets/visual-memory.svg) | **Visual memory:** completed entities and links stay briefly, then gradually fade. |
+### Ambient universe
+
+![Muted ambient stars and glowing connections remain visible in an empty black universe](docs/assets/ambient-universe.svg)
+
+The dim blue-violet layer is always present. Its slow movement and soft glow give the display a living background even when no operational agent is active.
+
+### Session nebula
+
+![A cyan session marker anchors a violet main agent and its operational constellation](docs/assets/session-nebula.svg)
+
+Each observed session forms its own cluster. A cyan marker identifies the session; the larger violet star is the primary agent.
+
+### Tool activity
+
+![A prominent violet main agent connects to glowing blue read, cyan search, orange write and amber shell stars](docs/assets/tool-activity.svg)
+
+Tool starts add semantic satellites and traveling pulses. Provider adapters expose different tool detail, so some activity may appear as a generic tool or pulse instead of a read, search or write node.
+
+### Multi-agent collaboration
+
+![Two magenta subagents branch from a violet main agent, each connected to tool stars](docs/assets/multi-agent.svg)
+
+Magenta branches represent observed subagent activity. The illustration shows a main agent, two child agents and their tool edges explicitly; unobserved parent relationships are never guessed.
+
+### Parallel sessions
+
+![Two separate constellations each show a cyan session marker, violet main agent and colored tools](docs/assets/parallel-sessions.svg)
+
+Independent sessions occupy separate regions, each with its own session marker, main agent and semantic tool nodes. The firmware keeps entity storage bounded, so capacity is finite.
+
+### Energy propagation
+
+![White-cyan particles travel from a violet agent toward connected blue and cyan tool nodes](docs/assets/energy-propagation.svg)
+
+Bright particles move along their own graph connections. The arrowheads indicate direction from the agent toward the tool activity.
+
+### Visual memory
+
+![Four matching graph snapshots show active work, completion pulse, retained memory and gradual fade](docs/assets/visual-memory.svg)
+
+The same graph structure remains recognizable across the lifecycle. Firmware keeps an entity active for at least 3 seconds, shows a 1 second completion pulse, then holds visual memory for 30 seconds at 60% brightness. Agent and tool fades last 15 seconds; session fades last 20 seconds. These are configuration durations, not provider response-time guarantees.
 
 ### Semantic colors
 
 The firmware palette is authoritative. Some events create or update graph nodes; others create pulses or completion effects without adding a new node.
 
-![Semantic color legend for agent, read, search, write, shell, subagent, error and completion](docs/assets/semantic-colors.svg)
+![Two-row semantic color legend: agent, read, search, write/edit, shell, subagent, error and completion](docs/assets/semantic-colors.svg)
 
-Violet marks primary-agent and prompt activity; blue read operations; cyan search operations; orange write/edit operations; amber/yellow shell commands; magenta subagents; red observable errors; and white completion effects. Ambient stars use muted blue-violet tones. Provider adapters may not expose every category: for example, Codex currently classifies from tool names conservatively and does not infer read/search/write intent from shell text.
+Violet marks primary-agent and prompt activity; blue read operations; cyan search operations; orange write/edit operations; amber/yellow shell commands; magenta subagents; red observable errors; and white completion effects. Ambient stars use muted blue-violet tones. Some events create nodes while others pulse or update existing entities. Provider adapters may not expose every category: Codex currently classifies tool names conservatively and does not infer read/search/write intent from shell text.
 
 ## Optional LED energy strip
 
@@ -57,7 +89,7 @@ Violet marks primary-agent and prompt activity; blue read operations; cyan searc
 
 The optional output is a straight line of eight addressable LEDs on physical D7 (ESP32 GPIO10). Its implemented effects include ambient breathing, agent activity waves, semantic tool-colored packets, overlapping activity, error pulses, completion waves and a gradual return to inactivity.
 
-![Eight linear LEDs showing ambient, tool packet, concurrent, error and completion states](docs/assets/led-energy-strip.svg)
+![Six physical-looking linear eight-LED states: ambient, agent, semantic tool, concurrent, error and completion](docs/assets/led-energy-strip.svg)
 
 The chipset, supply voltage and physical color order have not been confirmed. Check the strip datasheet and [LED guide](docs/LED_STRIP.md) before wiring; firmware brightness settings are not electrical protection. The owner has tested the separate LED diagnostic, while combined LCD and LED operation remains unverified.
 
@@ -111,7 +143,7 @@ These steps build and upload firmware. Uploading is an explicit action in the co
 ### 1. Clone the repository
 
 ```sh
-git clone <repository-url>
+git clone https://github.com/phosairobot/neural-constellation-arduino-agent.git
 cd neural-constellation-arduino-agent
 ```
 
@@ -262,7 +294,7 @@ Direct serial simulation and the collector must never open the same USB port at 
 
 ## How it works
 
-![Architecture from provider hooks through local collector and USB serial to the ESP32 graph, LCD and LED engines](docs/assets/architecture.svg)
+![Architecture from Claude Code and Codex integrations through Python collection, USB serial and embedded processing to LCD and optional LED outputs](docs/assets/architecture.svg)
 
 Provider adapters normalize a small allowlist of event fields into provider-independent JSON Lines. A local Python collector validates events, keeps a bounded in-memory queue and exclusively owns USB serial. Firmware parses accepted records into bounded session/agent/tool graph entities; physics and rendering update the ambient and operational layers independently. The optional LED energy engine consumes accepted activity events without driving graph layout.
 

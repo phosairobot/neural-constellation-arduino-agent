@@ -1,5 +1,13 @@
 # Development log
 
+### 2026-12-24 — README illustration readability pass
+
+- Replaced the visual-state image table with full-width titled illustrations and short explanations, preserving the existing setup and usage sections. Replaced the clone placeholder with `https://github.com/phosairobot/neural-constellation-arduino-agent.git`.
+- Redesigned the hero, ambient/session/tool/subagent/parallel/energy/memory/color/LED/architecture SVGs with stronger radial glow, saturated semantic colors, clearer graph hierarchy, high-contrast labels and consistent black-space styling.
+- Corrected multi-agent edges to terminate on their node coordinates, separated parallel sessions into two complete colored clusters, placed energy particles on their explicit agent-to-tool edges, and documented visual lifecycle durations from `VisualConfig.h`.
+- Rendered all eleven SVG assets to Quick Look PNG previews at 320, 400 and 750 px and visually inspected full-size, representative mobile and intermediate-width previews. Adjusted labels, title spacing, architecture arrows and graph endpoints based on the rendered images. Previews were kept in temporary storage; no full GitHub renderer/browser preview was available.
+- No firmware or collector behavior changed. Next recommended task remains owner validation of integrated LCD+LED behavior; no later milestone was started.
+
 ### 2026-12-24 — Public README and visual guide
 
 - Rewrote `README.md` for first-time GitHub visitors, covering verified features, visual states/colors, hardware, compatibility limits, setup, hook installation, daily use, simulator, architecture, privacy, troubleshooting and contribution paths.
@@ -298,3 +306,9 @@ Final M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three exis
 - Kept subagent behavior, concurrent Claude sessions, sustained stress, event-by-event coverage, runtime cadence/heap/render performance, throughput and reconnect stress unverified. Automated test/build evidence remains distinct from owner physical validation.
 - Preserved existing M08 implementation from `4d45b04` and resumed M08. Next: owner-run real Codex→collector→USB→LCD validation per CODEX_INTEGRATION.md. No M09.
 - Documentation-only local commit planned; no firmware upload or provider settings change.
+### 2026-12-24 - Ignore local Codex state
+
+- Added `/.codex/` to `.gitignore` so repository-local Codex data is excluded from Git.
+- Updated project state and roadmap; no firmware or milestone changed. Existing unrelated workspace changes were left untouched.
+- Validation: confirmed the ignore rule matches `.codex/`; no build or tests were needed for this Git configuration change.
+- Next recommended task remains the M09 integrated LCD+LED physical validation recorded in `docs/PROJECT_STATE.md`.
