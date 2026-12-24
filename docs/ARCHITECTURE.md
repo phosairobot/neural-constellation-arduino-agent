@@ -2,9 +2,9 @@
 
 ## M09 LED energy path
 
-`EventEngine` invokes a small accepted-event callback only after schema, identity, lifecycle and capacity checks succeed. `LedEnergyEngine` consumes those normalized events and current active agent/tool counts; it does not own lifecycle state and does not depend on LCD rendering. It composes a low blue-violet ambient layer, semantic traveling activity effects and short priority effects in six fixed slots. `LedDriver` samples at 30 Hz and transmits an eight-pixel frame using FastLED. `LedConfig.h` separates proposed board pin/count and output gates from animation tuning. The normal builds compile with LED output disabled; only the separate LED diagnostic environment enables the output path. See [LED_STRIP.md](LED_STRIP.md).
+`EventEngine` invokes a small accepted-event callback only after schema, identity, lifecycle and capacity checks succeed. `LedEnergyEngine` consumes those normalized events and current active agent/tool counts; it does not own lifecycle state and does not depend on LCD rendering. It composes a low blue-violet ambient layer, semantic traveling activity effects and short priority effects in six fixed slots. `LedDriver` samples at 30 Hz and transmits an eight-pixel frame using FastLED. `LedConfig.h` separates board pin/count and output gates from animation tuning. The original DEMO/SERIAL builds remain output-disabled fallbacks; dedicated LED-enabled DEMO/SERIAL and LED diagnostic environments opt in. Owner approval covers the LED diagnostic only, while combined LCD+LED operation awaits integrated validation. See [LED_STRIP.md](LED_STRIP.md).
 
-> Latest project status (2026-12-24): M01–M07 are completed; owner reports real Codex activity producing visible LCD states. Exact Codex client/version remains unspecified. M09 hardware output stays disabled in normal firmware while LED part/electrical details await physical validation.
+> Latest project status (2026-12-24): M01–M07 are completed; owner reports real Codex activity producing visible LCD states. Exact Codex client/version remains unspecified. Owner separately approved the LED diagnostic; integrated LCD+LED validation and some strip details remain pending.
 
 > Latest owner report (2026-12-24): corrected Claude Code integration at `5619be4` was physically tested and appears to work correctly; M07 is COMPLETED. Stress, subagent, concurrent-session and runtime-performance evidence remains limited as recorded in PROJECT_STATE.md. M08 implementation is preserved and resumed; real Codex→LCD validation is pending. Earlier notices below are historical.
 
@@ -104,7 +104,7 @@ The following components are roadmap design, not implemented modules:
 - **Python collector:** Implemented in M06; see the host section below.
 - **Claude Code adapter:** Implemented in M07 under integrations/claude_code; active hook installation and real-session validation remain pending.
 - **OpenAI Codex adapter:** Provider-specific source using verified supported mechanisms and normalized provider events.
-- **LedEnergyEngine / LedDriver:** Bounded ambient and accepted-event effects for the proposed 8-LED linear strip. Normal output is disabled; only the separate diagnostic environment enables FastLED.
+- **LedEnergyEngine / LedDriver:** Implemented bounded ambient and accepted-event effects for the 8-LED linear strip. Separate LED-enabled DEMO/SERIAL environments run normal event integration; disabled fallbacks and the LED diagnostic remain separate. Diagnostic hardware approval is recorded; integrated LCD+LED operation remains pending.
 
 M04 implements the EventEngine and the in-process synthetic source. M05 adds the firmware SerialProtocol and development senders; M06 now implements the host collector. M07 implements Claude Code metadata observation; M08 remains planned.
 

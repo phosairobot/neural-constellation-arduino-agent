@@ -1,13 +1,22 @@
 # Development log
 
-### 2026-12-24 — M09 LED strip and energy engine
+### 2026-12-24 — M09 LED strip and energy engine (initial implementation)
 
 - Updated M08 records from the owner report: real Codex activity produced visible LCD states. The specific client surface/version was not supplied, so documentation does not claim individual CLI, IDE or desktop compatibility. Concurrent-provider, multi-agent and runtime-performance checks remain open.
 - Added `LedConfig`, `LedDriver` and `LedEnergyEngine`. Accepted EventEngine events feed fixed-capacity semantic effects; active agent/tool counts drive bounded intensity. Added separate LED diagnostic PlatformIO environment, leaving every existing environment's output disabled.
 - Owner's linear 8-pixel strip is documented at physical D7 / GPIO10. WS2812B-compatible chipset, supply voltage, color order and electrical wiring remain pending. Verified LCD pin assignments and unmanaged backlight were not changed.
 - Added LED strip guide, architecture and decision updates, plus native energy-engine coverage. Selected FastLED 3.10.8 against the installed espressif32 9.0.0 / Arduino core 3.3.6 configuration. Diagnostic/manual upload command is documented; no firmware upload was performed.
 - Final validation: all five PlatformIO environments PASS. DEMO 73,948/535,535; SERIAL 73,948/542,247; SERIAL-debug 73,964/544,575; display diagnostic 73,948/524,819; LED diagnostic 75,836/599,639 bytes static RAM/flash. Python suite 60/60 PASS; graph/physics, EventEngine, SerialProtocol and LED energy native suites PASS. FastLED 3.10.8 compiled against Arduino-ESP32 3.3.6 with its RMT5 backend. No board execution, upload, LED transmission timing or LCD/USB coexistence measurement occurred. The diagnostic build carries 1,888 more static RAM bytes than DEMO; normal firmware delta is 112 bytes (128 in serial-debug) against the prior 73,836-byte baseline.
-- Hardware validation remains pending; next recommended task is owner identification/wiring check and a manually authorized low-brightness diagnostic. M10 was not started.
+- At this initial implementation, owner hardware validation was pending; the following entry records the later diagnostic report. M10 was not started.
+
+### 2026-12-24 — M09 LED-enabled DEMO and SERIAL environments
+
+- Owner reports physically testing the LED diagnostic from baseline `3a3d7a5` and confirming that it works. Recorded this separately from combined LCD+LED operation; the owner did not identify actual chipset, supply voltage or color order.
+- Added `arduino_nano_esp32_demo_led` and `arduino_nano_esp32_serial_led`, both enabling `NC_LED_ENABLED=1` with FastLED 3.10.8 and retaining the existing 40/255 brightness cap. The prior DEMO/SERIAL builds remain disabled fallbacks; diagnostic mode stays independent.
+- Accepted EventEngine callback remains shared by Claude Code, Codex and DEMO synthetic events. Integration still requires the owner's combined LCD/LED/USB validation; no firmware upload was performed.
+- All seven PlatformIO environments PASS. LED-enabled DEMO is 75,836 bytes static RAM / 600,159 bytes flash; LED-enabled SERIAL is 75,836 / 606,771. Disabled fallback DEMO/SERIAL and both diagnostics also PASS at their sizes in PROJECT_STATE.md. Python suite: 60/60 PASS. Native graph/physics, EventEngine, SerialProtocol and LED energy tests PASS.
+- FastLED 3.10.8 compiled with the ESP32-S3 RMT5 backend. `FastLED.show()` still transmits synchronously; its runtime duration and effects on LCD cadence/USB CDC have not been measured. No integrated firmware upload or physical LCD+LED test was performed. The owner's separate LED diagnostic confirmation remains the only M09 physical LED validation; M10 was not started.
+- Full-matrix command: `PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run` compiled all seven environments successfully.
 
 Append entries in date order. Use the actual task date; write `Date unknown` when the historical date is not recorded. Keep build, automated test and physical hardware results distinct.
 

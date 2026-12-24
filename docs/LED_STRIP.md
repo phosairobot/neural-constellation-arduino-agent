@@ -1,16 +1,18 @@
 # M09 LED strip and energy engine
 
-## Proposed hardware and open checks
+## Hardware report and open checks
 
-The owner specified a straight strip with 8 LEDs. On the Arduino Nano ESP32 board, the proposed physical header pin D7 maps to ESP32 GPIO10 when `BOARD_USES_HW_GPIO_NUMBERS` is active. The LCD uses GPIO48, 38, 17, 21 and 18; GPIO10 is not in that set. LCD assignments are unchanged, and the backlight remains unmanaged.
+The owner specified a straight strip with 8 LEDs. On the Arduino Nano ESP32 board, physical header pin D7 maps to ESP32 GPIO10 when `BOARD_USES_HW_GPIO_NUMBERS` is active. The LCD uses GPIO48, 38, 17, 21 and 18; GPIO10 is not in that set. LCD assignments are unchanged, and the backlight remains unmanaged.
+
+At baseline `3a3d7a5`, the owner physically tested the LED diagnostic firmware and confirmed it works. This is diagnostic hardware approval only. It does not confirm the LED part number, supply voltage, actual color order, current draw or simultaneous operation with normal LCD rendering, graph physics and USB CDC. Those integrated checks remain pending.
 
 | Setting | Firmware value | Status |
 |---|---:|---|
 | Physical data pin | D7 | Owner-proposed |
 | ESP32 data GPIO | 10 | Owner-proposed board mapping |
 | Pixel count | 8 | Owner-confirmed layout |
-| Pixel chipset | WS2812B-compatible | Provisional; identify strip before connection |
-| Color order | GRB default, RGB option | Unverified and configurable |
+| Pixel chipset | WS2812B-compatible driver | Firmware configuration; actual strip part not identified |
+| Color order | GRB default, RGB option | Firmware configuration; actual strip order not owner-confirmed |
 | LED supply voltage and wiring | Not configured/assumed | Owner must verify against actual strip |
 | Normal output | Disabled | Compile-time gate is off in every existing environment |
 
@@ -22,7 +24,7 @@ PlatformIO is currently resolving `espressif32 9.0.0` and Arduino-ESP32 framewor
 
 The successful diagnostic compile emitted upstream FastLED/framework warnings for deprecated LEDC `intr_type`, an atomic compare-exchange failure memory order, a deprecated ESP ROM UART header, and unused backend helpers. These did not fail the build; review them when upgrading the library/framework.
 
-The eight pixels require 24 bytes of RGB pixel storage. The energy engine has six fixed effect records (12 bytes each on this target), plus scalar timing/intensity state. No per-frame heap allocation is used. FastLED and framework internal state add static memory; use the recorded PlatformIO build figure instead of estimating it. Actual transmission duration is sampled around `FastLED.show()` and exposed by `LedDriver`, but measurement requires physical firmware execution.
+The eight pixels require 24 bytes of RGB pixel storage. The energy engine has six fixed effect records (12 bytes each on this target), plus scalar timing/intensity state. No per-frame heap allocation is used. FastLED and framework internal state add static memory; use the recorded PlatformIO build figure instead of estimating it. Actual transmission duration is sampled around `FastLED.show()` and exposed by `LedDriver`, but measurement requires physical firmware execution. Both integrated LED-enabled builds use 75,836 static RAM bytes; DEMO uses 600,159 flash bytes and SERIAL uses 606,771 flash bytes.
 
 ## Animation architecture
 
@@ -44,7 +46,7 @@ Build only; this does not upload:
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run -e arduino_nano_esp32_led_diagnostic
 ```
 
-The distinct diagnostic environment defines `NC_LED_ENABLED=1` and `NC_LED_DIAGNOSTIC=1`; it does not depend on display diagnostic mode. Existing DEMO, SERIAL, SERIAL-debug and display-diagnostic environments remain separate. The LED diagnostic caps FastLED brightness at 40/255 and all generated channel values remain low. It cycles through individual-index, red, green, blue, white, forward/reverse travel, multiple packets, ambient breathing, error and completion phases.
+The distinct diagnostic environment defines `NC_LED_ENABLED=1` and `NC_LED_DIAGNOSTIC=1`; it does not depend on display diagnostic mode. `arduino_nano_esp32_demo_led` and `arduino_nano_esp32_serial_led` enable LED effects in normal DEMO and SERIAL operation. Their existing `arduino_nano_esp32` and `arduino_nano_esp32_serial` counterparts remain LED-disabled fallbacks; SERIAL-debug and display-diagnostic also remain unchanged and disabled. All LED-enabled environments retain the FastLED brightness cap of 40/255. The diagnostic cycles through individual-index, red, green, blue, white, forward/reverse travel, multiple packets, ambient breathing, error and completion phases.
 
 Only after the owner has identified the strip and verified its electrical wiring, a manual upload command is:
 
@@ -52,7 +54,25 @@ Only after the owner has identified the strip and verified its electrical wiring
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run -e arduino_nano_esp32_led_diagnostic -t upload
 ```
 
-No upload is performed by this task. To enable LED output later in a normal environment, change `NC_LED_ENABLED` from its default 0 to 1 in that environment's `build_flags`, select the verified chipset/color order and validated current settings, then build. Keep the separately named diagnostic option off for normal artwork. Owner approval of hardware and a physical test is required before that configuration change.
+The original DEMO and SERIAL environments remain disabled fallbacks. Build integrated DEMO with:
+
+```sh
+PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run -e arduino_nano_esp32_demo_led
+```
+
+Build the integrated SERIAL image with:
+
+```sh
+PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run -e arduino_nano_esp32_serial_led
+```
+
+The exact SERIAL upload command for a manual owner-run integrated check is:
+
+```sh
+PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run -e arduino_nano_esp32_serial_led -t upload
+```
+
+No upload is performed by this task. The LED-enabled environments preserve the current 40/255 brightness cap and FastLED configuration. This build-time activation does not mean combined LCD+LED operation has been owner-validated.
 
 ## Physical validation checklist
 
@@ -61,7 +81,7 @@ No upload is performed by this task. To enable LED output later in a normal envi
 3. Check red/green/blue/white channel order and that measured supply current stays within the verified supply and wiring limits.
 4. Observe forward/reverse packets, overlap, ambient breathing, error and completion for smoothness and no abrupt flashes.
 5. Confirm the LCD retains its verified orientation/colors and remains near its existing 25 FPS target while physics remains at 30 Hz; exercise USB CDC reception in SERIAL mode and check for dropped or malformed events.
-6. Record measured transmission overhead, LCD cadence, strip supply behavior and any peripheral conflicts. Keep M09 hardware validation pending until the owner reports these results.
+6. Record measured transmission overhead, LCD cadence, strip supply behavior and any peripheral conflicts. The owner's diagnostic approval is already recorded; keep integrated M09 validation pending until the owner reports combined LCD+LED results.
 
 ## Current validation boundary
 

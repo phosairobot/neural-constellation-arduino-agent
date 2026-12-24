@@ -1,6 +1,6 @@
 # Neural Constellation roadmap
 
-> Latest owner report (2026-12-24): M01–M07 are completed, and real Codex activity has been physically observed producing visible LCD states. The owner did not identify the Codex surface/version in this report; no specific CLI, IDE or desktop compatibility claim is added. M09 is authorized; the proposed 8-LED linear strip's chipset, supply voltage and wiring remain unvalidated. Earlier status notices below are historical.
+> Latest owner report (2026-12-24): M01–M07 are completed, real Codex activity has produced visible LCD states, and the M09 LED diagnostic was physically tested and owner-confirmed working at `3a3d7a5`. The exact Codex surface/version, LED chipset, supply voltage and color order remain unspecified. Integrated LCD+LED operation remains pending. Earlier status notices below are historical.
 
 
 > Historical status notice: this M08 gate exception was recorded before the later owner reports that M07 was completed and real Codex activity appeared on the LCD. See current status above.
@@ -125,12 +125,12 @@ The repository's initial local Git baseline captures the current LCD foundation 
 
 - **Objective:** Add a complementary energy display for an 8-LED linear strip.
 - **Dependencies:** M03/M04 event and graph layers; physical strip details remain owner validation items.
-- **Deliverables:** Centralized provisional D7/GPIO10, eight-pixel configuration; separately gated diagnostic; bounded ambient/activity/priority effects driven only by accepted events; native engine tests; LED hardware guide.
-- **Acceptance criteria:** Normal output remains disabled pending owner hardware confirmation; fixed-capacity effects and elapsed-time updates compile; existing firmware environments remain available; LCD GPIO values and behavior are preserved; hardware validation is not claimed.
-- **Implementation status:** IMPLEMENTED; owner diagnostic and hardware validation pending.
-- **Compilation status:** PASS: DEMO 73,948/535,535; SERIAL 73,948/542,247; SERIAL-debug 73,964/544,575; display diagnostic 73,948/524,819; LED diagnostic 75,836/599,639 bytes static RAM/flash.
+- **Deliverables:** Centralized D7/GPIO10, eight-pixel configuration; LED diagnostic; dedicated LED-enabled DEMO/SERIAL builds alongside disabled fallbacks; bounded accepted-event effects; native engine tests; LED hardware guide.
+- **Acceptance criteria:** Fixed-capacity effects and elapsed-time updates compile; Claude/Codex/DEMO events share accepted EventEngine integration; conservative limits and LCD GPIO values are preserved; physical diagnostic approval and integrated LCD+LED operation are recorded separately.
+- **Implementation status:** IMPLEMENTED; diagnostic physically approved by owner; integrated LCD+LED validation pending.
+- **Compilation status:** PASS: fallback DEMO 73,948/535,535; fallback SERIAL 73,948/542,247; SERIAL-debug 73,964/544,575; display diagnostic 73,948/524,819; LED diagnostic 75,836/599,639; LED-enabled DEMO 75,836/600,159; LED-enabled SERIAL 75,836/606,771 bytes static RAM/flash.
 - **Automated tests:** 60 Python tests and four native suites PASS, including new LED energy coverage.
-- **Hardware validation status:** PENDING. Board mapping is specified by owner; chipset, voltage, color order and electrical wiring are unconfirmed.
+- **Hardware validation status:** LED diagnostic OWNER CONFIRMED at `3a3d7a5`. Integrated LCD+LED/USB behavior remains PENDING. Actual chipset, supply voltage and color order were not identified by the owner.
 
 ## M10 - Integration and Optimization
 

@@ -211,7 +211,14 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 
 ## ADR-027: Add a disabled-by-default linear LED energy output
 
-- **Status:** Implemented; physical hardware validation pending.
+- **Status:** Implemented; LED diagnostic owner-validated; integrated operation pending.
 - **Context:** The owner specified an 8-LED linear strip at physical D7 / Nano ESP32 GPIO10. Chipset, supply voltage, color order and electrical wiring are not confirmed.
 - **Decision:** Keep the LED board mapping in `LedConfig.h`, preserve all verified LCD values, select pinned FastLED 3.10.8 for ESP32 hardware-assisted output, and gate normal output off at compile time. Provide a separate LED diagnostic environment. Consume only accepted EventEngine events through a callback; keep the effect engine independent from rendering and bounded to six slots.
 - **Consequences:** No power budget or electrical safety is inferred from the conservative software brightness/current configuration. FastLED transmission uses the platform's ESP32 LED peripheral backend, but runtime overlap with LovyanGFX/USB and physical timing still require board validation. The diagnostic build intentionally enables output and must be manually uploaded by the owner after wiring checks.
+
+## ADR-028: Keep LED-enabled operating modes explicit
+
+- **Status:** Implemented.
+- **Context:** The owner approved the LED diagnostic hardware test and requested LED operation for normal DEMO and SERIAL, while preserving known LED-disabled fallback builds.
+- **Decision:** Add separate `arduino_nano_esp32_demo_led` and `arduino_nano_esp32_serial_led` environments. Both opt into `NC_LED_ENABLED=1` and the existing pinned FastLED configuration. Keep the existing DEMO/SERIAL and display diagnostic environments disabled, and keep `NC_LED_DIAGNOSTIC=1` only in the dedicated LED diagnostic.
+- **Consequences:** Output remains bounded by the existing brightness configuration. Successful compilation does not prove combined LCD/LED/USB behavior; integrated M09 validation remains pending owner review. No hardware details are inferred from the diagnostic report.

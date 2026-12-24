@@ -1,6 +1,6 @@
 # Project state and handoff
 
-> Latest owner report (2026-12-24): M01–M07 are completed; real Codex activity has also produced visible LCD states. The exact Codex interface/version was not specified, so no surface-specific certification is claimed. M09 adds an 8-LED linear strip proposal at physical D7 / GPIO10. Chipset, voltage, color order and wiring remain pending; normal output is disabled. See [LED_STRIP.md](LED_STRIP.md).
+> Latest owner report (2026-12-24): M01–M07 are completed; real Codex activity has produced visible LCD states. The owner also physically tested the M09 LED diagnostic at `3a3d7a5` and confirmed it works. Integrated LCD+LED validation remains pending. The 8-LED strip uses the existing D7/GPIO10 FastLED configuration; actual chipset, supply voltage and color order are not confirmed.
 
 
 > Historical status notice: this M08 gate exception predates the later owner reports that M07 was completed and real Codex activity appeared on the LCD. See current status above.
@@ -38,7 +38,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M01–M07 COMPLETED; M08 owner-reported physical activity confirmed; M09 implemented, hardware validation pending.**
+**M01–M07 COMPLETED; M08 owner-reported physical activity confirmed; M09 diagnostic hardware validated, integrated LED operation pending.**
 
 - M01–M03 remain completed with their recorded owner validation.
 - M04 and M05 are COMPLETED. The owner physically approved `abda943`: USB serial event processing, dual-layer visual separation, semantic hues, dynamic clusters, placement/separation, connections/particles, extended visual memory and slow fade.
@@ -47,7 +47,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 - M06 automated tests use real localhost sockets and mocked serial; the actual native firmware parser accepts both collector-normalized scenarios. Owner confirmed collector→USB→LCD; reconnect stress and measured throughput remain unverified.
 - Quantitative MCU render/physics cost, cadence, sprite allocation and flicker are still unmeasured. Owner visual approval does not imply these measurements.
 - Owner reports real Codex activity produced visible LCD states. The exact surface/version was not supplied; CLI, IDE, desktop and concurrency claims remain unverified unless separately recorded.
-- M09 adds an 8-LED linear strip energy engine with FastLED, fixed six-effect storage and a separate diagnostic build. Physical D7 maps to GPIO10; chipset, voltage, color order and wiring are not confirmed. Normal output is compile-time disabled.
+- M09's LED diagnostic was physically tested and approved by the owner at `3a3d7a5`. Separate LED-enabled DEMO and SERIAL environments are implemented; existing disabled fallbacks and diagnostic mode remain distinct. All seven firmware environments compile. The diagnostic report did not identify chipset, supply voltage or actual color order, and did not validate integrated LCD+LED behavior.
 
 ## Latest implementation summary
 
@@ -62,7 +62,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 - `EventEngine` accepts typed session/prompt/agent/tool lifecycle events, including nested parent IDs and tool categories. It keeps fixed capacities (4/12/16) and a 32-event duplicate window, correlates internal IDs, and creates only operational nodes/effects. Sessions create small cyan anchor markers; main agents are violet primary focal stars, subagents magenta branches and tools semantic satellites.
 - `SerialProtocol` receives JSON Lines over the board's CDC-backed `Serial`, validates v1, and maps exact provider/session/agent/tool strings into fixed internal-ID tables before calling EventEngine. It reads no more than 64 bytes per loop; DEMO and SERIAL are separate builds.
 - `tools/event_simulator.py` is a development-only single-port v1 event sender with manual, randomized and predefined scenarios, including `visual-validation` for ambient idle, event activity and return to ambient. It tracks valid lifecycle references, obeys firmware capacities, uses fresh IDs per invocation and explicitly reports that USB writes are not firmware acknowledgements.
-- M09 `LedEnergyEngine` observes only accepted EventEngine events through a callback, with current active agent/tool counts. `LedDriver` samples at 33 ms and is linked only in the LED diagnostic environment; normal builds compile output off. Six 12-byte fixed effect records and 24 RGB pixel bytes bound the engine/driver data.
+- M09 `LedEnergyEngine` observes accepted events from EventEngine (shared by Claude Code, Codex and DEMO synthetic events) through a callback, with current active agent/tool counts. `LedDriver` samples at 33 ms. The two new LED-enabled environments and the separate diagnostic link FastLED; fallback environments compile LED output off. Six 12-byte fixed effect records and 24 RGB pixel bytes bound the engine/driver data.
 - `NC_DISPLAY_TEST_MODE=0` is the current default. Diagnostic mode preserves the RGB test screens and display animation.
 - The verified LCD hardware configuration is unchanged.
 
@@ -110,7 +110,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 
 ## M09 build and test results
 
-All five firmware environments compile successfully with PlatformIO/espressif32 9.0.0 (Arduino-ESP32 3.3.6). FastLED 3.10.8 is linked only by the diagnostic build. Static RAM / flash results:
+All seven fallback, diagnostic and LED-enabled firmware environments compile with PlatformIO/espressif32 9.0.0 (Arduino-ESP32 3.3.6). FastLED 3.10.8 is linked by LED-enabled builds and the separate diagnostic. Static RAM / flash results:
 
 | Environment | Static RAM | Flash |
 |---|---:|---:|
@@ -119,8 +119,10 @@ All five firmware environments compile successfully with PlatformIO/espressif32 
 | SERIAL-debug `arduino_nano_esp32_serial_debug` | 73,964 bytes | 544,575 bytes |
 | Display diagnostic | 73,948 bytes | 524,819 bytes |
 | LED diagnostic | 75,836 bytes | 599,639 bytes |
+| LED-enabled DEMO | 75,836 bytes | 600,159 bytes |
+| LED-enabled SERIAL | 75,836 bytes | 606,771 bytes |
 
-Compared with the prior recorded DEMO/SERIAL baseline of 73,836 static bytes, the normal engine adds 112 bytes (128 bytes in debug mode). The LED diagnostic adds 1,888 bytes static over normal DEMO and 64,104 bytes flash. These are build-time figures; runtime heap and peripheral resource use are unmeasured. Python discovery passes all 60 tests. Four native suites pass: graph/physics, EventEngine, SerialProtocol and LED energy. No upload or physical LED/LCD/USB performance validation occurred.
+Compared with the prior recorded DEMO/SERIAL baseline of 73,836 static bytes, the normal engine adds 112 bytes (128 bytes in debug mode). Each LED-enabled mode adds 1,888 static bytes over its corresponding disabled build. These are build-time figures; runtime heap and peripheral resource use are unmeasured. Python discovery passes all 60 tests. Four native suites pass: graph/physics, EventEngine, SerialProtocol and LED energy. The owner has physically approved the LED diagnostic only; integrated LED-enabled DEMO/SERIAL builds have not been physically run.
 
 ## Known limitations and pending validation
 
@@ -130,8 +132,8 @@ Compared with the prior recorded DEMO/SERIAL baseline of 73,836 static bytes, th
 - M03 fixed-step throughput and render cadence have not been measured on the Nano ESP32. The native ten-minute simulation is a host stability check, not an MCU performance result.
 - M03 motion and dynamic graph behavior have owner-confirmed physical validation; measured MCU physics throughput, render cadence, sprite allocation and flicker remain unverified.
 - M05 protocol v1 has no acknowledgements. Simulator write summaries prove only that the host serial API accepted each complete write; inspect optional on-screen counters to establish parser/EventEngine acceptance. CDC backpressure behavior has not been tested on hardware.
-- M06 collector and M07 Claude Code adapter are completed. Owner reports real Codex activity producing visible LCD states; the exact surface/version is unspecified. M09 LED effects are implemented and covered by native tests; normal output remains disabled pending physical hardware validation.
-- LED hardware details beyond the owner's proposed 8-pixel linear layout and D7/GPIO10 assignment remain unconfirmed. The diagnostic build is not physical validation; normal output remains disabled.
+- M06 collector and M07 Claude Code adapter are completed. Owner reports real Codex activity producing visible LCD states; the exact surface/version is unspecified. M09 diagnostic hardware operation is owner-approved; integrated enabled-mode interaction remains pending.
+- The diagnostic report leaves actual chipset, supply voltage, color order and current draw unconfirmed. No runtime frame-rate, USB throughput or simultaneous LCD/LED measurement has been made.
 - No touch controller, IMU, audio hardware or persistent settings are established.
 
 ## Relevant files
@@ -159,7 +161,7 @@ Compared with the prior recorded DEMO/SERIAL baseline of 73,836 static bytes, th
 
 ## Next recommended task
 
-Owner's next recommended action is to identify the strip and verify its wiring, then run the separately built LED diagnostic after confirming the proposed D7/GPIO10 mapping. Keep M09 hardware validation pending until display/USB coexistence and current are checked. Do not start M10.
+Owner's next recommended action is to manually upload `arduino_nano_esp32_serial_led` after reviewing the unresolved strip identity/electrical details, then validate combined LCD rendering, LED animation, physics and USB CDC under activity. Diagnostic hardware approval is recorded separately; integrated M09 validation remains pending. Do not start M10.
 
 ## Repository and history inspection
 

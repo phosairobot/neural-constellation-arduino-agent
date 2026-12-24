@@ -1,6 +1,6 @@
 # Hardware
 
-> Latest owner report (2026-12-24): M01–M07 are completed and real Codex activity has produced visible LCD states. The exact Codex surface/version was not specified. M09 uses the owner's proposed 8-LED linear strip on physical D7 / GPIO10; chipset, voltage, color order and wiring remain unvalidated. LED output stays disabled in normal firmware.
+> Latest owner report (2026-12-24): M01–M07 are completed and real Codex activity has produced visible LCD states. The owner physically tested the LED diagnostic at baseline `3a3d7a5` and confirmed that it works. This diagnostic approval is separate from integrated LCD+LED operation. The strip remains 8 LEDs at physical D7 / GPIO10; actual chipset, supply voltage and color order are not explicitly confirmed.
 
 
 > Historical status notice: this M08 gate exception predates the later owner reports that M07 was completed and real Codex activity appeared on the LCD. See current status above.
@@ -58,7 +58,7 @@ LovyanGFX bus and panel settings are centralized in `include/BoardDisplayConfig.
 
 - The active PlatformIO environment is named `arduino_nano_esp32`, but the exact physical Nano ESP32 board/revision has not been independently recorded here. Keep the PlatformIO board selection under review against the actual board.
 - Backlight wiring/control is unknown. The confirmed configuration assigns no GPIO and must remain so until verified.
-- Proposed LED strip: 8 linear pixels, physical Arduino D7 mapped to ESP32 GPIO10 with `BOARD_USES_HW_GPIO_NUMBERS`. WS2812B-compatible chipset and GRB order are provisional; strip supply voltage and electrical wiring are not owner-validated. See [LED_STRIP.md](LED_STRIP.md). Normal firmware keeps LED output disabled.
+- LED strip: 8 linear pixels, physical Arduino D7 mapped to ESP32 GPIO10 with `BOARD_USES_HW_GPIO_NUMBERS`. The owner approved the diagnostic's visible operation at `3a3d7a5`; no chipset, supply voltage or color order was identified in that report. Firmware retains the existing WS2812B/GRB FastLED configuration, 40/255 brightness cap and FastLED 3.10.8. Integrated LCD+LED behavior remains pending owner validation. See [LED_STRIP.md](LED_STRIP.md).
 - Touch hardware/controller and wiring have not been established in this project snapshot; no touch driver is configured.
 - No IMU, audio output, or persistent configuration has been established for this display milestone.
 
@@ -119,6 +119,10 @@ Host-only shell/Python configuration utility and runtime scope guard. No firmwar
 ## M08 validation boundary
 
 Owner reports M01–M07 completed and real Codex activity producing visible LCD states. The surface and version used for that report are unspecified, so no individual CLI, IDE or desktop build is certified. Concurrent-provider, multi-agent and runtime-performance checks remain unverified.
+
+## M09 LED diagnostic approval and integrated boundary
+
+The owner reports physically testing the 8-LED diagnostic firmware at `3a3d7a5` and confirming that it works. This approves the diagnostic test path only. It does not confirm the LED part number, supply voltage or actual color order, and does not validate normal LCD rendering, graph physics and USB CDC while LEDs are active. The D7/GPIO10 mapping, FastLED 3.10.8 configuration, LED count and existing LCD wiring are preserved. Separate LED-enabled DEMO/SERIAL builds are available; combined operation remains pending owner confirmation. No firmware upload was performed in this task.
 
 ## M07 owner feedback and corrective baseline
 
