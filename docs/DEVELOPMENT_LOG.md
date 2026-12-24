@@ -1,5 +1,14 @@
 # Development log
 
+### 2026-12-24 — M09 LED strip and energy engine
+
+- Updated M08 records from the owner report: real Codex activity produced visible LCD states. The specific client surface/version was not supplied, so documentation does not claim individual CLI, IDE or desktop compatibility. Concurrent-provider, multi-agent and runtime-performance checks remain open.
+- Added `LedConfig`, `LedDriver` and `LedEnergyEngine`. Accepted EventEngine events feed fixed-capacity semantic effects; active agent/tool counts drive bounded intensity. Added separate LED diagnostic PlatformIO environment, leaving every existing environment's output disabled.
+- Owner's linear 8-pixel strip is documented at physical D7 / GPIO10. WS2812B-compatible chipset, supply voltage, color order and electrical wiring remain pending. Verified LCD pin assignments and unmanaged backlight were not changed.
+- Added LED strip guide, architecture and decision updates, plus native energy-engine coverage. Selected FastLED 3.10.8 against the installed espressif32 9.0.0 / Arduino core 3.3.6 configuration. Diagnostic/manual upload command is documented; no firmware upload was performed.
+- Final validation: all five PlatformIO environments PASS. DEMO 73,948/535,535; SERIAL 73,948/542,247; SERIAL-debug 73,964/544,575; display diagnostic 73,948/524,819; LED diagnostic 75,836/599,639 bytes static RAM/flash. Python suite 60/60 PASS; graph/physics, EventEngine, SerialProtocol and LED energy native suites PASS. FastLED 3.10.8 compiled against Arduino-ESP32 3.3.6 with its RMT5 backend. No board execution, upload, LED transmission timing or LCD/USB coexistence measurement occurred. The diagnostic build carries 1,888 more static RAM bytes than DEMO; normal firmware delta is 112 bytes (128 in serial-debug) against the prior 73,836-byte baseline.
+- Hardware validation remains pending; next recommended task is owner identification/wiring check and a manually authorized low-brightness diagnostic. M10 was not started.
+
 Append entries in date order. Use the actual task date; write `Date unknown` when the historical date is not recorded. Keep build, automated test and physical hardware results distinct.
 
 ### Date unknown - M01 - LCD foundation

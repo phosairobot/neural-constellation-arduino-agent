@@ -232,7 +232,11 @@ bool EventEngine::process(const NormalizedEvent& e) {
     s->active = false; ok = true;
   }
   if (!ok) ++stats_.capacityDrops;
-  else { remember(e.eventId); ++stats_.accepted; ++stats_.acceptedByType[static_cast<uint8_t>(e.kind)]; stats_.lastAccepted = e.kind; }
+  else {
+    remember(e.eventId); ++stats_.accepted; ++stats_.acceptedByType[static_cast<uint8_t>(e.kind)];
+    stats_.lastAccepted = e.kind;
+    if (acceptedCallback_) acceptedCallback_(callbackContext_, e);
+  }
   return ok;
 }
 

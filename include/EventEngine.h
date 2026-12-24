@@ -31,7 +31,11 @@ struct EventEngineStats {
 
 class EventEngine {
 public:
+  using AcceptedEventCallback = void (*)(void*, const NormalizedEvent&);
   explicit EventEngine(ConstellationEngine& scene);
+  void setAcceptedEventCallback(AcceptedEventCallback callback, void* context) {
+    acceptedCallback_ = callback; callbackContext_ = context;
+  }
   void reset();
   bool process(const NormalizedEvent& event);
   const EventEngineStats& stats() const { return stats_; }
@@ -49,6 +53,8 @@ private:
   uint8_t recentCursor_ = 0;
   EventEngineStats stats_{};
   ConstellationEngine& scene_;
+  AcceptedEventCallback acceptedCallback_ = nullptr;
+  void* callbackContext_ = nullptr;
 
   Entity* find(Entity* entities, uint8_t capacity, uint32_t id);
   const Entity* find(const Entity* entities, uint8_t capacity, uint32_t id) const;

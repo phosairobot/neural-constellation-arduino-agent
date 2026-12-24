@@ -1,9 +1,9 @@
 # Neural Constellation roadmap
 
-> Latest owner report (2026-12-24): the corrected Claude Code integration at `5619be4` was physically tested and appears to work correctly. M07 meets its documented acceptance criteria and is COMPLETED. Unverified stress, subagent, concurrent-session and runtime-performance checks remain open. The existing M08 Codex implementation is preserved and resumed; real Codex→LCD validation remains pending. Earlier notices below are historical.
+> Latest owner report (2026-12-24): M01–M07 are completed, and real Codex activity has been physically observed producing visible LCD states. The owner did not identify the Codex surface/version in this report; no specific CLI, IDE or desktop compatibility claim is added. M09 is authorized; the proposed 8-LED linear strip's chipset, supply voltage and wiring remain unvalidated. Earlier status notices below are historical.
 
 
-> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+> Historical status notice: this M08 gate exception was recorded before the later owner reports that M07 was completed and real Codex activity appeared on the LCD. See current status above.
 
 
 > M07 installer convenience update: executable install-hooks.sh reuses the M07 editor, previews/confirms changes, creates private backups, reports status, and guards project/global overlap. Tests use temporary configurations only; no active owner configuration or firmware changed. M07 physical validation remains pending; M08 not started. See README.md and CLAUDE_CODE_INTEGRATION.md.
@@ -72,7 +72,7 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Dependencies:** M03.
 - **Deliverables:** Strongly typed normalized internal events; fixed-capacity `EventEngine`; bounded session, agent and tool entity management; internal-ID correlation; deterministic graph/physics/constellation integration; separate ambient/operational visual layers with protected capacities; semantic colors and energy effects; duplicate, missing and invalid-event handling; deterministic synthetic scenarios; native tests; firmware builds and manual validation instructions.
 - **Acceptance criteria:** Entity and event storage is fixed-capacity with explicit overflow behavior; IDs correlate sessions, agents and tools without provider-specific logic; duplicate events are idempotent and missing/invalid references fail safely; accepted events produce deterministic bounded graph/energy/color changes; SERIAL starts ambient-only with an empty operational graph; ambient entities cannot consume operational capacity or participate in event correlation; cross-layer links and forces are rejected; synthetic scenarios and native tests cover lifecycle, layer isolation, capacity, duplicates and invalid events; normal and diagnostic firmware compile; operational `NEURAL_ENERGY` treatment and M03 graph/physics behavior remain preserved.
-- **Scope exclusions:** USB Serial, JSON parsing/serialization, Python collector, real provider adapters, Claude Code, OpenAI Codex and LED ring effects remain later milestones.
+- **Scope exclusions:** USB Serial, JSON parsing/serialization, Python collector, real provider adapters, Claude Code, OpenAI Codex and LED strip effects remain later milestones.
 - **Implementation status:** COMPLETED; owner physically approved `abda943`.
 - **Compilation status:** VERIFIED in normal and diagnostic modes (65,660 bytes RAM / 528,667 bytes flash normal; 65,660 / 522,551 diagnostic).
 - **Automated validation status:** Native EventEngine and graph/physics tests pass, including correlation, duplicate/missing/invalid events, ambient/operational capacity isolation, session fade, ambient persistence, deterministic replay and ten-minute physics checks.
@@ -118,18 +118,19 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Implementation status:** IMPLEMENTED; no active Codex configuration installed.
 - **Automated validation:** Python/native suites and actual firmware parser compatibility, including interleaved providers with shared raw IDs.
 - **Compatibility:** Primary target CLI0.180.0 native hooks. Installed IDE harness0.171.0-alpha.13 and unverified desktop require separate validation. No private log scraping or arbitrary existing-session SDK observer.
-- **Physical validation:** PENDING real Codex→collector→USB→LCD. M07 is completed separately; its validation does not imply Codex validation.
-- **Limitations:** tool_error/agent_error and command-derived read/search intent are not fabricated; global firmware capacities still apply across providers. M09 not authorized.
+- **Physical validation:** OWNER REPORTED: real Codex activity produced visible LCD states. Exact client surface and version were not identified, so only this integrated activity path is recorded as tested; CLI 0.180.0, IDE 0.171.0-alpha.13, desktop and other surfaces are not individually certified by this report.
+- **Limitations:** tool_error/agent_error and command-derived read/search intent are not fabricated; global firmware capacities still apply across providers. Concurrent-provider, multi-agent and runtime performance checks remain explicitly unverified.
 
-## M09 - LED Ring
+## M09 - LED Strip and Energy Engine
 
-- **Objective:** Add ambient and event-driven light effects after hardware is confirmed.
-- **Dependencies:** M03 and M04, plus owner-confirmed LED ring model and wiring.
-- **Deliverables:** 16-LED RGB ring; verified hardware configuration; non-blocking effects; ambient idle animation; event-driven energy pulses.
-- **Acceptance criteria:** Hardware values are verified rather than inferred; display and LED animation run without blocking or unstable power behavior.
-- **Implementation status:** PLANNED.
-- **Compilation status:** NOT STARTED.
-- **Hardware validation status:** BLOCKED pending ring identification and wiring confirmation.
+- **Objective:** Add a complementary energy display for an 8-LED linear strip.
+- **Dependencies:** M03/M04 event and graph layers; physical strip details remain owner validation items.
+- **Deliverables:** Centralized provisional D7/GPIO10, eight-pixel configuration; separately gated diagnostic; bounded ambient/activity/priority effects driven only by accepted events; native engine tests; LED hardware guide.
+- **Acceptance criteria:** Normal output remains disabled pending owner hardware confirmation; fixed-capacity effects and elapsed-time updates compile; existing firmware environments remain available; LCD GPIO values and behavior are preserved; hardware validation is not claimed.
+- **Implementation status:** IMPLEMENTED; owner diagnostic and hardware validation pending.
+- **Compilation status:** PASS: DEMO 73,948/535,535; SERIAL 73,948/542,247; SERIAL-debug 73,964/544,575; display diagnostic 73,948/524,819; LED diagnostic 75,836/599,639 bytes static RAM/flash.
+- **Automated tests:** 60 Python tests and four native suites PASS, including new LED energy coverage.
+- **Hardware validation status:** PENDING. Board mapping is specified by owner; chipset, voltage, color order and electrical wiring are unconfirmed.
 
 ## M10 - Integration and Optimization
 

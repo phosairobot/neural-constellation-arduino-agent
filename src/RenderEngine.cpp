@@ -46,6 +46,9 @@ visual_config::RGB tintedCore(visual_config::RGB color) {
 RenderEngine::RenderEngine(lgfx::LGFX_Device& display)
     : display_(display), sprite_(&display), eventEngine_(constellation_),
       serialProtocol_(eventEngine_) {
+  eventEngine_.setAcceptedEventCallback([](void* context, const NormalizedEvent& event) {
+    static_cast<LedEnergyEngine*>(context)->accept(event);
+  }, &ledEnergy_);
   // Fixed, deterministic positions keep the preserved hardware diagnostic bounded.
   for (uint8_t i = 0; i < kStarCount; ++i) {
     stars_[i] = {static_cast<int16_t>((i * 73 + 19) % 320),
@@ -66,6 +69,8 @@ void RenderEngine::begin(uint32_t nowMs, uint32_t seed) {
   stats_ = RenderStats{};
   constellation_.begin(seed);
   eventEngine_.reset();
+  ledEnergy_.reset();
+  ledDriver_.begin();
   serialProtocol_.reset();
   nextSyntheticEvent_ = 6.0f;
   syntheticSessionId_ = 0;
@@ -90,6 +95,8 @@ void RenderEngine::begin(uint32_t nowMs, uint32_t seed) {
 void RenderEngine::update(uint32_t nowMs) {
   const uint32_t elapsed = nowMs - previousMs_;
   previousMs_ = nowMs;
+  ledEnergy_.update(nowMs, eventEngine_.agentCount(), eventEngine_.toolCount());
+  ledDriver_.update(ledEnergy_, nowMs);
 #if !NC_DISPLAY_TEST_MODE
   constellation_.update(elapsed * 0.001f);
 #endif

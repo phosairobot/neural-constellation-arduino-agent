@@ -3,6 +3,7 @@
 #include <LovyanGFX.hpp>
 #include "ConstellationEngine.h"
 #include "EventEngine.h"
+#include "LedDriver.h"
 #include "SerialProtocol.h"
 #include "EventSourceConfig.h"
 #include <stdint.h>
@@ -58,6 +59,8 @@ private:
   lgfx::LGFX_Sprite sprite_;
   ConstellationEngine constellation_;
   EventEngine eventEngine_;
+  LedEnergyEngine ledEnergy_;
+  LedDriver ledDriver_;
   SerialProtocol serialProtocol_;
   RenderStats stats_;
   uint32_t previousMs_ = 0;

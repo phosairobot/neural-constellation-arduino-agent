@@ -10,6 +10,10 @@ static NormalizedEvent make(uint32_t eventId, EventKind kind, uint32_t session,
   return {eventId, kind, session, agent, tool, 0, ToolCategory::OTHER};
 }
 
+static void acceptedCount(void* context, const NormalizedEvent&) {
+  ++*static_cast<uint32_t*>(context);
+}
+
 static void testAmbientOperationalIsolationAndFade() {
   ConstellationEngine scene;
   scene.begin(0x55AAU);
@@ -408,5 +412,16 @@ int main() {
   }
   assert(engine.stats().accepted == 24);
   assert(scene.activeNodeCount() <= visual_config::kMaxNodes);
+
+  ConstellationEngine callbackScene;
+  callbackScene.begin(0x4567U);
+  EventEngine callbackEngine(callbackScene);
+  uint32_t callbackCount = 0;
+  callbackEngine.setAcceptedEventCallback(acceptedCount, &callbackCount);
+  const NormalizedEvent session = make(700, EventKind::SESSION_STARTED, 77);
+  assert(callbackEngine.process(session));
+  assert(!callbackEngine.process(session)); // Duplicate must not create LED activity.
+  assert(!callbackEngine.process(make(701, EventKind::AGENT_STARTED, 999, 88)));
+  assert(callbackCount == 1);
   puts("EventEngine native tests passed");
 }

@@ -1,6 +1,6 @@
 # M08 OpenAI Codex observational integration
 
-The owner explicitly authorized M08 before M07 physical approval. M01–M07 are now completed, with M07 owner-reported physical validation recorded in CLAUDE_CODE_INTEGRATION.md. The existing M08 implementation is preserved and resumed; it has synthetic validation only. Firmware/appearance remain `abda943`, collector baseline `01a4735`; M09 is not started. No active Codex/Claude settings were changed by this task.
+M01–M07 are completed. The owner now reports that real Codex activity produced visible LCD states. The owner did not identify the client surface or version, so this is recorded as an integrated Codex activity result without attributing it to a particular CLI, IDE or desktop build. Concurrent-provider, multi-agent and runtime-performance checks remain unverified. No active Codex/Claude settings were changed by M09 work.
 
 ## Research and compatibility
 
@@ -17,7 +17,7 @@ Native hooks are selected. Files are trusted-project `.codex/hooks.json` and use
 
 | Surface | M08 compatibility and boundary |
 |---|---|
-| Normal interactive CLI0.180.0 | Primary supported target: native hooks observe the normal trusted/reloaded workflow, not a wrapper client. Real validation still pending. |
+| Normal interactive CLI0.180.0 | Primary supported target: native hooks observe the normal trusted/reloaded workflow, not a wrapper client. The owner-reported LCD test did not specify whether this surface/version was used. |
 | Desktop, local orchestration | Current official docs expose hook review UI; the local compatible harness can load hooks. Installed desktop build was not verified. Restart/review hooks and confirm on that build; no claim that an already-running session was observed. |
 | VS Code extension26.1117.31558 | Bundled0.171.0-alpha.13 has hook capability, but its payload/runtime behavior was not certified against0.180. Treat as conditional/experimental pending real validation. Other IDE versions are not certified. |
 | Programmatic local exec/SDK/app-server | Can use hooks when that launched/resumed harness loads/trusts them. The adapter does not launch sessions. JSON streams/SDK are useful for clients you own, not assumed taps into arbitrary existing interactive sessions. |
@@ -118,10 +118,10 @@ codex
 
 4. Repeat in the owner's normal local desktop/IDE workflow only when its hook/version support is confirmed. No new custom client is needed. Observe prompt activity, links, packets, retained semantic memory and slow fade; optional SERIAL-debug counters distinguish accepted/rejected events. End/archive normally and allow delayed SessionEnd delivery. Host writes alone are not firmware acceptance.
 
-5. Optionally install/validate Claude separately only when the owner can do so. M07 is completed; Codex results validate M08 independently. For a first concurrent-provider check, keep one small session per provider, distinct provider labels and bounded tool concurrency. Then remove only Codex hooks with the command above and stop the collector. No real Codex provider validation is claimed by this implementation.
+5. Optionally install/validate Claude separately only when the owner can do so. M07 is completed; Codex results validate M08 independently. For a first concurrent-provider check, keep one small session per provider, distinct provider labels and bounded tool concurrency. Then remove only Codex hooks with the command above and stop the collector. The owner-reported LCD result is not expanded into claims for unreported client surfaces.
 
 ## Automated boundary
 
-`python3 -m unittest discover -s test/python -v` covers sanitized Codex metadata, tool correlation, subagents, provider isolation, ordered concurrent TCP clients, silent collector failure, detached sanitized SessionEnd, temporary configuration preview/confirmation/backups/idempotence/selective removal, and the actual firmware parser. Native compatibility interleaves Claude/Codex fixtures with deliberately shared raw IDs. No real model session, active owner settings, private logs, hidden interfaces or USB device is accessed. Physical M08 approval and measured latency/throughput/reconnect stress remain pending; M09 is not authorized.
+`python3 -m unittest discover -s test/python -v` covers sanitized Codex metadata, tool correlation, subagents, provider isolation, ordered concurrent TCP clients, silent collector failure, detached sanitized SessionEnd, temporary configuration preview/confirmation/backups/idempotence/selective removal, and the actual firmware parser. Native compatibility interleaves Claude/Codex fixtures with deliberately shared raw IDs. No active owner settings, private logs, hidden interfaces or USB device is accessed by these automated checks. The owner's separate integrated LCD report does not certify individual surfaces or unverified concurrent-provider, multi-agent and runtime-performance behavior.
 
-Final M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three existing native suites PASS (graph/physics, EventEngine, SerialProtocol). Actual firmware-parser compatibility accepts 71/71 interleaved scenario/provider events, zero invalid/rejected. Bash syntax and whitespace checks PASS. Approved firmware/hardware sources are unchanged. No active provider settings, real model task, USB access or firmware upload; M07 is owner-reported physically validated; M08 physical validation remains pending. Next: owner configuration preview and real Codex→LCD validation; no M09.
+Final automated M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three then-existing native suites PASS (graph/physics, EventEngine, SerialProtocol). Actual firmware-parser compatibility accepts 71/71 interleaved scenario/provider events, zero invalid/rejected. The owner separately reports real Codex activity producing visible LCD states; exact surface/version was not specified. CLI 0.180.0, IDE 0.171.0-alpha.13, desktop, concurrent-provider, multi-agent and runtime-performance behavior are not individually certified by that report.

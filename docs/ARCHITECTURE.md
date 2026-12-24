@@ -1,9 +1,15 @@
 # Architecture
 
+## M09 LED energy path
+
+`EventEngine` invokes a small accepted-event callback only after schema, identity, lifecycle and capacity checks succeed. `LedEnergyEngine` consumes those normalized events and current active agent/tool counts; it does not own lifecycle state and does not depend on LCD rendering. It composes a low blue-violet ambient layer, semantic traveling activity effects and short priority effects in six fixed slots. `LedDriver` samples at 30 Hz and transmits an eight-pixel frame using FastLED. `LedConfig.h` separates proposed board pin/count and output gates from animation tuning. The normal builds compile with LED output disabled; only the separate LED diagnostic environment enables the output path. See [LED_STRIP.md](LED_STRIP.md).
+
+> Latest project status (2026-12-24): M01–M07 are completed; owner reports real Codex activity producing visible LCD states. Exact Codex client/version remains unspecified. M09 hardware output stays disabled in normal firmware while LED part/electrical details await physical validation.
+
 > Latest owner report (2026-12-24): corrected Claude Code integration at `5619be4` was physically tested and appears to work correctly; M07 is COMPLETED. Stress, subagent, concurrent-session and runtime-performance evidence remains limited as recorded in PROJECT_STATE.md. M08 implementation is preserved and resumed; real Codex→LCD validation is pending. Earlier notices below are historical.
 
 
-> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+> Historical status notice: this M08 gate exception predates the later owner reports that M07 was completed and real Codex activity appeared on the LCD. See current status above.
 
 
 > M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
@@ -98,7 +104,7 @@ The following components are roadmap design, not implemented modules:
 - **Python collector:** Implemented in M06; see the host section below.
 - **Claude Code adapter:** Implemented in M07 under integrations/claude_code; active hook installation and real-session validation remain pending.
 - **OpenAI Codex adapter:** Provider-specific source using verified supported mechanisms and normalized provider events.
-- **LedEngine:** Non-blocking 16-LED ring behavior, after hardware is identified and verified.
+- **LedEnergyEngine / LedDriver:** Bounded ambient and accepted-event effects for the proposed 8-LED linear strip. Normal output is disabled; only the separate diagnostic environment enables FastLED.
 
 M04 implements the EventEngine and the in-process synthetic source. M05 adds the firmware SerialProtocol and development senders; M06 now implements the host collector. M07 implements Claude Code metadata observation; M08 remains planned.
 
@@ -112,7 +118,9 @@ flowchart LR
   Graph --> Physics[Implemented PhysicsEngine]
   Physics --> Render[Implemented RenderEngine]
   Render --> Display[Implemented DisplayDriver]
-  Events -. planned effects .-> LED[Planned LedEngine]
+  Events --> LedEnergy[Implemented LedEnergyEngine]
+  LedEnergy --> LedDriver[Implemented LedDriver / FastLED]
+  LedDriver --> Strip[8-LED linear strip, hardware pending]
 ```
 
 The future Python collector is intended to be the single host serial-port owner. Provider adapters should emit only approved minimal normalized metadata. The current firmware protocol accepts normalized metadata from a development utility; no collector or provider adapter is present.
@@ -134,6 +142,8 @@ Root install-hooks.sh resolves its own repository/interpreter and delegates to i
 ## M08 Codex provider
 
 Native trusted local hooks invoke integrations/codex/hook.py; no custom session client, serial access or log scraper. The adapter sanitizes a narrow identity/name allowlist and reuses the bounded M07 lifecycle core with an explicit provider namespace and category map. Default Claude behavior is unchanged. Normal callbacks are asynchronous; the synchronous Codex SessionEnd callback delegates only sanitized metadata to a detached bounded worker.
+
+Owner reports real Codex activity producing visible LCD states. The tested client surface/version was not specified; the documented CLI and IDE version support rows remain compatibility research rather than surface-specific physical test claims. Concurrent-provider, multi-agent and runtime-performance checks remain unverified.
 
 install-hooks.sh delegates through a provider selector, retaining Claude as default. The Codex backend injects only its event/marker/script parameters into the existing merge/backup/atomic editor; hooks.json scopes get runtime precedence guards. No notify/TOML/permission/trust changes are made. Both providers use the same collector with independent provider/session scopes and existing global firmware capacities. See CODEX_INTEGRATION.md for actual interface/version support and unavailable telemetry.
 

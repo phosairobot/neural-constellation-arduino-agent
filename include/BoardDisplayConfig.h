@@ -1,7 +1,7 @@
 #pragma once
 
 // Owner-verified LCD wiring for the current Arduino Nano ESP32 project.
-// Keep unconfirmed peripherals (including the LED ring) out of this map.
+// Keep unconfirmed peripherals out of this verified LCD-only map.
 namespace board_display {
 constexpr int kSclk = 48;
 constexpr int kMosi = 38;

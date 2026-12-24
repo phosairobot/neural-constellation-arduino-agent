@@ -1,5 +1,17 @@
 # Native graph, physics, and event tests
 
+## M09 LED energy tests
+
+Compile and run the pure native energy engine checks (semantic mapping,
+bounded effects, intensity decay, color bounds and pixel index safety):
+
+```sh
+c++ -std=c++11 -O2 -Wall -Wextra -pedantic -Iinclude \
+  src/LedEnergyEngine.cpp test/native/test_led_energy.cpp \
+  -o /tmp/neural-constellation-led-tests
+/tmp/neural-constellation-led-tests
+```
+
 The graph and physics modules do not depend on Arduino or LovyanGFX and can be
 tested on the host. From the project root, compile and run the bounded-capacity,
 reference-safety, lifecycle, catch-up, and ten-minute simulation checks with:

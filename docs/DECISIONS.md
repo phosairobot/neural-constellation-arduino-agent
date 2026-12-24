@@ -1,9 +1,9 @@
 # Architecture decisions
 
-> Latest owner report (2026-12-24): corrected Claude Code integration at `5619be4` was physically tested and appears to work correctly; M07 is COMPLETED. Concurrent-hook retry, ordered dependency batches, terminal reconciliation and 3-second minimum presentation protection are documented under ADR-026. M08 implementation remains preserved; real Codex validation is pending. Earlier notices below are historical.
+> Latest owner report (2026-12-24): M01–M07 are completed and real Codex activity has produced visible LCD states. Exact Codex interface/version is unspecified; concurrent-provider, multi-agent and runtime checks remain unverified. M09 implements a disabled-by-default 8-LED linear energy path with chipset/electrical validation pending.
 
 
-> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+> Historical status notice: this M08 gate exception predates the later owner reports that M07 was completed and real Codex activity appeared on the LCD. See current status above.
 
 
 > M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
@@ -45,7 +45,7 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Context:** LCD wiring and bus settings are owner-verified and already run on the board.
 - **Decision:** Keep the verified SPI2 host, 40 MHz write and 16 MHz read settings, GPIO48 SCLK, GPIO38 MOSI, GPIO17 DC, GPIO21 CS, GPIO18 reset, no MISO and disabled display readback. Do not assign a backlight PWM GPIO.
 - **Rationale:** A working physical hardware baseline is more valuable than speculative changes.
-- **Consequences:** Changes to these values require explicit owner approval; no LED ring GPIO may be inferred.
+- **Consequences:** Changes to these values require explicit owner approval; no other LED GPIO may be inferred from this proposed mapping.
 
 ## ADR-004: Separate hardware, visual state and rendering
 
@@ -208,3 +208,10 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Firmware decision:** A completed node becomes reclaimable only after its3s birth-relative minimum presentation. Prefer eligible oldest history; reject/count if all slots are active or protected. Unlimited20ms arrivals cannot fit fixed40-node storage with a3s minimum. Do not enlarge arrays without MCU measurements.
 - **Accounting:** Separate hook, normalized, queue, unacknowledged write, schema/identity/EventEngine, graph/effect and render-submission evidence. Transient replacement and particle drops are explicit. Numeric diagnostics remain best effort and privacy-safe. Normal artwork has no overlay or new visual parameters.
 - **Status:** Automated/native/four-build checks pass. Owner reports physically testing corrected Claude integration at `5619be4`; M07 is COMPLETED. This report does not verify untested stress/subagent/concurrent-session/runtime-performance behavior. Existing M08 implementation is preserved and resumed; no M09.
+
+## ADR-027: Add a disabled-by-default linear LED energy output
+
+- **Status:** Implemented; physical hardware validation pending.
+- **Context:** The owner specified an 8-LED linear strip at physical D7 / Nano ESP32 GPIO10. Chipset, supply voltage, color order and electrical wiring are not confirmed.
+- **Decision:** Keep the LED board mapping in `LedConfig.h`, preserve all verified LCD values, select pinned FastLED 3.10.8 for ESP32 hardware-assisted output, and gate normal output off at compile time. Provide a separate LED diagnostic environment. Consume only accepted EventEngine events through a callback; keep the effect engine independent from rendering and bounded to six slots.
+- **Consequences:** No power budget or electrical safety is inferred from the conservative software brightness/current configuration. FastLED transmission uses the platform's ESP32 LED peripheral backend, but runtime overlap with LovyanGFX/USB and physical timing still require board validation. The diagnostic build intentionally enables output and must be manually uploaded by the owner after wiring checks.

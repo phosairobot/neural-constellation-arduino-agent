@@ -1,9 +1,9 @@
 # Hardware
 
-> Latest owner report (2026-12-24): corrected Claude Code integration at `5619be4` was physically tested and appears to work correctly; M07 is COMPLETED. This does not measure stress or runtime performance. The preserved M08 Codex integration remains pending real Codex→LCD validation. Earlier notices below are historical.
+> Latest owner report (2026-12-24): M01–M07 are completed and real Codex activity has produced visible LCD states. The exact Codex surface/version was not specified. M09 uses the owner's proposed 8-LED linear strip on physical D7 / GPIO10; chipset, voltage, color order and wiring remain unvalidated. LED output stays disabled in normal firmware.
 
 
-> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+> Historical status notice: this M08 gate exception predates the later owner reports that M07 was completed and real Codex activity appeared on the LCD. See current status above.
 
 
 > M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
@@ -58,13 +58,13 @@ LovyanGFX bus and panel settings are centralized in `include/BoardDisplayConfig.
 
 - The active PlatformIO environment is named `arduino_nano_esp32`, but the exact physical Nano ESP32 board/revision has not been independently recorded here. Keep the PlatformIO board selection under review against the actual board.
 - Backlight wiring/control is unknown. The confirmed configuration assigns no GPIO and must remain so until verified.
-- LED ring model, power requirements, and data GPIO are unknown. No ring pin is assigned.
+- Proposed LED strip: 8 linear pixels, physical Arduino D7 mapped to ESP32 GPIO10 with `BOARD_USES_HW_GPIO_NUMBERS`. WS2812B-compatible chipset and GRB order are provisional; strip supply voltage and electrical wiring are not owner-validated. See [LED_STRIP.md](LED_STRIP.md). Normal firmware keeps LED output disabled.
 - Touch hardware/controller and wiring have not been established in this project snapshot; no touch driver is configured.
 - No IMU, audio output, or persistent configuration has been established for this display milestone.
 
 ## Display test mode
 
-The diagnostic renderer is independent of USB Serial, agent integrations, and the LED ring. Set `-DNC_DISPLAY_TEST_MODE=1` in the active environment's `build_flags` in `platformio.ini`, build and upload, then restore `0` to disable it. On boot it shows red, green, then blue screens with edge/orientation markers and labels, followed by a black-background diagnostic scene. These diagnostics are separate from the normal constellation artwork.
+The display diagnostic is independent of USB Serial, agent integrations and the proposed 8-LED strip. Set `-DNC_DISPLAY_TEST_MODE=1` in the display diagnostic environment, build and upload, then restore the normal environment. On boot it shows red, green, then blue screens with edge/orientation markers and labels, followed by a black-background diagnostic scene. LED diagnostics have their own environment; see [LED_STRIP.md](LED_STRIP.md).
 
 The diagnostic loop is nonblocking and uses elapsed time for animation. See [VISUAL_ENGINE.md](VISUAL_ENGINE.md) for the active renderer's buffering strategy, memory report and build instructions.
 
@@ -118,7 +118,7 @@ Host-only shell/Python configuration utility and runtime scope guard. No firmwar
 
 ## M08 validation boundary
 
-Owner confirms M01–M07, including the corrected Claude integration, physically validated as reported. M08 authorization and implementation remain separate. Codex work changes only host observer/configuration tooling/tests; approved abda943 sources, display configuration and firmware remain unchanged. No Codex LCD validation occurred. Runtime cadence, throughput and reconnect stress remain unverified.
+Owner reports M01–M07 completed and real Codex activity producing visible LCD states. The surface and version used for that report are unspecified, so no individual CLI, IDE or desktop build is certified. Concurrent-provider, multi-agent and runtime-performance checks remain unverified.
 
 ## M07 owner feedback and corrective baseline
 
