@@ -148,3 +148,7 @@ Approved firmware/configuration remains unchanged (`git diff abda943 -- src incl
 Complete Python suite:45 tests PASS, no skips. This includes the existing collector/adapter tests and actual M05 parser compatibility (58 accepted fixture/scenario events), plus temporary-only installer tests for confirmation, exact-byte private backups, idempotence, backup failure preservation/cleanup, removal, scope overlap/legacy handling, stale callbacks, custom configuration directories, relative/space/symlink paths, Python resolution and git worktree locations. `bash -n install-hooks.sh` and `git diff --check` pass.
 
 No active owner configuration was changed. No approved firmware/config diff from abda943, no upload, no M08. Next task remains owner preview/confirmed hook installation and real M07 Claude→LCD validation; quantitative performance and reconnect stress remain unverified.
+
+## M08 gate exception
+
+Owner cannot currently perform real Claude validation and expressly authorized Codex M08 in parallel. M07 remains physically pending. Its default lifecycle, identifiers, installer commands, private state and forwarder behavior are preserved; reusable editor/state functions now accept explicit Codex parameters. `--provider claude` remains the default; `--provider both` makes separate confirmed changes. Codex installation/removal does not remove Claude markers or settings.

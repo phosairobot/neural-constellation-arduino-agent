@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+
+
 > M07 installer convenience update: executable install-hooks.sh reuses the M07 editor, previews/confirms changes, creates private backups, reports status, and guards project/global overlap. Tests use temporary configurations only; no active owner configuration or firmware changed. M07 physical validation remains pending; M08 not started. See README.md and CLAUDE_CODE_INTEGRATION.md.
 
 
@@ -32,7 +35,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M06 COMPLETED; M07 IMPLEMENTED with physical real-session validation pending.**
+**M01–M06 COMPLETED; M07 and M08 IMPLEMENTED, physical provider validation pending.**
 
 - M01–M03 remain completed with their recorded owner validation.
 - M04 and M05 are COMPLETED. The owner physically approved `abda943`: USB serial event processing, dual-layer visual separation, semantic hues, dynamic clusters, placement/separation, connections/particles, extended visual memory and slow fade.
@@ -40,7 +43,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 - M06 implements bounded loopback TCP input, allowlisted v1 normalization, a bounded age-limited queue, sole-owner pyserial transport/reconnection, a generic short-timeout forwarder and simulator TCP mode. M07 hook utilities are implemented but not installed in active settings.
 - M06 automated tests use real localhost sockets and mocked serial; the actual native firmware parser accepts both collector-normalized scenarios. Owner confirmed collector→USB→LCD; reconnect stress and measured throughput remain unverified.
 - Quantitative MCU render/physics cost, cadence, sprite allocation and flicker are still unmeasured. Owner visual approval does not imply these measurements.
-- M07 was explicitly authorized and is implemented; do not start M08.
+- Owner expressly authorized M08 before M07 physical approval. M08 is implemented; do not start M09.
 
 ## Latest implementation summary
 
@@ -108,7 +111,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 - M03 fixed-step throughput and render cadence have not been measured on the Nano ESP32. The native ten-minute simulation is a host stability check, not an MCU performance result.
 - M03 motion and dynamic graph behavior have owner-confirmed physical validation; measured MCU physics throughput, render cadence, sprite allocation and flicker remain unverified.
 - M05 protocol v1 has no acknowledgements. Simulator write summaries prove only that the host serial API accepted each complete write; inspect optional on-screen counters to establish parser/EventEngine acceptance. CDC backpressure behavior has not been tested on hardware.
-- The M06 collector and M07 Claude Code adapter are implemented; the adapter is not installed or physically approved. No M08 provider adapter or LED effects are implemented.
+- The M06 collector and M07 Claude Code adapter are implemented; the adapter is not installed or physically approved. The M08 Codex adapter is implemented but not installed or physically approved. No LED effects are implemented.
 - LED ring model, wiring and GPIO remain unconfirmed. No LED GPIO is assigned.
 - No touch controller, IMU, audio hardware or persistent settings are established.
 
@@ -137,7 +140,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 
 ## Next recommended task
 
-Owner review of M07 generated hook configuration, explicit project-local installation when approved, then the disposable real Claude task and LCD comparison in CLAUDE_CODE_INTEGRATION.md. No active Claude settings were modified by this task. Keep M07 physical validation pending; do not start M08.
+Owner review of Codex configuration preview, explicit installation/trust when ready, and real CLI/normal-workflow LCD test per CODEX_INTEGRATION.md. Validate IDE/desktop separately on their actual harness versions. M07 remains pending until Claude testing is possible; M08 physical approval remains pending. Do not start M09.
 
 ## Repository and history inspection
 
@@ -199,3 +202,5 @@ Approved firmware/configuration remains unchanged (`git diff abda943 -- src incl
 Complete Python suite:45 tests PASS, no skips. This includes the existing collector/adapter tests and actual M05 parser compatibility (58 accepted fixture/scenario events), plus temporary-only installer tests for confirmation, exact-byte private backups, idempotence, backup failure preservation/cleanup, removal, scope overlap/legacy handling, stale callbacks, custom configuration directories, relative/space/symlink paths, Python resolution and git worktree locations. `bash -n install-hooks.sh` and `git diff --check` pass.
 
 No active owner configuration was changed. No approved firmware/config diff from abda943, no upload, no M08. Next task remains owner preview/confirmed hook installation and real M07 Claude→LCD validation; quantitative performance and reconnect stress remain unverified.
+
+Final M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three existing native suites PASS (graph/physics, EventEngine, SerialProtocol). Actual firmware-parser compatibility accepts 71/71 interleaved scenario/provider events, zero invalid/rejected. Bash syntax and whitespace checks PASS. Approved firmware/hardware sources are unchanged. No active provider settings, real model task, USB access or firmware upload; M07 and M08 physical validation remain pending. Next: owner configuration preview and real Codex→LCD validation; no M09.

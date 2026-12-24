@@ -268,6 +268,24 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
             if process.returncode is None:
                 process.kill();await process.wait()
 
+    async def test_concurrent_provider_batches(self):
+        from integrations.codex.adapter import process as codex
+        from integrations.claude_code.adapter import process as claude
+        def scenario(adapter):
+            state={};events=[]
+            for kind in ("SessionStart","SessionEnd"):
+                events.extend(adapter(state,dict(hook_event_name=kind,session_id="same-raw-session")))
+            return events
+        first,second=scenario(claude),scenario(codex)
+        await asyncio.gather(asyncio.to_thread(forward_batch,first,"127.0.0.1",self.port),asyncio.to_thread(forward_batch,second,"127.0.0.1",self.port))
+        await until(lambda:self.service.stats["written"]==len(first)+len(second))
+        records=self.wire()
+        self.assertEqual({e["agent"] for e in records},{"claude-code","codex"})
+        self.assertEqual(len({e["session"] for e in records}),2)
+        for provider in ("claude-code","codex"):
+            kinds=[e["event"] for e in records if e["agent"]==provider]
+            self.assertEqual(kinds,["session_start","agent_start","agent_complete","session_complete"])
+
     async def test_forwarder(self):
         await asyncio.to_thread(forward,event(),"127.0.0.1",self.port)
         await until(lambda:self.service.stats["written"]==1)

@@ -1,5 +1,8 @@
 # Hardware
 
+> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+
+
 > M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
 
 
@@ -109,3 +112,7 @@ Owner physically confirmed M06 collector→USB→LCD at01a4735. Throughput, reco
 ## Hook installer convenience update
 
 Host-only shell/Python configuration utility and runtime scope guard. No firmware, LCD configuration or upload changes. Temporary settings tests establish configuration behavior, not physical Claude→LCD validation or measured runtime performance.
+
+## M08 validation boundary
+
+Owner confirms M01–M06 physically validated, but cannot currently validate Claude. Explicit M08 authorization preserves M07 as implemented/pending. Codex work changes only host observer/configuration tooling/tests; approved abda943 sources, display configuration and firmware remain unchanged. No upload or actual provider LCD validation occurred. Runtime cadence, throughput and reconnect stress remain unverified.

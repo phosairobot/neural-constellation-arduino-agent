@@ -1,5 +1,8 @@
 # Architecture decisions
 
+> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+
+
 > M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
 
 
@@ -189,3 +192,9 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 
 - **Decision:** Reuse the M07 editor behind a root executable/menu. Always preview and confirm before writes; save exact prior bytes privately before atomic replacement. Updated project callbacks take precedence over updated global callbacks using configuration-only scope discovery, rather than relying on merged Claude hook lists. Legacy global callbacks take safety priority until upgraded.
 - **Consequences:** No automatic migration or active-profile changes. Shared project hooks require an explicit uninstall before local migration; project uninstall handles both files with per-file backups. Raw cwd is never forwarded/stored/logged. Unknown externally-created legacy duplicates require explicit cleanup. Common private state supports scope changes. Physical M07 review remains pending; M08 stays unstarted.
+
+## ADR-025: Authorize M08 before M07 physical validation and prefer native Codex hooks
+
+- **Authorization:** Owner explicitly waived M07 physical completion as a prerequisite to M08. Neither provider is marked physically approved by this implementation.
+- **Decision:** Use verified CLI0.180.0 native hooks for normal interactive observation. Avoid SDK/exec replacement clients, private logs and undocumented app taps. Reuse lifecycle/state/forwarder with a separate Codex namespace; category mapping reads tool names only. Do not infer errors from result text or treat model-request retries as agent failure.
+- **Consequences:** No uniform tool/agent failure telemetry. Native hooks are version/surface dependent; installed older IDE and desktop require real validation. End cleanup is detached because Codex SessionEnd is synchronous. Provider-aware installer preserves Claude defaults and reuses backups/merges; active owner settings stay untouched. M09 remains unstarted.

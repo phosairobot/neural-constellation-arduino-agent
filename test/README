@@ -42,3 +42,7 @@ The full Python discovery command also runs sanitized Claude hook fixtures and t
 ## Hook installation utility tests
 
 The full Python suite also exercises install-hooks.sh and its M07-backed front end with temporary HOME/configuration directories, confirmation and cancellation, private backups/failure cleanup, repeated installs, selective removal, global/project precedence, legacy hooks, custom config locations, worktrees, script/interpreter symlinks, relative paths and spaces. No active owner settings are changed.
+
+## M08 Codex and cross-provider tests
+
+Full Python discovery now passes54 tests, including sanitized Codex metadata, shared lifecycle correlation, child-agent tools, provider namespaces, concurrent TCP clients, silent collector failure, detached sanitized SessionEnd, temporary provider selection/install/removal and project/global overlap. The actual firmware parser accepts71/71 interleaved events (45 scenarios +13 Claude +13 Codex), including deliberately identical raw provider IDs. All three native suites also pass. No active provider settings, real sessions or hardware access are part of these tests. See docs/CODEX_INTEGRATION.md for version compatibility and manual validation.

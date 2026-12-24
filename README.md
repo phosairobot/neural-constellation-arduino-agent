@@ -1,6 +1,6 @@
 # Neural Constellation
 
-Generative constellation artwork on Arduino Nano ESP32 and an ILI9341 LCD, driven by sanitized AI activity metadata. Approved visual firmware: `abda943`; owner-approved collector baseline: `01a4735`. M07 Claude Code integration is implemented; real-session/LCD approval remains pending. M08 is not started.
+Generative constellation artwork on Arduino Nano ESP32 and an ILI9341 LCD, driven by sanitized AI activity metadata. Approved visual firmware: `abda943`; owner-approved collector baseline: `01a4735`. M07 Claude Code integration is implemented; real-session/LCD approval remains pending. M08 is implemented with real Codex/hardware validation pending.
 
 ## Claude Code hooks
 
@@ -44,6 +44,26 @@ Backups are sibling `settings*.json.nc-backup-<UTC>-<unique>.json` files with mo
 [Claude integration and manual LCD procedure](docs/CLAUDE_CODE_INTEGRATION.md) · [Collector installation/commands](docs/COLLECTOR.md) · [Project state](docs/PROJECT_STATE.md) · [Firmware protocol](docs/EVENT_PROTOCOL.md).
 
 The script manages hooks only; it does not start the collector, configure permissions, upload firmware or run a real Claude task.
+
+## OpenAI Codex (M08)
+
+The owner explicitly authorized M08 while M07 Claude physical validation remains pending. Codex integration uses official native hooks, targeting local CLI0.180.0; older IDE/desktop harnesses need separate validation. It does not replace the interactive client or scrape logs.
+
+```sh
+./install-hooks.sh --provider codex --project "$PWD" --dry-run
+./install-hooks.sh --provider codex --project "$PWD"
+./install-hooks.sh --provider codex --project "$PWD" --status
+./install-hooks.sh --provider codex --project "$PWD" --uninstall
+./install-hooks.sh --provider codex --global --dry-run
+./install-hooks.sh --provider codex --global
+./install-hooks.sh --provider codex --global --uninstall
+./install-hooks.sh --provider both --project "/absolute/project" --dry-run
+./install-hooks.sh --provider both --project "/absolute/project"
+```
+
+Claude remains the default provider; `--provider claude` explicitly selects the existing installer. Provider `both` confirms each provider independently. Codex settings go only into trusted-project `.codex/hooks.json` or `$CODEX_HOME/hooks.json` (default `~/.codex/hooks.json`), with preview, confirmation, private backups, idempotence and selective marker-based removal. No permissions/trust/notify values are modified; review hooks normally in Codex. Project/global guards prevent supported overlapping standalone installs from both sending.
+
+Codex colors reflect observed metadata: Bash is shell, apply_patch is edit, unknown tools are other. No success/failure or read/search intent is inferred from commands/results. M08 real hardware validation and M07 real Claude validation remain pending. [Compatibility, limitations and manual procedure](docs/CODEX_INTEGRATION.md).
 
 ## Tests
 

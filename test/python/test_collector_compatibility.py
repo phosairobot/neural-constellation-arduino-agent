@@ -28,11 +28,22 @@ class FirmwareContractTests(unittest.TestCase):
                     with patch.object(simulator.time,"sleep",return_value=None):
                         simulator.run_scenario(sim,name,0,0)
             from integrations.claude_code.adapter import process
-            state={}
+            from integrations.codex.adapter import process as codex_process
+            from itertools import zip_longest
+            fixtures=[json.loads(Path("test/fixtures/claude_hooks.json").read_text()),json.loads(Path("test/fixtures/codex_hooks.json").read_text())]
+            states=[{},{}];tools=[{},{}]
             with wire.open("ab") as stream:
-                for hook in json.loads(Path("test/fixtures/claude_hooks.json").read_text()):
-                    for event in process(state,hook):
-                        stream.write(encode(normalizer.normalize(event)))
+                for pair in zip_longest(*fixtures):
+                    for provider,hook in enumerate(pair):
+                        if hook is None:continue
+                        hook=dict(hook,session_id="shared-provider-session")
+                        if "agent_id" in hook:hook["agent_id"]="shared-child"
+                        if "tool_use_id" in hook:
+                            mapping=tools[provider]
+                            mapping.setdefault(hook["tool_use_id"],"shared-tool-"+str(len(mapping)))
+                            hook["tool_use_id"]=mapping[hook["tool_use_id"]]
+                        for event in (process if provider==0 else codex_process)(states[provider],hook):
+                            stream.write(encode(normalizer.normalize(event)))
             executable=root/"parser"
             subprocess.run(["c++","-std=c++11","-O2","-Wall","-Wextra","-pedantic","-Iinclude",
                             "-I.pio/libdeps/arduino_nano_esp32/ArduinoJson/src",
@@ -41,4 +52,4 @@ class FirmwareContractTests(unittest.TestCase):
                             "test/native/test_collector_protocol.cpp","-o",str(executable)],
                            check=True,capture_output=True,timeout=60)
             result=subprocess.run([str(executable),str(wire)],check=True,capture_output=True,text=True,timeout=10)
-            self.assertIn("0 invalid, 0 EventEngine rejected",result.stdout)
+            self.assertIn("71 accepted, 71 lines, 0 invalid, 0 EventEngine rejected",result.stdout)

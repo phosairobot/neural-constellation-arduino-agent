@@ -30,10 +30,10 @@ def metadata(payload):
     return result
 
 
-def process(state, payload):
+def process(state, payload, provider="claude-code", categories=None):
     p = metadata(payload)
     hook = p["hook_event_name"]
-    sid = opaque("session", p["session_id"])
+    sid = opaque("session", p["session_id"]) if provider == "claude-code" else opaque(provider, "session", p["session_id"])
     sessions = state.setdefault("sessions", {})
     s = sessions.get(sid)
     if s is None:
@@ -78,7 +78,7 @@ def process(state, payload):
     output = []
 
     def emit(kind, **fields):
-        output.append(dict(agent="claude-code", session=wire_session, event=kind,
+        output.append(dict(agent=provider, session=wire_session, event=kind,
                            event_id=opaque(key, kind, len(output)), **fields))
 
     def main():
@@ -118,7 +118,7 @@ def process(state, payload):
             if sum(len(value["tools"]) for value in sessions.values()) >= 16:
                 raise ValueError("tool_capacity")
             owner = actor()
-            category = CATEGORIES.get(p["tool_name"], "other")
+            category = (CATEGORIES if categories is None else categories).get(p["tool_name"], "other")
             s["tools"][tool] = dict(agent_id=owner, tool=category)
             emit("tool_start", agent_id=owner, tool_id=tool, tool=category)
         else:

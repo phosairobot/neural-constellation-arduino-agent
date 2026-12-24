@@ -1,5 +1,8 @@
 # Architecture
 
+> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+
+
 > M07 Claude Code adapter IMPLEMENTED; real-session/LCD validation PENDING. Installed CLI2.1.353 and current official hook schemas researched. No active Claude settings changed. M06 remains owner-approved (`01a4735`), visuals/firmware `abda943`; M08 is not started. See [integration procedure](CLAUDE_CODE_INTEGRATION.md). Earlier authorization/pending notes below are historical.
 
 
@@ -124,3 +127,9 @@ Official async command callbacks invoke integrations/claude_code/hook.py. The ad
 ## M07 thin installation utility
 
 Root install-hooks.sh resolves its own repository/interpreter and delegates to integrations/claude_code/setup.py, which only selects scopes/menu/status and invokes the existing M07 configuration editor for preview/apply/remove. Backups and all configuration merges live in that editor. scope.py provides configuration-only runtime precedence: project over global, with legacy safety handling and stale-callback suppression. Activity content remains excluded; cwd is read solely to locate applicable settings. No setup daemon, collector lifecycle management, permission changes or embedded modifications are introduced.
+
+## M08 Codex provider
+
+Native trusted local hooks invoke integrations/codex/hook.py; no custom session client, serial access or log scraper. The adapter sanitizes a narrow identity/name allowlist and reuses the bounded M07 lifecycle core with an explicit provider namespace and category map. Default Claude behavior is unchanged. Normal callbacks are asynchronous; the synchronous Codex SessionEnd callback delegates only sanitized metadata to a detached bounded worker.
+
+install-hooks.sh delegates through a provider selector, retaining Claude as default. The Codex backend injects only its event/marker/script parameters into the existing merge/backup/atomic editor; hooks.json scopes get runtime precedence guards. No notify/TOML/permission/trust changes are made. Both providers use the same collector with independent provider/session scopes and existing global firmware capacities. See CODEX_INTEGRATION.md for actual interface/version support and unavailable telemetry.

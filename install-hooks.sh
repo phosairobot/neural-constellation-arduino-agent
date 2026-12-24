@@ -25,4 +25,4 @@ python_path="$(cd -P -- "$(dirname -- "$python_path")" && pwd)/$(basename -- "$p
   echo "È richiesto Python 3.11+." >&2; exit 1;
 }
 cd -- "$repo_dir"
-exec "$python_path" -m integrations.claude_code.setup --invocation-cwd "$invocation_cwd" "$@"
+exec "$python_path" -m integrations.setup --invocation-cwd "$invocation_cwd" "$@"

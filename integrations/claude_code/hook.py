@@ -13,7 +13,7 @@ from collector.forwarder import forward_batch
 from integrations.claude_code.adapter import process
 
 
-def run(state_dir, payload, sender=forward_batch, host="127.0.0.1", port=8765):
+def run(state_dir, payload, sender=forward_batch, host="127.0.0.1", port=8765, processor=process):
     folder = Path(state_dir)
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (folder / "state.lock").open("a") as lock:
@@ -26,7 +26,7 @@ def run(state_dir, payload, sender=forward_batch, host="127.0.0.1", port=8765):
         if path.exists() and path.stat().st_size > 262144:
             return
         state = json.loads(path.read_text()) if path.exists() else {}
-        events = process(state, payload)
+        events = processor(state, payload)
         if events:
             sender(events, host=host, port=port, timeout=0.15)
         # Commit only after the send succeeds; no raw input is ever written.

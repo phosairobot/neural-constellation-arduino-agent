@@ -19,7 +19,7 @@ def managed(handler):
     return isinstance(handler, dict) and handler.get("type") == "command" and isinstance(handler.get("command"), str) and handler["command"].endswith(MARKER)
 
 
-def merge(settings, command, remove=False):
+def merge(settings, command, remove=False, *, ownership=managed, hook_names=HOOKS):
     result=copy.deepcopy(settings)
     hooks=result.setdefault("hooks", {})
     if not isinstance(hooks,dict):
@@ -31,11 +31,11 @@ def merge(settings, command, remove=False):
         for group in hooks[event]:
             if not isinstance(group,dict) or not isinstance(group.get("hooks"),list):
                 raise ValueError("invalid_settings")
-            owned=any(managed(item) for item in group["hooks"])
+            owned=any(ownership(item) for item in group["hooks"])
             if not owned:
                 groups.append(group)
             else:
-                group["hooks"]=[item for item in group["hooks"] if not managed(item)]
+                group["hooks"]=[item for item in group["hooks"] if not ownership(item)]
                 if group["hooks"]:
                     groups.append(group)
         if groups:
@@ -43,7 +43,7 @@ def merge(settings, command, remove=False):
         else:
             del hooks[event]
     if not remove:
-        for event in HOOKS:
+        for event in hook_names:
             hooks.setdefault(event,[]).append(dict(hooks=[dict(type="command", command=command, async_=True)]))
             hooks[event][-1]["hooks"][0]["async"]=hooks[event][-1]["hooks"][0].pop("async_")
     if not hooks:
@@ -51,7 +51,7 @@ def merge(settings, command, remove=False):
     return result
 
 
-def main(argv=None):
+def main(argv=None, *, hook_names=HOOKS, marker=MARKER, merger=None, hook_script=None, scope_style="claude"):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=("install","remove"))
     parser.add_argument("--settings",type=Path,required=True)
@@ -70,22 +70,23 @@ def main(argv=None):
         executable=args.python.absolute()
         if not executable.is_file() or not os.access(executable,os.X_OK):
             raise ValueError("python_executable_required")
-        script=Path(__file__).with_name("hook.py").resolve()
+        script=Path(hook_script).resolve() if hook_script else Path(__file__).with_name("hook.py").resolve()
         if args.settings.is_symlink():
             raise ValueError("settings_symlink_not_supported")
         scope_args=[]
         if args.scope:
             global_settings=args.global_settings or Path.home()/".claude"/"settings.json"
-            scope_args=["--scope",args.scope,"--settings-path",str(args.settings.absolute()),"--global-settings",str(global_settings.absolute())]
-        command=shlex.join([str(executable),str(script),"--state-dir",str(args.state_dir.absolute()),"--host",args.host,"--port",str(args.port),*scope_args])+" >/dev/null 2>&1 "+MARKER
+            scope_args=["--settings-path",str(args.settings.absolute()),"--global-settings",str(global_settings.absolute())]
+            if scope_style=="claude":scope_args=["--scope",args.scope,*scope_args]
+        command=shlex.join([str(executable),str(script),"--state-dir",str(args.state_dir.absolute()),"--host",args.host,"--port",str(args.port),*scope_args])+" >/dev/null 2>&1 "+marker
         original=args.settings.read_bytes() if args.settings.exists() else b"{}"
         settings=json.loads(original)
         if not isinstance(settings,dict):
             raise ValueError("invalid_settings")
-        updated=merge(settings,command,args.action=="remove")
+        updated=(merger or merge)(settings,command,args.action=="remove")
         if not args.apply:
             # Never print unrelated settings, environment values, or hook commands.
-            print(json.dumps({"action":args.action,"applied":False,"managed_hooks":0 if args.action=="remove" else len(HOOKS),"changed":updated!=settings,"command":command if args.action=="install" else None},indent=2))
+            print(json.dumps({"action":args.action,"applied":False,"managed_hooks":0 if args.action=="remove" else len(hook_names),"changed":updated!=settings,"command":command if args.action=="install" else None},indent=2))
             return 0
         if updated == settings:
             print("Neural Constellation settings already match; no changes")

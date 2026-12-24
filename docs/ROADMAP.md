@@ -1,5 +1,8 @@
 # Neural Constellation roadmap
 
+> Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
+
+
 > M07 installer convenience update: executable install-hooks.sh reuses the M07 editor, previews/confirms changes, creates private backups, reports status, and guards project/global overlap. Tests use temporary configurations only; no active owner configuration or firmware changed. M07 physical validation remains pending; M08 not started. See README.md and CLAUDE_CODE_INTEGRATION.md.
 
 
@@ -106,13 +109,14 @@ The repository's initial local Git baseline captures the current LCD foundation 
 
 ## M08 - OpenAI Codex Integration
 
-- **Objective:** Add a provider-specific adapter using verified official Codex integration mechanisms.
-- **Dependencies:** M06 and verified officially supported integration mechanisms.
-- **Deliverables:** Event normalization; representation of parallel agent activity where observable; end-to-end testing.
-- **Acceptance criteria:** Supported Codex activity is normalized with privacy-preserving metadata and tested end to end; parallel activity is represented only where evidence permits.
-- **Implementation status:** PLANNED.
-- **Compilation status:** NOT STARTED (host software).
-- **Hardware validation status:** NOT STARTED.
+- **Objective:** Observe real local Codex activity through supported hooks, preserving ordinary interactive clients and approved collector/firmware.
+- **Authorization:** Owner explicitly permitted M08 before M07 physical validation. This is not M07 approval.
+- **Deliverables:** Version/surface/source research; dedicated Codex allowlist adapter; shared bounded lifecycle/forwarder; canonical tool mapping; subagent identity; nonblocking end cleanup; provider-aware preview/confirmed backup installer; cross-provider fixtures and actual firmware compatibility; manual validation documentation.
+- **Implementation status:** IMPLEMENTED; no active Codex configuration installed.
+- **Automated validation:** Python/native suites and actual firmware parser compatibility, including interleaved providers with shared raw IDs.
+- **Compatibility:** Primary target CLI0.180.0 native hooks. Installed IDE harness0.171.0-alpha.13 and unverified desktop require separate validation. No private log scraping or arbitrary existing-session SDK observer.
+- **Physical validation:** PENDING real Codex→collector→USB→LCD. M07 also remains physically pending.
+- **Limitations:** tool_error/agent_error and command-derived read/search intent are not fabricated; global firmware capacities still apply across providers. M09 not authorized.
 
 ## M09 - LED Ring
 

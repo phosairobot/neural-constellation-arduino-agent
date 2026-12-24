@@ -245,3 +245,12 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - Added temporary-directory tests for backup/idempotence/confirmation, project/global precedence/removal, legacy hooks, custom config directories, paths with spaces, script symlinks and cwd-independent hook execution. Full validation results below.
 - No active owner settings edited, no firmware changes/upload, no M08. Next: owner preview/confirmed installation and actual M07 LCD review.
 - Final validation:45 Python tests PASS/no skips (including existing58-event actual M05 parser compatibility). Bash syntax/whitespace checks PASS. Backup failure leaves original configuration intact and removes temporary files. No active settings or firmware/configuration changes, no upload. M07 physical approval still pending.
+
+### 2026-12-24 - M08 - Native Codex observation
+
+- Owner explicitly authorized proceeding while M07 real Claude validation is unavailable; M07 remains pending. Inspected CLI0.180.0, installed IDE extension26.1117.31558/harness0.171.0-alpha.13, official docs and pinned release hook source; generated installed app-server schemas without starting a conversation.
+- Selected native hooks for the normal local workflow. Added Codex sanitizer/processor over shared bounded lifecycle/state, domain-separated provider identities, canonical name-only classification, conservative unsupported-error policy, detached sanitized SessionEnd cleanup, and provider-aware hook installer over the existing merge/backup/confirmation path. Claude defaults and collector/firmware remain preserved.
+- Added sanitized Codex fixture, privacy/correlation/subagent/ID/unavailability/installation/removal tests, concurrent provider TCP test, and interleaved provider native-parser validation. Final results below.
+- No active owner settings changed, no real model task or physical Codex validation, no firmware/upload, no M09. Next: owner preview/trust/install and real Codex LCD test; older IDE/desktop compatibility tested separately.
+
+Final M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three existing native suites PASS (graph/physics, EventEngine, SerialProtocol). Actual firmware-parser compatibility accepts 71/71 interleaved scenario/provider events, zero invalid/rejected. Bash syntax and whitespace checks PASS. Approved firmware/hardware sources are unchanged. No active provider settings, real model task, USB access or firmware upload; M07 and M08 physical validation remain pending. Next: owner configuration preview and real Codex→LCD validation; no M09.
