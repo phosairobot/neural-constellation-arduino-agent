@@ -4,6 +4,7 @@
 # Local editor state. Keep only the shared extension recommendation.
 /.vscode/*
 !/.vscode/extensions.json
+/.codex/
 
 # Python virtual environments and bytecode/cache.
 **/.venv/
