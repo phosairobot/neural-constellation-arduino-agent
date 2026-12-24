@@ -1,6 +1,7 @@
 #include "RenderEngine.h"
 #include "EventSourceConfig.h"
 #include "VisualRenderData.h"
+#include "OperationalLayout.h"
 
 #include <Arduino.h>
 #include <math.h>
@@ -31,15 +32,7 @@ uint16_t scaledColor(visual_config::RGB color, float brightness) {
 
 visual_config::RGB saturatedColor(visual_config::RGB color,
                                   float saturation = visual_config::kColorSaturation) {
-  const float luminance = 0.2126f * color.r + 0.7152f * color.g + 0.0722f * color.b;
-  float r = luminance + (color.r - luminance) * saturation;
-  float g = luminance + (color.g - luminance) * saturation;
-  float b = luminance + (color.b - luminance) * saturation;
-  if (r < 0.0f) r = 0.0f; else if (r > 255.0f) r = 255.0f;
-  if (g < 0.0f) g = 0.0f; else if (g > 255.0f) g = 255.0f;
-  if (b < 0.0f) b = 0.0f; else if (b > 255.0f) b = 255.0f;
-  return {static_cast<uint8_t>(r + 0.5f), static_cast<uint8_t>(g + 0.5f),
-          static_cast<uint8_t>(b + 0.5f)};
+  return visual_render::saturate(color, saturation);
 }
 
 visual_config::RGB tintedCore(visual_config::RGB color) {
@@ -221,11 +214,10 @@ void RenderEngine::drawSerialDebugOverlay() {
   snprintf(lines[3], sizeof(lines[3]), "Valid: %lu  Rejected: %lu", static_cast<unsigned long>(p.validEvents), static_cast<unsigned long>(rejected));
   snprintf(lines[4], sizeof(lines[4]), "Duplicates: %lu", static_cast<unsigned long>(e.duplicates));
   snprintf(lines[5], sizeof(lines[5]), "Engine accepted: %lu", static_cast<unsigned long>(e.accepted));
-  snprintf(lines[6], sizeof(lines[6]), "Event nodes: %u", static_cast<unsigned>(eventEngine_.sessionCount() + eventEngine_.agentCount() + eventEngine_.toolCount()));
+  snprintf(lines[6], sizeof(lines[6]), "Live S/A/T: %u/%u/%u", eventEngine_.sessionCount(), eventEngine_.agentCount(), eventEngine_.toolCount());
   snprintf(lines[7], sizeof(lines[7]), "Last event: %.23s", serialProtocol_.lastEventType());
   snprintf(lines[8], sizeof(lines[8]), "Last reject: %.31s", serialProtocol_.lastRejectionReason());
-  snprintf(lines[9], sizeof(lines[9]), "Ambient nodes: %u",
-           static_cast<unsigned>(constellation_.activeNodeCount(NodeLayer::AMBIENT)));
+  snprintf(lines[9], sizeof(lines[9]), "Clusters:%u Min sep:%.1f", operational_layout::clusterCount(constellation_.graph()), operational_layout::minimumSeparation(constellation_.graph()));
   snprintf(lines[10], sizeof(lines[10]), "Operational nodes: %u",
            static_cast<unsigned>(constellation_.activeNodeCount(NodeLayer::OPERATIONAL)));
   display_.setTextColor(lgfx::color565(150, 235, 255), kBlack);
@@ -240,8 +232,8 @@ void RenderEngine::drawSerialDebugOverlay() {
   snprintf(lines[12], sizeof(lines[12]), "Particles A/O:%u/%u Cap:%lu LastOK:%u", ambientParticles, operationalParticles, (unsigned long)e.capacityDrops, (unsigned)e.lastAccepted);
   snprintf(lines[13], sizeof(lines[13]), "Types %lu %lu %lu %lu %lu", (unsigned long)e.acceptedByType[0], (unsigned long)e.acceptedByType[1], (unsigned long)e.acceptedByType[2], (unsigned long)e.acceptedByType[3], (unsigned long)e.acceptedByType[4]);
   snprintf(lines[14], sizeof(lines[14]), "Types %lu %lu %lu %lu", (unsigned long)e.acceptedByType[5], (unsigned long)e.acceptedByType[6], (unsigned long)e.acceptedByType[7], (unsigned long)e.acceptedByType[8]);
-  const auto lastColor = constellation_.lastSemanticColor();
-  snprintf(lines[15], sizeof(lines[15]), "Last effect RGB:%u,%u,%u", lastColor.r, lastColor.g, lastColor.b);
+  const auto lastColor = e.lastAssignedColor;
+  snprintf(lines[15], sizeof(lines[15]), "Assigned RGB:%u,%u,%u", lastColor.r, lastColor.g, lastColor.b);
   for (uint8_t i = 0; i < 16; ++i) display_.drawString(lines[i], 4, 2 + i * 14);
 }
 
@@ -329,11 +321,15 @@ void RenderEngine::drawLayerNodes(lgfx::LovyanGFX& canvas, NodeLayer layer, floa
     }
     const bool primary = node.role == NodeRole::PRIMARY;
     const bool tool = node.role == NodeRole::TOOL;
-    const uint8_t coreRadius = primary ? visual_config::kSessionCoreRadius
+    const bool session = node.role == NodeRole::SESSION;
+    const uint8_t coreRadius = session ? visual_config::kSessionCoreRadius
+                            : primary ? visual_config::kAgentCoreRadius
                             : tool ? visual_config::kToolCoreRadius : visual_config::kAgentCoreRadius;
-    const uint8_t glowRadius = primary ? visual_config::kSessionGlowRadius
+    const uint8_t glowRadius = session ? visual_config::kSessionGlowRadius
+                            : primary ? visual_config::kMainAgentGlowRadius
                             : tool ? visual_config::kToolGlowRadius : visual_config::kAgentGlowRadius;
-    const float glowIntensity = primary ? visual_config::kSessionGlowIntensity
+    const float glowIntensity = session ? visual_config::kSessionGlowIntensity
+                                : primary ? visual_config::kAgentGlowIntensity
                                 : tool ? visual_config::kToolGlowIntensity : visual_config::kAgentGlowIntensity;
     drawLuminousStar(canvas, x, y, node.color, node.energy, coreRadius, glowRadius,
                      glowIntensity, visual_config::kOperationalBrightness,
@@ -365,6 +361,7 @@ void RenderEngine::drawSemanticEffects(lgfx::LovyanGFX& canvas, float fade) {
     if (radius > edgeDistance) radius = static_cast<uint8_t>(edgeDistance);
     if (radius == 0) continue;
     const auto color = effect.color;
+    if (!(color.r == 255 && color.g == 255 && color.b == 255))
     drawLuminousStar(canvas, x, y, color, effect.intensity, 1, radius, 0.42f, 0.26f,
                      static_cast<uint8_t>(effect.nodeId * 31U), envelope, false,
                      visual_config::kOperationalSaturation);

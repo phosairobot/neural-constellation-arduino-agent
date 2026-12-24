@@ -202,3 +202,11 @@ Append entries in date order. Use the actual task date; write `Date unknown` whe
 - Retained fixed capacities after evaluating the eight-history-slot reserve at peak activity, 46-second ordinary tool retention and increased average density. Documented pressure truncation and parent dependencies in VISUAL_LIFECYCLE.md; no MCU performance claims.
 - Hardware: no upload or physical validation. Next task is owner review of persistence/fade and measured density/cadence on SERIAL, optionally using SERIAL-debug for acceptance evidence. M05 remains open; do not start M06.
 - Validation: all three native suites and seven Python tests PASS; all four final PlatformIO builds PASS. Static RAM 73,132 bytes for all environments (+576); flash DEMO 533,087, SERIAL 539,611, SERIAL-debug 540,695, diagnostic 523,503 bytes. `git diff --check` passes. Physical timing/appearance remains pending.
+
+### 2026-12-24 - M05 - Spatial hierarchy and semantic galaxy recovery
+
+- Owner reports overlapping blue-white spheres and unrecognizable clusters after `195759e`; SVG supplied as visual reference. Found count-based anchor reuse, unchecked hash placement, weak 16px repulsion and centroid collapse. No persistent semantic color overwrite was found; completion's white halo could temporarily obscure hues.
+- Added unique live session anchor slots, bounded collision-aware placement, stored spawn homes, separate operational forces, proper session/main/subagent/tool hierarchy, color-preserving white completion ring and diagnostics. Added concurrent galaxy-validation scenario and regression coverage.
+- Native comparison: two sessions / twelve accepted nodes / zero capacity drops on both versions. Minimum distance previously 12.22→10.08px over60s; corrected 24.75→24.15px. This is host geometry evidence only. Graph capacities and hardware configuration preserved; bounded home state adds576 bytes.
+- No upload or physical success claimed. Next action: owner galaxy-validation review on SERIAL, optional debug evidence, and measured high-density cadence. M05 stays open; M06 not started.
+- Final validation: three native suites and seven Python tests PASS; all four firmware builds PASS. Static RAM73,708 bytes (+576), flash DEMO534,227 / SERIAL540,811 / SERIAL-debug542,059 / diagnostic523,515. `git diff --check` passes. No hardware upload.

@@ -1,5 +1,8 @@
 # USB event protocol v1 (M05)
 
+> For concurrent-session spatial/color review, use `python3 tools/event_simulator.py --port /dev/cu.usbmodemXXXX --mode scenario --scenario galaxy-validation`. The actual protocol is unchanged. See [galaxy validation](GALAXY_VALIDATION.md) for expectations and diagnostic interpretation.
+
+
 ## Transport and modes
 
 The Nano ESP32 board definition installed with this project sets `ARDUINO_USB_CDC_ON_BOOT=1` and `ARDUINO_USB_DFU_ON_BOOT=1`. The installed framework's USB configuration defaults `ARDUINO_USB_MODE` to 0 for ESP32-S3, and its `HardwareSerial.h` aliases `Serial` to `USBSerial` (native USB CDC) when CDC on boot is enabled. Firmware starts `Serial` at 115200 baud without waiting for a connected host and disables debug output on that stream. CDC baud is the host line-coding setting; the USB CDC link itself is not a UART GPIO connection. The [Nano ESP32 hardware guide](https://docs.arduino.cc/hardware/nano-esp32) identifies its USB-C port for serial send/receive, and [Espressif's CDC documentation](https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/usb_cdc.html) documents CDC and `Serial.begin(baud)` behavior.

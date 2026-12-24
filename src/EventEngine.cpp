@@ -1,4 +1,5 @@
 #include "EventEngine.h"
+#include "OperationalLayout.h"
 #include <math.h>
 
 namespace {
@@ -9,7 +10,7 @@ static_assert(12U + 16U <= visual_config::kOperationalConnectionCapacity,
               "Operational links must hold all agent and tool relationships");
 constexpr float kTau = 6.28318530718f;
 const visual_config::RGB kSessionColor = {0, 229, 255};
-const visual_config::RGB kAgentColor = {0, 123, 255};
+const visual_config::RGB kAgentColor = {181, 43, 255};
 const visual_config::RGB kPromptColor = {181, 43, 255};
 const visual_config::RGB kCompleteColor = {255, 255, 255};
 const visual_config::RGB kErrorColor = {255, 38, 72};
@@ -61,13 +62,11 @@ NodeId EventEngine::createNode(uint32_t id, NodeId parent, uint8_t cluster,
   // Hash-based placement keeps event mapping deterministic without a PRNG or heap.
   uint32_t h = id * 2654435761UL;
   const float angle = (h & 0xFFFFU) * (kTau / 65536.0f);
-  const float radius = 38.0f + ((h >> 16) % 8U);
-  const float centerX[4] = {72.0f, 248.0f, 72.0f, 248.0f};
-  const float centerY[4] = {72.0f, 72.0f, 168.0f, 168.0f};
-  const float x = p ? p->position.x + cosf(angle) * radius
-                    : centerX[cluster % 4U];
-  const float y = p ? p->position.y + sinf(angle) * radius
-                    : centerY[cluster % 4U];
+  const VisualPosition center = p ? p->position : operational_layout::anchor(cluster - 3U);
+  VisualPosition position=center;
+  if(p || operational_layout::clearance(scene_.graph(),center,operational_layout::glowRadius(role))<0)
+    position=operational_layout::place(scene_.graph(),center,role,id);
+  const float x=position.x, y=position.y;
   NodeSeed seed = {{x, y}, {0.0f, 0.0f}, nodeRadius, color, energy, angle, energy,
                    palette, cluster, parent, role, NodeLayer::OPERATIONAL};
   const NodeId node = scene_.graph().addNode(seed, false);
@@ -81,6 +80,7 @@ NodeId EventEngine::createNode(uint32_t id, NodeId parent, uint8_t cluster,
     }
     scene_.emitOperationalParticle(connection, color);
   }
+  stats_.lastAssignedColor = color;
   scene_.triggerSemanticEffect(node, color, visual_config::kEventPulseIntensity,
                                visual_config::kEventEffectDurationSeconds);
   return node;
@@ -126,10 +126,18 @@ bool EventEngine::process(const NormalizedEvent& e) {
     if (!e.sessionId || e.agentId || e.toolId || e.parentAgentId) { ++stats_.invalidEvents; return false; }
     if (find(sessions_, kSessions, e.sessionId)) { ++stats_.invalidEvents; return false; }
     if (sessionCount() >= kSessions) { ++stats_.capacityDrops; return false; }
-    const uint8_t slot = sessionCount();
+    uint8_t slot=0;
+    for(;slot<kSessions;++slot) {
+      bool occupied=false;
+      for(const auto& session:sessions_) {
+        const StarNode* root=session.active ? scene_.graph().findNode(session.node) : nullptr;
+        if(root && root->clusterId==3U+slot) occupied=true;
+      }
+      if(!occupied) break;
+    }
     const uint8_t cluster = static_cast<uint8_t>(3U + slot);
     const NodeId n = createNode(e.sessionId, kNoNodeId, cluster, kSessionColor,
-                                1.0f, 1, NodeRole::PRIMARY,
+                                1.0f, 1, NodeRole::SESSION,
                                 visual_config::kSessionCoreRadius);
     ok = n && allocate(sessions_, kSessions, e.sessionId, 0, n);
   } else if (e.kind == EventKind::PROMPT_RECEIVED) {
@@ -154,7 +162,7 @@ bool EventEngine::process(const NormalizedEvent& e) {
     const NodeId parentId = parentAgent ? parentAgent->node : s->node;
     const StarNode* parent = scene_.graph().findNode(parentId);
     const NodeId n = parent ? createNode(e.agentId, parentId, parent->clusterId,
-                                         parentAgent ? visual_config::RGB{255, 40, 230} : kAgentColor, 0.92f, 0, NodeRole::SECONDARY,
+                                         parentAgent ? visual_config::RGB{255, 40, 230} : kAgentColor, 0.92f, 0, parentAgent ? NodeRole::SECONDARY : NodeRole::PRIMARY,
                                          visual_config::kAgentCoreRadius) : 0;
     // Keep parent-child edges in the graph even for nested agent runs.
     if (n && parentAgent) scene_.graph().setParent(n, parentAgent->node);

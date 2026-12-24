@@ -159,3 +159,8 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 
 - **Decision:** Release completed EventEngine bookkeeping immediately and retain bounded graph traces with independent age/completion clocks. Preserve persistent semantic colors and parent edges, apply a smooth brightness envelope, and reclaim oldest completed traces under pressure before rejecting new active nodes. Retain the current capacities pending measured render performance.
 - **Consequences:** Full retention is best effort under pressure. Historical parent reclamation may remove links but never removes active children; natural expiry preserves child dependencies. Two floats per node add 576 bytes; no arrays or sprite size increase. See VISUAL_LIFECYCLE.md. Physical validation remains pending.
+
+## ADR-021: Use collision-aware operational homes and live anchor allocation
+
+- **Decision:** Allocate independent session anchor slots from actual live roots, not their count. Store an immutable spawn home per node. Search bounded angular/radial candidates using rendered halo sizes and retained traces; use operational-specific tether, repulsion, spring and damping instead of centroid attraction. Keep ambient physics independent. Main agents are violet focal stars; small session roots support the cluster, with magenta subagents and semantic satellites.
+- **Consequences:** Adds 576 bytes of node state without increasing graph capacities. Crowded layouts use best available clearance; full-panel separation and runtime cadence require owner review. Preserve existing visual memory and safe oldest-history reclamation. White completion is transient ring only; persistent semantic halo remains colored. See GALAXY_VALIDATION.md.

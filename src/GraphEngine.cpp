@@ -59,7 +59,7 @@ NodeId GraphEngine::addNode(const NodeSeed& seed, bool initiallyVisible) {
     if (id == kNoNodeId) return kNoNodeId;
     nodes_[i] = {id, seed.position, seed.velocity, seed.radius, seed.color,
                  seed.energy, seed.pulsePhase, seed.baseEnergy,
-                 initiallyVisible ? 1.0f : 0.0f, 0.0f, 0.0f, -1.0f, seed.paletteIndex,
+                 initiallyVisible ? 1.0f : 0.0f, 0.0f, 0.0f, -1.0f, seed.position, seed.paletteIndex,
                  seed.clusterId, seed.parentId, seed.role, seed.layer, true, false};
     return id;
   }

@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> 2026-12-24 galaxy recovery: owner review of `195759e` found overlapping blue-white spheres and poor cluster/color distinction. Added collision-aware spatial hierarchy, unique live anchor slots, operational home forces, and `galaxy-validation`. See [findings and retest](GALAXY_VALIDATION.md). M05 remains open for physical approval; no M06 or upload.
+
+
 > 2026-12-24 lifecycle update: operational entities now retain completed visual memory with configurable 1.5s birth, 3s minimum activity, 1s completion pulse, 30s memory at 60% brightness and 15s fade (sessions 20s). Historical traces are reclaimed oldest-first before rejecting active work. See [visual lifecycle](VISUAL_LIFECYCLE.md) for precise timing, capacity analysis and hardware retest. M05 remains open; M06 is not started.
 
 
@@ -40,7 +43,7 @@ M03 implementation baseline `24134d2` is preserved unchanged; this owner-validat
 - `GraphEngine` owns one fixed-capacity store partitioned into 32 ambient and 40 operational node slots, plus 24 ambient and 46 operational connection slots. Node/link IDs are globally unique across both layers; cross-layer links and parent relationships are rejected.
 - `PhysicsEngine` applies bounded spring, repulsion, cluster, damping, energy and boundary forces at a 30 Hz fixed timestep. Cross-layer repulsion and cluster forces are skipped; ambient motion uses a lower speed scale. `ConstellationEngine` caps catch-up at four steps and schedules sparse ambient graph changes.
 - Traveling particles include eight ambient loops and operational one-shot events referencing stable connection IDs. Eight bounded semantic pulse effects add violet prompt pulses, white completion highlights and saturated red error effects.
-- `EventEngine` accepts typed session/prompt/agent/tool lifecycle events, including nested parent IDs and tool categories. It keeps fixed capacities (4/12/16) and a 32-event duplicate window, correlates internal IDs, and creates only operational nodes/effects. Session starts create bright primary stars; agents and semantic tool nodes become foreground children.
+- `EventEngine` accepts typed session/prompt/agent/tool lifecycle events, including nested parent IDs and tool categories. It keeps fixed capacities (4/12/16) and a 32-event duplicate window, correlates internal IDs, and creates only operational nodes/effects. Sessions create small cyan anchor markers; main agents are violet primary focal stars, subagents magenta branches and tools semantic satellites.
 - `SerialProtocol` receives JSON Lines over the board's CDC-backed `Serial`, validates v1, and maps exact provider/session/agent/tool strings into fixed internal-ID tables before calling EventEngine. It reads no more than 64 bytes per loop; DEMO and SERIAL are separate builds.
 - `tools/event_simulator.py` is a development-only single-port v1 event sender with manual, randomized and predefined scenarios, including `visual-validation` for ambient idle, event activity and return to ambient. It tracks valid lifecycle references, obeys firmware capacities, uses fresh IDs per invocation and explicitly reports that USB writes are not firmware acknowledgements.
 - `NC_DISPLAY_TEST_MODE=0` is the current default. Diagnostic mode preserves the RGB test screens and display animation.
@@ -159,3 +162,16 @@ All three native suites and all seven Python tests passed. The EventEngine suite
 | Display diagnostic | 73,132 | 523,503 |
 
 Static RAM increases by 576 bytes from the regression recovery baseline. The optional sprite remains separate runtime storage. No upload or physical validation occurred. Next task: owner persistence/fade review and measured frame cadence under a full history population; M05 stays open.
+
+## Galaxy validation results
+
+All three native suites and all seven Python tests PASS. New checks cover unique anchors after out-of-order completion, stable two-session separation and panel bounds, full protocol-category to shared render preparation, preserved completion colors and concurrent-session scenario ordering. Existing ten-minute physics, visual-memory timing and eighty rapid-tool pressure tests still pass.
+
+| Firmware | Static RAM | Flash |
+|---|---:|---:|
+| DEMO | 73,708 | 534,227 |
+| SERIAL | 73,708 | 540,811 |
+| SERIAL-debug | 73,708 | 542,059 |
+| Display diagnostic | 73,708 | 523,515 |
+
+All four final builds PASS. Static RAM increases by576 bytes; graph capacities and the optional153,600-byte runtime sprite are unchanged. No upload or physical success is claimed. Next action: owner galaxy-validation review of multicolored distributed clusters, with debug evidence as needed and measured cadence at higher density. M05 remains open.

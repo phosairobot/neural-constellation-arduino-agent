@@ -1,5 +1,8 @@
 # Architecture
 
+> 2026-12-24 galaxy recovery: owner review of `195759e` found overlapping blue-white spheres and poor cluster/color distinction. Added collision-aware spatial hierarchy, unique live anchor slots, operational home forces, and `galaxy-validation`. See [findings and retest](GALAXY_VALIDATION.md). M05 remains open for physical approval; no M06 or upload.
+
+
 > 2026-12-24 lifecycle update: operational entities now retain completed visual memory with configurable 1.5s birth, 3s minimum activity, 1s completion pulse, 30s memory at 60% brightness and 15s fade (sessions 20s). Historical traces are reclaimed oldest-first before rejecting active work. See [visual lifecycle](VISUAL_LIFECYCLE.md) for precise timing, capacity analysis and hardware retest. M05 remains open; M06 is not started.
 
 
@@ -42,7 +45,7 @@ flowchart TD
 - **`RenderEngine`:** Runs the approximately 25 FPS non-blocking draw schedule and calls the constellation update on every loop pass, independently from frame rendering. It selects normal artwork or preserved diagnostics, draws decorative field stars, ambient links/nodes, operational nodes/links/particles, then semantic effects, optionally pushes an RGB565 sprite, and exposes counters through `stats()`.
 - **`ConstellationEngine`:** Initializes the ambient-only scene, orchestrates the graph, physics accumulator, bounded semantic effects, ambient looping particles and one-shot operational particle progress. DEMO sends synthetic events through `EventEngine`; SERIAL leaves operational graph capacity empty until an accepted event arrives.
 - **`GraphEngine`:** Owns one fixed-capacity graph with 32 ambient node slots and 40 operational node slots (the 32 live EventEngine entity limit plus eight fade slots). Its 70 links are also partitioned: 24 ambient and 46 operational. Globally monotonic 32-bit IDs identify nodes and links across both layers. Cross-layer parents and connections are rejected.
-- **`PhysicsEngine`:** Applies spring attraction, short-range repulsion, cluster cohesion, soft boundary forces, velocity damping, speed limits and energy recovery. Repulsion and cluster forces only compare nodes in the same layer; ambient motion uses a lower configured scale. Force scratch arrays are fixed-size stack storage; no frame-loop allocation occurs.
+- **`PhysicsEngine`:** Applies spring attraction, short-range repulsion, ambient cluster cohesion, operational home tethers and halo-aware separation, soft boundary forces, velocity damping, speed limits and energy recovery. Repulsion and cluster forces only compare nodes in the same layer; ambient motion uses a lower configured scale. Force scratch arrays are fixed-size stack storage; no frame-loop allocation occurs.
 - **`EventEngine`:** Accepts typed normalized lifecycle events, correlates bounded session/agent/tool entities by internal IDs, rejects duplicate or invalid references, and creates only operational nodes, links, traveling particles and semantic effects. It owns no input protocol and cannot promote ambient nodes into event entities.
 - **`SerialProtocol`:** Incrementally consumes USB CDC bytes into bounded JSON Lines records, validates protocol v1 and maps provider-scoped string identities into exact fixed-capacity internal ID tables before delivering typed events to `EventEngine`. It does not update graph, physics or rendering state directly.
 - **`VisualConfig`:** Holds artistic capacities, palette, timing, brightness and movement parameters, separate from hardware configuration.

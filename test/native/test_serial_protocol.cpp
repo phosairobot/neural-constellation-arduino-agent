@@ -1,4 +1,5 @@
 #include "SerialProtocol.h"
+#include "VisualRenderData.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -132,7 +133,33 @@ static void testBurstInLoopSizedChunks() {
   assert(engine.sessionCount() == 3);
 }
 
+static void testSemanticWireToRenderMemory() {
+  ConstellationEngine scene;scene.begin();EventEngine engine(scene);SerialProtocol protocol(engine);
+  feed(protocol,"{\"v\":1,\"seq\":1,\"event_id\":\"s\",\"agent\":\"test\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":0}\n");
+  feed(protocol,"{\"v\":1,\"seq\":2,\"event_id\":\"a\",\"agent\":\"test\",\"session\":\"s\",\"agent_id\":\"a\",\"event\":\"agent_start\",\"timestamp\":0}\n");
+  const char* categories[]={"read","search","write","edit","shell","other"};
+  const visual_config::RGB colors[]={{0,123,255},{0,229,255},{255,173,50},{255,173,50},{255,220,40},{216,112,255}};
+  for(unsigned category=0;category<6;++category) {
+    char line[384];
+    snprintf(line,sizeof(line),"{\"v\":1,\"seq\":%u,\"event_id\":\"start%u\",\"agent\":\"test\",\"session\":\"s\",\"agent_id\":\"a\",\"tool_id\":\"t%u\",\"tool\":\"%s\",\"event\":\"tool_start\",\"timestamp\":0}\n",3+category*2,category,category,categories[category]);
+    feed(protocol,line);
+    const StarNode* tool=nullptr;
+    for(uint8_t i=0;i<scene.nodeCount();++i) if(scene.nodes()[i].active && !scene.nodes()[i].removing && scene.nodes()[i].role==NodeRole::TOOL) tool=&scene.nodes()[i];
+    assert(tool && tool->color.r==colors[category].r && tool->color.g==colors[category].g && tool->color.b==colors[category].b);
+    const auto prepared=visual_render::saturate(tool->color,visual_config::kOperationalSaturation);
+    const uint16_t pixel=visual_render::rgb565(prepared,.6f);
+    assert(pixel);
+    snprintf(line,sizeof(line),"{\"v\":1,\"seq\":%u,\"event_id\":\"done%u\",\"agent\":\"test\",\"session\":\"s\",\"agent_id\":\"a\",\"tool_id\":\"t%u\",\"event\":\"tool_complete\",\"timestamp\":0}\n",4+category*2,category,category);
+    feed(protocol,line);
+    for(unsigned step=0;step<300;++step) scene.update(1.f/30);
+    assert(tool->active && tool->removing);
+    assert(pixel==visual_render::rgb565(visual_render::saturate(tool->color,visual_config::kOperationalSaturation),.6f));
+  }
+  assert(engine.stats().accepted==14 && protocol.stats().eventEngineRejected==0);
+}
+
 int main() {
+  testSemanticWireToRenderMemory();
   testFragmentedAndMultipleLines();
   testLifecycleCorrelationAndProviders();
   testMinimalFixtureCreatesVisibleGraphEntities();

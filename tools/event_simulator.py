@@ -106,6 +106,15 @@ class EventSimulator:
         self.events_written += 1
         if remember:
             self.previous = data.copy()
+        color = {"read": "electric-blue", "search": "cyan", "write": "orange",
+                 "edit": "orange", "shell": "yellow", "other": "violet"}.get(tool, "violet")
+        operation = "pulse existing agent"
+        if event == "session_start": color, operation = "cyan", "new independent session anchor"
+        elif event == "agent_start": color, operation = ("magenta" if parent else "violet"), "new linked agent branch"
+        elif event == "tool_start": operation = "new linked satellite and traveling packet"
+        elif event.endswith("error"): color, operation = "red", "error pulse; retain semantic memory"
+        elif event.endswith("complete"): color, operation = "white", "completion pulse; retain semantic memory"
+        print(f"EXPECT {color}: {operation}", file=self.summary, flush=True)
         print(f"WRITE #{self.sequence} {event} session={session.id} "
               f"category={data.get('tool', '-')} agent={agent.id if agent else '-'} tool_id={tool_id or '-'} "
               f"event_id={data['event_id']} ({len(payload)-1} bytes; firmware acceptance unknown)",
@@ -293,11 +302,40 @@ def pause(sim: EventSimulator, minimum: float, maximum: float):
 def scenarios():
     """Names are kept here for argparse and help output."""
     return ("coding", "parallel-tools", "multi-agent", "error-recovery", "two-sessions",
-            "idle-resume", "visual-validation")
+            "idle-resume", "visual-validation", "galaxy-validation")
 
 
 def run_scenario(sim: EventSimulator, name: str, minimum: float, maximum: float):
-    def wait(): pause(sim, 4.0, 4.0) if name == "visual-validation" else pause(sim, minimum, maximum)
+    def wait(): pause(sim, 4.0, 4.0) if name in ("visual-validation", "galaxy-validation") else pause(sim, minimum, maximum)
+    if name == "galaxy-validation":
+        print("AMBIENT ONLY: 6s", file=sim.summary, flush=True)
+        time.sleep(6)
+        first = sim.start_session(); wait()
+        main = sim.start_agent(first); wait()
+        sim.prompt(first, main); wait()
+        read = sim.start_tool(first, main, "read"); wait()
+        search = sim.start_tool(first, main, "search"); wait()
+        write = sim.start_tool(first, main, "write"); wait()
+        terminal = sim.start_tool(first, main, "shell"); wait()
+        child = sim.start_agent(first, main); wait()
+        second = sim.start_session(); wait()
+        other = sim.start_agent(second); wait()
+        edit = sim.start_tool(second, other, "edit"); wait()
+        sim.finish_tool(read); wait()
+        sim.finish_tool(terminal, failed=True); wait()
+        sim.prompt(first, main); wait()
+        recovery = sim.start_tool(first, child, "write"); wait()
+        sim.finish_tool(recovery); wait()
+        sim.finish_tool(search); wait()
+        sim.finish_tool(write); wait()
+        sim.finish_tool(edit); wait()
+        sim.finish_agent(first, child); wait()
+        sim.finish_agent(first, main); wait()
+        sim.finish_session(first); wait()
+        sim.finish_agent(second, other); wait()
+        sim.finish_session(second)
+        print("MEMORY: wait at least 55s for the slow natural fade", file=sim.summary, flush=True)
+        return
     if name == "visual-validation":
         idle_seconds = max(6.0, maximum * 2.0)
         print(f"INITIAL AMBIENT IDLE for {idle_seconds:.1f}s", file=sim.summary, flush=True)

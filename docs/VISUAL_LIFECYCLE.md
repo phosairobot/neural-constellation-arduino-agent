@@ -1,5 +1,8 @@
 # Operational visual memory (M04/M05)
 
+> 2026-12-24 galaxy recovery: owner review of `195759e` found overlapping blue-white spheres and poor cluster/color distinction. Added collision-aware spatial hierarchy, unique live anchor slots, operational home forces, and `galaxy-validation`. See [findings and retest](GALAXY_VALIDATION.md). M05 remains open for physical approval; no M06 or upload.
+
+
 These defaults are physically tunable in `VisualConfig.h`. M05 remains open for owner hardware review; no M06 work or firmware upload is included.
 
 | Setting | Default |

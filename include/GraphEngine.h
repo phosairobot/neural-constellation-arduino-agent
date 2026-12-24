@@ -10,7 +10,7 @@ constexpr ConnectionId kNoConnectionId = 0;
 constexpr uint8_t kNoClusterId = 0xFF;
 
 enum class NodeLayer : uint8_t { AMBIENT, OPERATIONAL };
-enum class NodeRole : uint8_t { PRIMARY, SECONDARY, TOOL, BACKGROUND };
+enum class NodeRole : uint8_t { PRIMARY, SECONDARY, TOOL, BACKGROUND, SESSION };
 
 struct VisualPosition { float x, y; };
 struct VisualVelocity { float x, y; };
@@ -43,6 +43,7 @@ struct StarNode {
   float fadeOutSeconds;
   float ageSeconds;
   float completedAgeSeconds;
+  VisualPosition home;
   uint8_t paletteIndex;
   uint8_t clusterId;
   NodeId parentId;

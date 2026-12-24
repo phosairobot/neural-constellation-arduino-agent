@@ -1,4 +1,5 @@
 #include "PhysicsEngine.h"
+#include "OperationalLayout.h"
 
 #include "PhysicsConfig.h"
 #include <math.h>
@@ -38,7 +39,7 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
     float distanceSquared = dx * dx + dy * dy;
     if (distanceSquared < 0.0001f) distanceSquared = 0.0001f;
     const float distance = sqrtf(distanceSquared);
-    const float spring = (distance - edge.restLength) * physics_config::kSpringStrength * edge.opacity;
+    const float spring = (distance - edge.restLength) * (edge.layer == NodeLayer::OPERATIONAL ? physics_config::kOperationalSpringStrength : physics_config::kSpringStrength) * edge.opacity;
     const float forceX = dx / distance * spring;
     const float forceY = dy / distance * spring;
     accelerationX[sourceIndex] += forceX;
@@ -53,14 +54,16 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
 
   const float repelDistanceSquared = physics_config::kRepulsionDistance * physics_config::kRepulsionDistance;
   for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i) {
-    if (!nodes[i].active || nodes[i].removing) continue;
+    if (!nodes[i].active || (nodes[i].removing && nodes[i].layer == NodeLayer::AMBIENT)) continue;
     for (uint8_t j = i + 1; j < visual_config::kMaxNodes; ++j) {
-      if (!nodes[j].active || nodes[j].removing) continue;
+      if (!nodes[j].active || (nodes[j].removing && nodes[j].layer == NodeLayer::AMBIENT)) continue;
       if (nodes[j].layer != nodes[i].layer) continue;
       float dx = nodes[j].position.x - nodes[i].position.x;
       float dy = nodes[j].position.y - nodes[i].position.y;
       float distanceSquared = dx * dx + dy * dy;
-      if (distanceSquared >= repelDistanceSquared) continue;
+      const bool operational = nodes[i].layer == NodeLayer::OPERATIONAL;
+      const float repelDistance = operational ? operational_layout::glowRadius(nodes[i].role) + operational_layout::glowRadius(nodes[j].role) + visual_config::kOperationalHaloGap : physics_config::kRepulsionDistance;
+      if (distanceSquared >= (operational ? repelDistance*repelDistance : repelDistanceSquared)) continue;
       if (distanceSquared < 0.0001f) {
         const uint8_t direction = static_cast<uint8_t>((nodes[i].id ^ nodes[j].id) & 3U);
         dx = direction == 0 ? 1.0f : direction == 1 ? -1.0f : 0.0f;
@@ -68,8 +71,8 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
         distanceSquared = 1.0f;
       }
       const float distance = sqrtf(distanceSquared);
-      const float magnitude = (physics_config::kRepulsionDistance - distance) *
-                              physics_config::kRepulsionStrength / physics_config::kRepulsionDistance;
+      const float magnitude = (repelDistance - distance) *
+                              (operational ? physics_config::kOperationalRepulsionStrength : physics_config::kRepulsionStrength) / repelDistance;
       const float forceX = dx / distance * magnitude;
       const float forceY = dy / distance * magnitude;
       accelerationX[i] -= forceX;
@@ -82,7 +85,10 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
   for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i) {
     StarNode& node = nodes[i];
     if (!node.active || node.removing) continue;
-    if (node.clusterId != kNoClusterId) {
+    if (node.layer == NodeLayer::OPERATIONAL) {
+      accelerationX[i] += (node.home.x-node.position.x)*physics_config::kOperationalHomeAttraction;
+      accelerationY[i] += (node.home.y-node.position.y)*physics_config::kOperationalHomeAttraction;
+    } else if (node.clusterId != kNoClusterId) {
       float centerX = 0.0f;
       float centerY = 0.0f;
       uint8_t members = 0;
@@ -116,7 +122,7 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
       accelerationX[i] *= scale;
       accelerationY[i] *= scale;
     }
-    const float damping = expf(-physics_config::kVelocityDamping * dtSeconds);
+    const float damping = expf(-(node.layer == NodeLayer::OPERATIONAL ? physics_config::kOperationalDamping : physics_config::kVelocityDamping) * dtSeconds);
     const float motionScale = node.layer == NodeLayer::AMBIENT
                                   ? visual_config::kAmbientMotionSpeed : 1.0f;
     node.velocity.x = (node.velocity.x + accelerationX[i] * dtSeconds * motionScale) * damping;
@@ -130,8 +136,9 @@ void PhysicsEngine::step(GraphEngine& graph, float dtSeconds, float sceneTimeSec
     const float wobble = 0.22f * sinf(sceneTimeSeconds * 0.29f + node.pulsePhase);
     node.position.x += (node.velocity.x + wobble * motionScale) * dtSeconds;
     node.position.y += (node.velocity.y + 0.65f * wobble * motionScale) * dtSeconds;
-    node.position.x = clamp(node.position.x, 10.0f, physics_config::kCanvasWidth - 10.0f);
-    node.position.y = clamp(node.position.y, 10.0f, physics_config::kCanvasHeight - 10.0f);
+    const float margin = node.layer == NodeLayer::OPERATIONAL ? operational_layout::glowRadius(node.role)+2 : 10;
+    node.position.x = clamp(node.position.x, margin, physics_config::kCanvasWidth - margin);
+    node.position.y = clamp(node.position.y, margin, physics_config::kCanvasHeight - margin);
     node.energy += (node.baseEnergy - node.energy) * physics_config::kEnergyRecoveryRate * dtSeconds;
     node.energy = clamp(node.energy, 0.0f, 1.0f);
     const float speed = sqrtf(node.velocity.x * node.velocity.x + node.velocity.y * node.velocity.y);

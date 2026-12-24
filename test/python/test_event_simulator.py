@@ -101,6 +101,13 @@ class EventSimulatorTests(unittest.TestCase):
                 sim, wire = self.make_sim()
                 with patch.object(simulator.time, "sleep", return_value=None):
                     simulator.run_scenario(sim, scenario, 0, 0)
+                if scenario == "galaxy-validation":
+                    events = [json.loads(payload) for payload in wire.payloads]
+                    starts = [i for i,e in enumerate(events) if e["event"] == "session_start"]
+                    ends = [i for i,e in enumerate(events) if e["event"] == "session_complete"]
+                    self.assertEqual(len(starts), 2)
+                    self.assertLess(starts[1], ends[0])
+                    self.assertEqual({e["tool"] for e in events if e["event"] == "tool_start"}, {"read","search","write","shell","edit"})
                 if scenario == "visual-validation":
                     events = [json.loads(payload) for payload in wire.payloads]
                     self.assertEqual({e["event"] for e in events}, simulator.EVENTS)

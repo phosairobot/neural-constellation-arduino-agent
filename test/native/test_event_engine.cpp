@@ -1,5 +1,6 @@
 #include "EventEngine.h"
 #include "VisualRenderData.h"
+#include "OperationalLayout.h"
 #include <assert.h>
 #include <stdio.h>
 #include <initializer_list>
@@ -123,7 +124,7 @@ static void testVisualRecovery() {
     assert(scene.lastSemanticColor().r == 255);
     assert(scene.lastSemanticColor().g == (category==4 ? 38 : 255));
     const auto* parent = scene.graph().findNode(tool->parentId);
-    assert(parent && parent->color.r == 0 && parent->color.b == 255);
+    assert(parent && parent->color.r == 181 && parent->color.b == 255);
     assert(tool->color.r==expected[category].r);
     for(int step=0;step<45;++step) scene.update(1.0f/30);
   }
@@ -217,7 +218,60 @@ static void testRapidToolsAndMemoryPressure() {
   assert(engine.stats().capacityDrops==0);
 }
 
+static void testGalaxyPlacementAndAnchors() {
+  ConstellationEngine scene; scene.begin(); EventEngine engine(scene);
+  uint32_t seq=1;
+  for(uint32_t session=1;session<=2;++session) {
+    assert(engine.process(make(seq++,EventKind::SESSION_STARTED,session)));
+    assert(engine.process(make(seq++,EventKind::AGENT_STARTED,session,session*100)));
+    for(uint32_t tool=1;tool<=4;++tool) {
+      auto event=make(seq++,EventKind::TOOL_STARTED,session,session*100,session*1000+tool);
+      event.toolCategory=static_cast<ToolCategory>(tool);
+      assert(engine.process(event));
+    }
+  }
+  const StarNode* roots[2]={}; uint8_t rootCount=0;
+  for(uint8_t i=0;i<scene.nodeCount();++i) if(scene.nodes()[i].active && scene.nodes()[i].role==NodeRole::SESSION) roots[rootCount++]=&scene.nodes()[i];
+  assert(rootCount==2 && fabsf(roots[0]->home.x-roots[1]->home.x)>150);
+  assert(operational_layout::clusterCount(scene.graph())==2);
+  assert(operational_layout::minimumSeparation(scene.graph())>20);
+  for(uint16_t step=0;step<1800;++step) scene.update(1.0f/30);
+  assert(operational_layout::minimumSeparation(scene.graph())>18);
+  assert(fabsf(roots[0]->position.x-roots[1]->position.x)>150);
+  for(uint8_t i=0;i<scene.nodeCount();++i) {
+    const auto& n=scene.nodes()[i];
+    if(!n.active || n.layer!=NodeLayer::OPERATIONAL) continue;
+    const float halo=operational_layout::glowRadius(n.role);
+    assert(n.position.x>=halo && n.position.x<=320-halo && n.position.y>=halo && n.position.y<=240-halo);
+    const auto color=visual_render::saturate(n.color,visual_config::kOperationalSaturation);
+    assert(visual_render::rgb565(color,1)!=0);
+    if(n.role==NodeRole::TOOL) {
+      assert(n.parentId);
+      const auto* parent=scene.graph().findNode(n.parentId);
+      assert(parent && parent->role==NodeRole::PRIMARY && parent->clusterId==n.clusterId);
+      bool linked=false;
+      for(uint8_t j=0;j<scene.connectionCount();++j) {
+        const auto& edge=scene.connections()[j];
+        if(edge.active && edge.sourceNodeId==n.parentId && edge.destinationNodeId==n.id) linked=true;
+      }
+      assert(linked);
+    }
+  }
+  assert(engine.process(make(seq++,EventKind::SESSION_STARTED,3)));
+  assert(engine.process(make(seq++,EventKind::SESSION_COMPLETED,1)));
+  assert(engine.process(make(seq++,EventKind::SESSION_STARTED,4)));
+  // Count-based allocation used to duplicate session 3's cluster here.
+  bool liveClusters[4]={};
+  for(uint8_t i=0;i<scene.nodeCount();++i) {
+    const auto& n=scene.nodes()[i];
+    if(n.active && !n.removing && n.role==NodeRole::SESSION) {
+      assert(!liveClusters[n.clusterId-3]);liveClusters[n.clusterId-3]=true;
+    }
+  }
+}
+
 int main() {
+  testGalaxyPlacementAndAnchors();
   testVisualMemoryTimingAndReclamation();
   testRapidToolsAndMemoryPressure();
   testVisualRecovery();
