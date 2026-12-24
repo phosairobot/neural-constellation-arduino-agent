@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import json
 from collections import Counter
 from .protocol import InvalidEvent, MAX_BYTES, Normalizer, decode, encode
 from .queue import EventQueue
@@ -17,12 +18,14 @@ class Collector:
         self.stats = Counter()
         self.clients = set()
         self.stop_event = asyncio.Event()
-        self.server = self.worker = None
+        self.server = self.worker = self.reporter = None
 
     async def start(self):
         self.server = await asyncio.start_server(self.handle, self.config.host, self.config.port,
                                                  limit=MAX_BYTES + 2)
         self.worker = asyncio.create_task(self.deliver())
+        if self.config.diagnostics_interval:
+            self.reporter = asyncio.create_task(self.report())
         LOG.info("collector_started no_firmware_acknowledgements")
 
     async def handle(self, reader, writer):
@@ -53,8 +56,11 @@ class Collector:
                     self.stats["invalid"] += 1
                     LOG.warning("invalid_metadata_dropped")
                     continue
+                self.stats["normalized"] += 1
+                self.stats["normalized_" + event["event"]] += 1
                 if self.queue.put(event):
                     self.stats["queued"] += 1
+                    self.stats["queued_" + event["event"]] += 1
                     LOG.debug("event_queued")
                 else:
                     self.stats["queue_dropped"] += 1
@@ -68,6 +74,16 @@ class Collector:
                 await writer.wait_closed()
             except (ConnectionError, OSError):
                 pass
+
+    def accounting(self):
+        return {"collector": dict(self.stats), "queue": dict(self.queue.stats),
+                "queue_depth": len(self.queue.items), "firmware_ack": False}
+
+    async def report(self):
+        while not self.stop_event.is_set():
+            await self.pause(self.config.diagnostics_interval)
+            if not self.stop_event.is_set():
+                LOG.info("accounting %s", json.dumps(self.accounting(), sort_keys=True))
 
     async def pause(self, seconds):
         try:
@@ -111,6 +127,7 @@ class Collector:
                 try:
                     await asyncio.to_thread(self.transport.write, encode(item.event))
                     self.stats["written"] += 1
+                    self.stats["written_" + item.event["event"]] += 1
                     LOG.info("serial_write_complete firmware_acceptance_unknown")
                 except Exception:
                     self.stats["ambiguous_dropped"] += 1
@@ -134,6 +151,7 @@ class Collector:
             await asyncio.gather(*tasks, return_exceptions=True)
         if self.worker:
             await self.worker  # Writes have bounded pyserial timeouts; do not close mid-write.
+        if self.reporter:
+            await self.reporter
         self.queue.clear()
-        LOG.info("collector_stopped queued=%d written=%d dropped=%d", self.stats["queued"],
-                 self.stats["written"], sum(v for k, v in self.queue.stats.items() if k != "queued"))
+        LOG.info("collector_stopped %s", json.dumps(self.accounting(), sort_keys=True))

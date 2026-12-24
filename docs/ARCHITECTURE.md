@@ -1,5 +1,8 @@
 # Architecture
 
+> Latest owner feedback (2026-12-24): real Claude events reach the collector and produce operational stars/effects. M07 is functional with visual coverage only partially validated. Targeted rapid-event corrections and counters are implemented/tested; their candidate firmware needs owner LCD review and has not been uploaded. M08 is unchanged and separately pending. See [event coverage findings](EVENT_VISUAL_COVERAGE.md). Earlier notices below are historical.
+
+
 > Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
 
 
@@ -133,3 +136,7 @@ Root install-hooks.sh resolves its own repository/interpreter and delegates to i
 Native trusted local hooks invoke integrations/codex/hook.py; no custom session client, serial access or log scraper. The adapter sanitizes a narrow identity/name allowlist and reuses the bounded M07 lifecycle core with an explicit provider namespace and category map. Default Claude behavior is unchanged. Normal callbacks are asynchronous; the synchronous Codex SessionEnd callback delegates only sanitized metadata to a detached bounded worker.
 
 install-hooks.sh delegates through a provider selector, retaining Claude as default. The Codex backend injects only its event/marker/script parameters into the existing merge/backup/atomic editor; hooks.json scopes get runtime precedence guards. No notify/TOML/permission/trust changes are made. Both providers use the same collector with independent provider/session scopes and existing global firmware capacities. See CODEX_INTEGRATION.md for actual interface/version support and unavailable telemetry.
+
+## M07 rapid-event correction boundary
+
+Claude callbacks use a bounded750ms background state-lock retry and a32-entry/5s opaque terminal reconciliation map over the existing lifecycle core. The Codex processor retains its previous nonwaiting path. Numeric hook accounting is independent of delivery state. Collector snapshots distinguish normalization, queue and USB writes; no ACK is added. Firmware protects completed births younger than3s from capacity reclamation and exposes bounded parser/reason/graph/effect counters plus debug-only draw submissions. No layout/palette/hardware/capacity changes. See EVENT_VISUAL_COVERAGE.md.

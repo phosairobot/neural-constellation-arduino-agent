@@ -122,7 +122,8 @@ class SetupTests(unittest.TestCase):
         payload=json.dumps({'hook_event_name':'SessionStart','session_id':'fixture','cwd':str(self.project)})
         result=subprocess.run([sys.executable,str(hook_script),'--state-dir',str(state),'--scope','global','--settings-path',str(self.global_file),'--global-settings',str(self.global_file)],input=payload,cwd=self.home,capture_output=True,text=True,timeout=2)
         self.assertEqual((result.returncode,result.stdout,result.stderr),(0,'',''))
-        self.assertFalse(state.exists())
+        self.assertFalse((state/'metadata.json').exists())
+        self.assertEqual(json.loads((state/'diagnostics.json').read_text())['scope_skipped'],1)
         self.assertIn('--scope global',command)
 
     def test_worktree_local_and_shared_locations(self):

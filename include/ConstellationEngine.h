@@ -12,6 +12,10 @@ struct SemanticEffect {
   bool active;
 };
 
+struct VisualEffectStats {
+  uint32_t applied = 0, replaced = 0, particlesEmitted = 0, particlesCapacityDropped = 0;
+};
+
 class ConstellationEngine {
 public:
   void begin(uint32_t seed = visual_config::kRandomSeed);
@@ -38,9 +42,11 @@ public:
   bool triggerSemanticEffect(NodeId node, visual_config::RGB color, float intensity,
                              float durationSeconds);
   uint32_t demoGraphOperations() const { return demoGraphOperations_; }
+  const VisualEffectStats& effectStats() const { return effectStats_; }
 
 private:
   visual_config::RGB lastSemanticColor_{};
+  VisualEffectStats effectStats_{};
   void fixedUpdate();
   void scheduleDemoGraphChange();
   uint32_t random32();

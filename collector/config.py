@@ -17,6 +17,7 @@ class Config:
     startup_delay: float = 2.5
     reconnect_delay: float = 1.0
     dry_run: bool = False
+    diagnostics_interval: float = 0
 
     def __post_init__(self):
         if not ipaddress.ip_address(self.host).is_loopback:
@@ -30,6 +31,8 @@ class Config:
                 raise ValueError("invalid_timeout")
         if not math.isfinite(self.startup_delay) or self.startup_delay < 0:
             raise ValueError("invalid_startup_delay")
+        if not math.isfinite(self.diagnostics_interval) or self.diagnostics_interval < 0:
+            raise ValueError("invalid_diagnostics_interval")
         if self.overflow not in ("drop-session", "drop-newest"):
             raise ValueError("invalid_overflow")
         if not self.dry_run and not self.serial_port:

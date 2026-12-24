@@ -1,5 +1,8 @@
 # Neural Constellation roadmap
 
+> Latest owner feedback (2026-12-24): real Claude events reach the collector and produce operational stars/effects. M07 is functional with visual coverage only partially validated. Targeted rapid-event corrections and counters are implemented/tested; their candidate firmware needs owner LCD review and has not been uploaded. M08 is unchanged and separately pending. See [event coverage findings](EVENT_VISUAL_COVERAGE.md). Earlier notices below are historical.
+
+
 > Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
 
 
@@ -103,9 +106,9 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Dependencies:** Owner-approved M06 `01a4735`, visual baseline `abda943`, explicit M07 authorization.
 - **Deliverables:** Official schema/version research, separate allowlisted adapter, opaque cross-invocation correlation, bounded private state, fail-open async command hooks, ordered forwarder batches, category mapping, configuration preview/idempotent merge/clean removal, sanitized fixtures, native protocol compatibility and manual real-session procedure.
 - **Acceptance criteria:** Hook names/fields are verified; no sensitive payload is stored/forwarded/logged; callbacks cannot change Claude permissions/prompts/results; lifecycle normalization is deterministic within documented observability limits; unavailable collectors do not block operations; installation preserves unrelated settings and requires an explicit owner decision.
-- **Implementation status:** IMPLEMENTED; not installed in active settings.
+- **Implementation status:** IMPLEMENTED; owner observes real events/stars. Targeted rapid-event ordering/lifetime corrections and diagnostics implemented.
 - **Automated validation status:** Python/native suites passed; adapter fixture accepted by actual M05 parser.
-- **Physical validation status:** PENDING owner real Claude→collector→USB→LCD approval. No real Claude development session was executed during implementation.
+- **Physical validation status:** PARTIAL owner confirmation: real Claude events reach the collector and stars/effects appear; rapid-event visual coverage remains under review. Corrective candidate is compiled/tested, not uploaded or physically approved. See EVENT_VISUAL_COVERAGE.md.
 
 ## M08 - OpenAI Codex Integration
 

@@ -37,6 +37,7 @@ def main(argv=None):
     parser.add_argument("--client-timeout", type=float, default=30)
     parser.add_argument("--max-clients", type=int, default=16)
     parser.add_argument("--reconnect-delay", type=float, default=1)
+    parser.add_argument("--diagnostics-interval", type=float, default=0, help="numeric accounting log interval; 0 disables")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     logging.basicConfig(level=args.log_level, format="%(levelname)s %(message)s")
@@ -61,7 +62,7 @@ def main(argv=None):
                         overflow=args.overflow, startup_delay=args.startup_delay,
                         write_timeout=args.write_timeout, client_timeout=args.client_timeout,
                         max_clients=args.max_clients, reconnect_delay=args.reconnect_delay,
-                        dry_run=args.dry_run)
+                        dry_run=args.dry_run, diagnostics_interval=args.diagnostics_interval)
         if not config.dry_run:
             import serial  # Fail early with installation guidance when dependency is missing.
         asyncio.run(serve(config))

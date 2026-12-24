@@ -172,3 +172,7 @@ The complete Python suite passes25 tests (including the existing seven simulator
 ## M07 optional observer
 
 M06 end-to-end approval is owner-confirmed. M07 now provides optional Claude Code hooks; none are installed automatically. The additive forward_batch API accepts at most32 normalized events on one loopback connection with one short deadline, so structural initialization precedes its dependent event within the same TCP stream. Existing forward(event), queue, serial ownership and firmware behavior remain unchanged. See CLAUDE_CODE_INTEGRATION.md for privacy, ordering limitations and explicit installation/removal.
+
+## M07 rapid-event accounting update
+
+Collector.accounting() returns numeric collector/queue totals, queue depth and firmware_ack=false. Normalization, enqueue and USB-write totals are counted separately by verified event type. Add --diagnostics-interval 5 to collector run for periodic safe snapshots (0 disables); shutdown also logs a snapshot. Queue suffix/overflow/expiry counts are separate operations and can overlap. USB success is not parser/EventEngine acceptance. See EVENT_VISUAL_COVERAGE.md for comparison against firmware and hook counters.

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import uuid
+import time
 
 HOOKS = ("SessionStart", "SessionEnd", "UserPromptSubmit", "PreToolUse", "PostToolUse",
          "PostToolUseFailure", "SubagentStart", "SubagentStop", "Stop", "StopFailure")
@@ -31,6 +32,62 @@ def metadata(payload):
 
 
 def process(state, payload, provider="claude-code", categories=None):
+    # Keep M08's existing processor unchanged. Reconcile only Claude callbacks.
+    if provider != "claude-code":
+        return _process(state, payload, provider, categories)
+    p = metadata(payload)
+    counts = state.setdefault("accounting", {})
+    def count(name): counts[name] = counts.get(name, 0) + 1
+    count("hooks_processed")
+    pending = state.setdefault("pending_terminals", {})
+    now = time.monotonic()
+    for key, value in list(pending.items()):
+        if not 0 <= now - value["at"] < 5:
+            del pending[key]; count("pending_expired")
+    sid = opaque("session", p["session_id"])
+    s = state.get("sessions", {}).get(sid)
+    kind = p["hook_event_name"]
+    if not s and kind in ("SessionStart", "UserPromptSubmit", "PreToolUse", "SubagentStart"):
+        if sum(not value["closed"] for value in state.get("sessions", {}).values()) >= 4:
+            count("session_capacity_rejected")
+    agent = opaque("subagent", sid, p["agent_id"]) if "agent_id" in p else None
+    tool = opaque("tool", sid, agent or "main", p["tool_use_id"]) if "tool_use_id" in p else None
+    key = opaque(sid, "tool" if tool else "agent", tool or agent or "missing")
+    terminal = kind in ("PostToolUse", "PostToolUseFailure", "SubagentStop")
+    if kind in ("PostToolUse", "PostToolUseFailure") and tool is None:
+        raise ValueError("missing_tool_metadata")
+    already_seen = s and opaque(kind, sid, s["session_generation"], agent or "main", tool or agent) in s["seen"]
+    known = s and (tool in s["tools"] if tool else agent in s["agents"])
+    if terminal and (tool or agent) and not known and not already_seen and not (s and s["closed"]):
+        # Preserve only opaque identity and a verified terminal kind. Never
+        # fabricate an unobserved start; a matching real start must follow.
+        if key in pending:
+            count("duplicate_pending")
+        elif len(pending) < 32:
+            pending[key] = dict(at=now, kind=kind, session=sid)
+            count("terminal_deferred")
+        else:
+            count("pending_capacity_rejected")
+        return []
+    output = _process(state, p, provider, categories)
+    if kind in ("PreToolUse", "SubagentStart") and key in pending:
+        # A child tool may already have structurally initialized its agent.
+        # The real SubagentStart still resolves the deferred stop in that case.
+        current = state.get("sessions", {}).get(sid)
+        active = current and (tool in current["tools"] if tool else agent in current["agents"])
+        if active:
+            delayed = pending.pop(key)
+            output += _process(state, dict(p, hook_event_name=delayed["kind"]), provider, categories)
+            count("terminal_reconciled")
+    if kind == "SessionEnd":
+        for key in [k for k, v in pending.items() if v["session"] == sid]:
+            del pending[key]; count("pending_closed")
+    if not output: count("no_normalized_events")
+    for event in output: count("normalized_" + event["event"])
+    return output
+
+
+def _process(state, payload, provider="claude-code", categories=None):
     p = metadata(payload)
     hook = p["hook_event_name"]
     sid = opaque("session", p["session_id"]) if provider == "claude-code" else opaque(provider, "session", p["session_id"])

@@ -175,3 +175,7 @@ The protocol harness is separate from the existing EventEngine and graph/physics
 ## M06 collector integration
 
 The implemented collector accepts the same sanitized fields (with generated missing v/seq/event_id/timestamp as documented), then emits compact protocol v1 with strict UTF-8 byte sizing. See COLLECTOR.md for lifecycle loss/reconnect limitations and simulator TCP commands. Firmware remains the approved `abda943` baseline. Collector USB writes carry no acknowledgements.
+
+## M07 rapid-event accounting update
+
+The corrective candidate adds parserAccepted before identity lookup, fixed rejectedByReason[20] counters with rejectionReasonName(), and explicit session/agent/tool capacity reasons. Legacy validEvents remains combined parser/identity/EventEngine success, not independent schema acceptance; invalidEvents also includes downstream rejections. lastEventType now stores only verified vocabulary. SERIAL-debug rotates stage/type, graph/effect/draw and rejection-reason pages; normal artwork is unchanged. See EVENT_VISUAL_COVERAGE.md. Protocol v1 and its no-ACK boundary are unchanged.

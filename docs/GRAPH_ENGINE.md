@@ -46,3 +46,7 @@ Pair forces use fixed scratch arrays sized to the node capacity. Work is bounded
 Run the host tests with the command in `test/README`. The harness checks node/connection capacity, stable IDs on slot reuse, invalid endpoints and parents, cycle rejection, parent reparenting, incident-link cleanup, temporary-link fade/expiry, particle invalidation, bounded catch-up, deterministic replay, and ten simulated minutes of finite, bounded motion.
 
 Native stability does not validate ESP32 timing, display flicker, sprite allocation or the physical appearance of dynamic motion. Use the M03 checklist in `docs/HARDWARE.md` after an owner-authorized manual upload.
+
+## M07 rapid-event accounting update
+
+GraphOperationStats counts operational node/link creation, completion, oldest-history reclamation and capacity/protected-lifetime rejection. completedNodeCount includes retained completed nodes through minimum presentation, memory and fade. A completed node with age<3s cannot be reclaimed; active nodes remain protected. No node/link/particle arrays were enlarged. Parent/particle reference safety and ambient independence are preserved. See EVENT_VISUAL_COVERAGE.md for saturation measurements and the pending hardware/performance boundary.

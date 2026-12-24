@@ -1,5 +1,8 @@
 # Hardware
 
+> Latest owner feedback (2026-12-24): real Claude events reach the collector and produce operational stars/effects. M07 is functional with visual coverage only partially validated. Targeted rapid-event corrections and counters are implemented/tested; their candidate firmware needs owner LCD review and has not been uploaded. M08 is unchanged and separately pending. See [event coverage findings](EVENT_VISUAL_COVERAGE.md). Earlier notices below are historical.
+
+
 > Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
 
 
@@ -116,3 +119,7 @@ Host-only shell/Python configuration utility and runtime scope guard. No firmwar
 ## M08 validation boundary
 
 Owner confirms M01–M06 physically validated, but cannot currently validate Claude. Explicit M08 authorization preserves M07 as implemented/pending. Codex work changes only host observer/configuration tooling/tests; approved abda943 sources, display configuration and firmware remain unchanged. No upload or actual provider LCD validation occurred. Runtime cadence, throughput and reconnect stress remain unverified.
+
+## M07 owner feedback and corrective candidate
+
+Owner confirms real Claude activity reaches the collector and LCD stars/effects appear, with incomplete rapid-event visual coverage. Targeted minimum-lifetime/counter firmware is built but not uploaded; abda943 remains the owner-approved appearance reference. LCD pins, SPI, palette, timing defaults, node/connection/particle capacities and sprite configuration are unchanged. Safe SERIAL-debug accounting and mixed20ms–1s owner retest are documented in EVENT_VISUAL_COVERAGE.md. No new physical or MCU performance measurement is claimed.

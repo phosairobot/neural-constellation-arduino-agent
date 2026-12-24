@@ -232,8 +232,37 @@ void RenderEngine::drawSerialDebugOverlay() {
   snprintf(lines[12], sizeof(lines[12]), "Particles A/O:%u/%u Cap:%lu LastOK:%u", ambientParticles, operationalParticles, (unsigned long)e.capacityDrops, (unsigned)e.lastAccepted);
   snprintf(lines[13], sizeof(lines[13]), "Types %lu %lu %lu %lu %lu", (unsigned long)e.acceptedByType[0], (unsigned long)e.acceptedByType[1], (unsigned long)e.acceptedByType[2], (unsigned long)e.acceptedByType[3], (unsigned long)e.acceptedByType[4]);
   snprintf(lines[14], sizeof(lines[14]), "Types %lu %lu %lu %lu", (unsigned long)e.acceptedByType[5], (unsigned long)e.acceptedByType[6], (unsigned long)e.acceptedByType[7], (unsigned long)e.acceptedByType[8]);
-  const auto lastColor = e.lastAssignedColor;
-  snprintf(lines[15], sizeof(lines[15]), "Assigned RGB:%u,%u,%u", lastColor.r, lastColor.g, lastColor.b);
+  const auto& g = constellation_.graph().stats();
+  snprintf(lines[15], sizeof(lines[15]), "Memory:%u Created:%lu Reclaimed:%lu", constellation_.graph().completedNodeCount(), (unsigned long)g.nodesCreated, (unsigned long)g.reclaimed);
+#if NC_SERIAL_DEBUG
+  // Rotate a second accounting page; the normal artwork has no overlay.
+  const uint8_t page = (millis() / 6000U) % 4U;
+  if (page == 1) {
+    const auto& v = constellation_.effectStats();
+    snprintf(lines[0], sizeof(lines[0]), "NC ACCOUNTING (draws are not perception)");
+    snprintf(lines[1], sizeof(lines[1]), "Schema OK:%lu Engine OK:%lu", (unsigned long)p.parserAccepted, (unsigned long)e.accepted);
+    snprintf(lines[2], sizeof(lines[2]), "Identity missing:%lu cap:%lu", (unsigned long)p.identityMissing, (unsigned long)p.identityCapacity);
+    snprintf(lines[3], sizeof(lines[3]), "Engine missing:%lu invalid:%lu", (unsigned long)e.missingReferences, (unsigned long)e.invalidEvents);
+    snprintf(lines[4], sizeof(lines[4]), "Engine dup:%lu cap:%lu", (unsigned long)e.duplicates, (unsigned long)e.capacityDrops);
+    snprintf(lines[5], sizeof(lines[5]), "Nodes:%lu Links:%lu Completed:%lu", (unsigned long)g.nodesCreated, (unsigned long)g.connectionsCreated, (unsigned long)g.completed);
+    snprintf(lines[6], sizeof(lines[6]), "Reclaim:%lu Reject node/link:%lu/%lu", (unsigned long)g.reclaimed, (unsigned long)g.nodeCapacityRejected, (unsigned long)g.connectionCapacityRejected);
+    snprintf(lines[7], sizeof(lines[7]), "Min-life cap:%lu Memory:%u", (unsigned long)g.minimumLifetimeProtected, constellation_.graph().completedNodeCount());
+    snprintf(lines[8], sizeof(lines[8]), "Effects applied:%lu replaced:%lu", (unsigned long)v.applied, (unsigned long)v.replaced);
+    snprintf(lines[9], sizeof(lines[9]), "Packets emitted:%lu full:%lu", (unsigned long)v.particlesEmitted, (unsigned long)v.particlesCapacityDropped);
+    snprintf(lines[10], sizeof(lines[10]), "Node draws:%lu Effect draws:%lu", (unsigned long)stats_.operationalNodeDraws, (unsigned long)stats_.semanticEffectDraws);
+    snprintf(lines[11], sizeof(lines[11]), "Live S/A/T:%u/%u/%u", eventEngine_.sessionCount(), eventEngine_.agentCount(), eventEngine_.toolCount());
+    snprintf(lines[12], sizeof(lines[12]), "Last reject:%.31s", serialProtocol_.lastRejectionReason());
+  }
+  if (page >= 2) {
+    for (auto& line : lines) line[0]='\0';
+    snprintf(lines[0], sizeof(lines[0]), "NC rejection reasons %u/2", page-1);
+    for(uint8_t i=0;i<10;++i) {
+      const uint8_t reason=(page-2)*10+i;
+      snprintf(lines[i+1], sizeof(lines[i+1]), "%s:%lu", SerialProtocol::rejectionReasonName(reason),
+               (unsigned long)p.rejectedByReason[reason]);
+    }
+  }
+#endif
   for (uint8_t i = 0; i < 16; ++i) display_.drawString(lines[i], 4, 2 + i * 14);
 }
 
@@ -319,6 +348,9 @@ void RenderEngine::drawLayerNodes(lgfx::LovyanGFX& canvas, NodeLayer layer, floa
                        visual_config::kAmbientSaturation);
       continue;
     }
+#if NC_SERIAL_DEBUG
+    if (node.opacity > 0 && fade > 0) ++stats_.operationalNodeDraws;
+#endif
     const bool primary = node.role == NodeRole::PRIMARY;
     const bool tool = node.role == NodeRole::TOOL;
     const bool session = node.role == NodeRole::SESSION;
@@ -360,6 +392,9 @@ void RenderEngine::drawSemanticEffects(lgfx::LovyanGFX& canvas, float fade) {
     if (kCanvasHeight - 1 - y < edgeDistance) edgeDistance = kCanvasHeight - 1 - y;
     if (radius > edgeDistance) radius = static_cast<uint8_t>(edgeDistance);
     if (radius == 0) continue;
+#if NC_SERIAL_DEBUG
+    if (envelope > 0) ++stats_.semanticEffectDraws;
+#endif
     const auto color = effect.color;
     if (!(color.r == 255 && color.g == 255 && color.b == 255))
     drawLuminousStar(canvas, x, y, color, effect.intensity, 1, radius, 0.42f, 0.26f,

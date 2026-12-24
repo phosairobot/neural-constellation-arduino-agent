@@ -56,3 +56,7 @@ Observe ambient-only idle, the cyan primary session, electric-blue agent, violet
 ## Limits
 
 M05 `SerialProtocol` now supplies the external normalized event path in SERIAL builds. The 32-ID deduplication window only suppresses repeats retained in that bounded window. On-device event-processing duration, graph update cost under concurrent load, render cadence, sprite allocation and flicker are not measured. M04 physical visual review remains pending.
+
+## M07 rapid-event accounting update
+
+Accepted starts create exactly one operational node (and a link except for session roots); prompt/completion/error events modify existing entities. Logical completion immediately frees bounded correlation while graph memory persists. New GraphOperationStats and VisualEffectStats distinguish mutation/effect application from actual draw submissions or physical perception. History reclamation protects node age<3s; overload counts/rejects safely. The mixed timed349-event harness verifies every accepted mutation; sustained20ms saturation is explicitly capacity limited. See EVENT_VISUAL_COVERAGE.md for the complete effect matrix and owner retest.

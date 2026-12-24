@@ -5,6 +5,8 @@
 #include <stdint.h>
 
 struct SerialProtocolStats {
+  static const uint8_t kRejectionReasonCount = 20;
+  uint32_t rejectedByReason[kRejectionReasonCount]{};
   uint32_t receivedBytes = 0;
   uint32_t receivedLines = 0;
   uint32_t validEvents = 0;
@@ -13,6 +15,8 @@ struct SerialProtocolStats {
   uint32_t unsupportedVersions = 0;
   uint32_t eventEngineRejected = 0;
   uint32_t droppedEvents = 0;
+  uint32_t parserAccepted = 0; // Valid schema, before identity/EventEngine checks.
+  uint32_t identityMissing = 0, identityCapacity = 0;
 };
 
 class SerialProtocol {
@@ -25,6 +29,7 @@ public:
   const SerialProtocolStats& stats() const { return stats_; }
   const char* lastEventType() const { return lastEventType_; }
   const char* lastRejectionReason() const { return lastRejectionReason_; }
+  static const char* rejectionReasonName(uint8_t index);
 
 private:
   struct SessionIdentity { char provider[25]; char external[33]; uint32_t internal; bool active; };

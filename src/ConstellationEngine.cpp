@@ -31,6 +31,7 @@ uint8_t choosePaletteIndex(uint8_t preferred, uint8_t nodeIndex) {
 void ConstellationEngine::begin(uint32_t seed) {
   graph_.reset();
   lastSemanticColor_ = {};
+  effectStats_ = VisualEffectStats{};
   physics_.reset();
   for (uint8_t i = 0; i < visual_config::kMaxParticles; ++i) particles_[i] = TravelingParticle{};
   for (uint8_t i = 0; i < visual_config::kMaximumSemanticEffects; ++i) effects_[i] = SemanticEffect{};
@@ -262,8 +263,10 @@ bool ConstellationEngine::emitOperationalParticle(ConnectionId connection,
     particles_[i] = {connection, 0.0f, visual_config::kParticleSpeed * 1.8f,
                      color, true, true};
     if (particleCount_ <= i) particleCount_ = i + 1U;
+    ++effectStats_.particlesEmitted;
     return true;
   }
+  ++effectStats_.particlesCapacityDropped;
   return false;
 }
 
@@ -280,6 +283,8 @@ bool ConstellationEngine::triggerSemanticEffect(NodeId node, visual_config::RGB 
     if (effects_[i].ageSeconds > oldest) { oldest = effects_[i].ageSeconds; selected = i; }
   }
   lastSemanticColor_ = color;
+  if (effects_[selected].active) ++effectStats_.replaced;
+  ++effectStats_.applied;
   effects_[selected] = {node, color, intensity > 1.0f ? 1.0f : intensity,
                         0.0f, durationSeconds, true};
   return true;

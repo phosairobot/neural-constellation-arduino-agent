@@ -4,6 +4,7 @@
 #include "ConstellationEngine.h"
 #include "EventEngine.h"
 #include "SerialProtocol.h"
+#include "EventSourceConfig.h"
 #include <stdint.h>
 
 struct RenderStats {
@@ -16,6 +17,9 @@ struct RenderStats {
   uint8_t activeConnections = 0;
   uint8_t activeParticles = 0;
   bool spriteEnabled = false;
+#if NC_SERIAL_DEBUG
+  uint32_t operationalNodeDraws = 0, semanticEffectDraws = 0;
+#endif
 };
 
 class RenderEngine {

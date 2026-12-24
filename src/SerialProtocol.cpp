@@ -3,6 +3,15 @@
 #include <string.h>
 
 namespace {
+const char* const kRejectionReasons[] = {
+  "malformed_json", "unknown_field", "invalid_version_type", "unsupported_version",
+  "invalid_metadata", "invalid_or_missing_field", "unknown_event_type", "invalid_identifier",
+  "invalid_event_fields", "unknown_tool_type", "missing_session", "missing_agent",
+  "missing_parent", "missing_tool", "session_capacity", "agent_capacity", "tool_capacity",
+  "event_engine_rejected", "oversized", "invalid_event"
+};
+static_assert(sizeof(kRejectionReasons)/sizeof(kRejectionReasons[0]) == SerialProtocolStats::kRejectionReasonCount,
+              "Every fixed rejection reason must have a counter");
 enum class ParseResult : uint8_t { OK, INVALID, VERSION };
 
 bool validChars(const char* value, size_t length, bool provider) {
@@ -64,7 +73,16 @@ bool parseTool(const char* text, ToolCategory& category) {
 
 SerialProtocol::SerialProtocol(EventEngine& events) : events_(events) {}
 
+const char* SerialProtocol::rejectionReasonName(uint8_t index) {
+  return index < SerialProtocolStats::kRejectionReasonCount ? kRejectionReasons[index] : "unknown";
+}
+
 void SerialProtocol::reject(const char* reason) {
+  for (uint8_t i=0;i<SerialProtocolStats::kRejectionReasonCount;++i)
+    if (!strcmp(reason,kRejectionReasons[i])) { ++stats_.rejectedByReason[i]; break; }
+  if (!strncmp(reason, "missing_", 8)) ++stats_.identityMissing;
+  if (!strcmp(reason, "session_capacity") || !strcmp(reason, "agent_capacity") ||
+      !strcmp(reason, "tool_capacity")) ++stats_.identityCapacity;
   size_t i = 0;
   while (reason[i] && i + 1 < sizeof(lastRejectionReason_)) {
     lastRejectionReason_[i] = reason[i]; ++i;
@@ -119,16 +137,12 @@ void SerialProtocol::feedByte(uint8_t byte) {
 
 bool SerialProtocol::parseLine() {
   if (lineLength_ == 0) return true;
+  strcpy(lastRejectionReason_, "none");
+  strcpy(lastEventType_, "invalid");
   StaticJsonDocument<768> document;
   const DeserializationError error = deserializeJson(document, line_);
   if (error || !document.is<JsonObject>()) { ++stats_.invalidEvents; reject("malformed_json"); return false; }
   const JsonObjectConst object = document.as<JsonObjectConst>();
-  const JsonVariantConst eventField = object["event"];
-  if (eventField.is<const char*>()) {
-    const JsonString name = eventField.as<JsonString>();
-    const size_t n = name.size() < sizeof(lastEventType_) - 1 ? name.size() : sizeof(lastEventType_) - 1;
-    memcpy(lastEventType_, name.c_str(), n); lastEventType_[n] = '\0';
-  } else strcpy(lastEventType_, eventField.isNull() ? "missing" : "invalid");
   for (JsonPairConst pair : object) {
     if (!allowedKey(pair.key().c_str())) { ++stats_.invalidEvents; reject("unknown_field"); return false; }
   }
@@ -198,6 +212,7 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
       !readText(document["event"], eventName, sizeof(eventName), 23, true)) { reject("invalid_or_missing_field"); return false; }
   EventKind kind;
   if (!parseKind(eventName, kind)) { reject("unknown_event_type"); return false; }
+  strcpy(lastEventType_, eventName); // Only a recognized vocabulary value reaches diagnostics.
   const bool hasAgent = !document["agent_id"].isNull();
   const bool hasParent = !document["parent_id"].isNull();
   const bool hasTool = !document["tool"].isNull();
@@ -217,6 +232,7 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
 
   ToolCategory category = ToolCategory::OTHER;
   if (hasTool && !parseTool(toolText, category)) { reject("unknown_tool_type"); return false; }
+  ++stats_.parserAccepted;
 
   SessionIdentity* session = findSession(provider, sessionText);
   bool newSession = false, newAgent = false, newTool = false;
@@ -242,7 +258,7 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
         agent->internal = allocateInternalId(); agent->active = true; newAgent = true; break;
       }
     }
-    if (!agent) { if (newSession) session->active = false; reject("missing_agent"); return false; }
+    if (!agent) { if (newSession) session->active = false; reject(kind == EventKind::AGENT_STARTED ? "agent_capacity" : "missing_agent"); return false; }
     event.agentId = agent->internal;
   }
   if (hasParent) {
@@ -259,7 +275,7 @@ bool SerialProtocol::processObject(JsonObjectConst document) {
         newTool = true; break;
       }
     }
-    if (!tool) { if (newAgent) agent->active = false; reject("missing_tool"); return false; }
+    if (!tool) { if (newAgent) agent->active = false; reject(kind == EventKind::TOOL_STARTED ? "tool_capacity" : "missing_tool"); return false; }
     event.toolId = tool->internal;
   }
   EventIdentity* previousEvent = findEventId(provider, eventText);

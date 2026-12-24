@@ -186,7 +186,8 @@ static void testVisualMemoryTimingAndReclamation() {
   for(uint8_t i=graph.activeNodeCount(NodeLayer::OPERATIONAL);i<visual_config::kOperationalNodeCapacity;++i) assert(graph.addNode(seed,true));
   const NodeId replacement=graph.addNode(seed,true);
   assert(replacement && !graph.findNode(child)); // Oldest completed trace reclaimed first.
-  assert(graph.addNode(seed,true)); // Remaining history reclaimed before rejection.
+  graph.advanceLifetimes(3.1f,2.1f,1.5f);
+  assert(graph.addNode(seed,true)); // Mature history reclaimed before rejection.
   assert(!graph.addNode(seed,true)); // Only active entities remain.
 }
 
@@ -216,6 +217,65 @@ static void testRapidToolsAndMemoryPressure() {
     assert(scene.activeNodeCount(NodeLayer::OPERATIONAL)<=visual_config::kOperationalNodeCapacity);
   }
   assert(engine.stats().capacityDrops==0);
+}
+
+static void testBurstMinimumLifetime() {
+  // Every interval includes real starts/ends, retaining graph state while
+  // immediately freeing logical tool correlation. No graphical tuning is used.
+  for (float interval : {.02f, .1f, .25f, .5f, 1.0f}) {
+    ConstellationEngine scene; scene.begin(); EventEngine engine(scene);
+    uint32_t seq=1;
+    assert(engine.process(make(seq++,EventKind::SESSION_STARTED,1)));
+    assert(engine.process(make(seq++,EventKind::AGENT_STARTED,1,2)));
+    for (uint32_t t=0;t<100;++t) {
+      if (!engine.process(make(seq++,EventKind::TOOL_STARTED,1,2,100+t))) {
+        assert(interval==.02f && scene.graph().stats().minimumLifetimeProtected>0);
+        for(float elapsed=0;elapsed<interval*2;elapsed+=.01f) scene.update(.01f);
+        continue;
+      }
+      NodeId newest=0;
+      for (uint8_t i=0;i<scene.nodeCount();++i)
+        if (scene.nodes()[i].active && !scene.nodes()[i].removing && scene.nodes()[i].role==NodeRole::TOOL) newest=scene.nodes()[i].id;
+      // Advance with a bounded step rather than the scene's catch-up clamp.
+      for(float elapsed=0;elapsed<interval;elapsed+=.01f) scene.update(.01f);
+      assert(engine.process(make(seq++,EventKind::TOOL_COMPLETED,1,2,100+t)));
+      assert(engine.toolCount()==0);
+      const auto* node=scene.graph().findNode(newest);
+      assert(node && node->removing && node->parentId);
+      for(float elapsed=0;elapsed<interval;elapsed+=.01f) scene.update(.01f);
+    }
+    assert((engine.stats().capacityDrops>0)==(interval==.02f));
+    assert(scene.graph().stats().reclaimed>0 || interval>=.5f);
+    printf("Tool interval %.0fms: %u starts accepted, %u capacity rejected, %u traces reclaimed\n",
+           interval*1000, engine.stats().acceptedByType[3],engine.stats().capacityDrops,scene.graph().stats().reclaimed);
+    assert(engine.process(make(seq++,EventKind::SESSION_COMPLETED,1)));
+    for(int tick=0;tick<6000;++tick) scene.update(.01f);
+    assert(scene.activeNodeCount(NodeLayer::OPERATIONAL)==0);
+  }
+  // An unbounded producer cannot fit forty protected births in three seconds.
+  // Report the rejection rather than erasing a tool before it can be seen.
+  ConstellationEngine scene; scene.begin(); EventEngine engine(scene);
+  uint32_t seq=1;
+  assert(engine.process(make(seq++,EventKind::SESSION_STARTED,1)));
+  assert(engine.process(make(seq++,EventKind::AGENT_STARTED,1,2)));
+  NodeId first=0;
+  for(uint32_t t=0;t<38;++t) {
+    assert(engine.process(make(seq++,EventKind::TOOL_STARTED,1,2,100+t)));
+    if(!t) for(uint8_t i=0;i<scene.nodeCount();++i) if(scene.nodes()[i].active && scene.nodes()[i].role==NodeRole::TOOL) first=scene.nodes()[i].id;
+    assert(engine.process(make(seq++,EventKind::TOOL_COMPLETED,1,2,100+t)));
+    scene.update(.02f);
+  }
+  assert(!engine.process(make(seq++,EventKind::TOOL_STARTED,1,2,999)));
+  assert(scene.graph().findNode(first) && scene.graph().stats().reclaimed==0);
+  assert(scene.graph().stats().minimumLifetimeProtected==1 && engine.stats().capacityDrops==1);
+  for(int tick=0;tick<310;++tick) scene.update(.01f);
+  assert(engine.process(make(seq++,EventKind::TOOL_STARTED,1,2,999)));
+  assert(!scene.graph().findNode(first) && engine.toolCount()==1);
+  assert(scene.graph().stats().reclaimed==1);
+  assert(scene.graph().completedNodeCount()==37);
+  assert(scene.graph().stats().nodesCreated==41);
+  assert(scene.effectStats().applied>0 && scene.effectStats().replaced>0);
+  assert(scene.effectStats().particlesCapacityDropped>0);
 }
 
 static void testGalaxyPlacementAndAnchors() {
@@ -271,6 +331,7 @@ static void testGalaxyPlacementAndAnchors() {
 }
 
 int main() {
+  testBurstMinimumLifetime();
   testGalaxyPlacementAndAnchors();
   testVisualMemoryTimingAndReclamation();
   testRapidToolsAndMemoryPressure();

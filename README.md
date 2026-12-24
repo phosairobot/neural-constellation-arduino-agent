@@ -1,6 +1,6 @@
 # Neural Constellation
 
-Generative constellation artwork on Arduino Nano ESP32 and an ILI9341 LCD, driven by sanitized AI activity metadata. Approved visual firmware: `abda943`; owner-approved collector baseline: `01a4735`. M07 Claude Code integration is implemented; real-session/LCD approval remains pending. M08 is implemented with real Codex/hardware validation pending.
+Generative constellation artwork on Arduino Nano ESP32 and an ILI9341 LCD, driven by sanitized AI activity metadata. Approved visual firmware: `abda943`; owner-approved collector baseline: `01a4735`. M07 Claude Code activity reaches the LCD according to owner feedback; complete rapid-event visual coverage and the corrective candidate remain pending review. M08 is implemented with real Codex/hardware validation pending.
 
 ## Claude Code hooks
 
@@ -72,3 +72,13 @@ python3 -m unittest discover -s test/python -v
 ```
 
 Tests use temporary configurations and mocked serial. Existing collector tests require localhost sockets; native protocol compatibility requires the C++ compiler and installed `.pio` ArduinoJson dependency. See [test commands](test/README).
+
+## Rapid Claude activity investigation
+
+[Findings, event-to-visual matrix, counters, capacities and manual review](docs/EVENT_VISUAL_COVERAGE.md). The corrective candidate preserves visual/hardware parameters and protects the3s minimum during history reclamation. It has not been uploaded. To exercise the existing collector with fixed20/100/250/500/1000ms activity:
+
+```sh
+python3 tools/event_simulator.py --transport tcp --mode scenario --scenario burst-validation
+```
+
+The collector supports `--diagnostics-interval 5` for numeric per-stage/per-type snapshots; USB writes remain unacknowledged. SERIAL-debug adds firmware/graph/effect accounting, disabled in normal artwork. M08 remains separate.

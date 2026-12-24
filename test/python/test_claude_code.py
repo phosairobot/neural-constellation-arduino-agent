@@ -109,10 +109,13 @@ class AdapterTests(unittest.TestCase):
             process(state,hook("SessionEnd",str(number)))
         self.assertLessEqual(len(state["sessions"]),64)
 
-    def test_out_of_order_terminal_does_not_invent_tool(self):
+    def test_out_of_order_terminal_waits_for_real_start(self):
         state={};process(state,hook("SessionStart"))
         self.assertEqual(process(state,hook("PostToolUse",tool_use_id="late",tool_name="Read")),[])
-        self.assertEqual(process(state,hook("PreToolUse",tool_use_id="late",tool_name="Read")),[])
+        events=process(state,hook("PreToolUse",tool_use_id="late",tool_name="Read"))
+        self.assertEqual([e["event"] for e in events],["tool_start","tool_complete"])
+        self.assertEqual(events[0]["tool_id"],events[1]["tool_id"])
+        self.assertFalse(state["pending_terminals"])
 
     def test_silent_executable_collector_unavailable(self):
         with tempfile.TemporaryDirectory() as root:

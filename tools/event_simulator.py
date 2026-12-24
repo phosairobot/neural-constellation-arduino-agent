@@ -302,11 +302,35 @@ def pause(sim: EventSimulator, minimum: float, maximum: float):
 def scenarios():
     """Names are kept here for argparse and help output."""
     return ("coding", "parallel-tools", "multi-agent", "error-recovery", "two-sessions",
-            "idle-resume", "visual-validation", "galaxy-validation")
+            "idle-resume", "visual-validation", "galaxy-validation", "burst-validation")
 
 
 def run_scenario(sim: EventSimulator, name: str, minimum: float, maximum: float):
     def wait(): pause(sim, 4.0, 4.0) if name in ("visual-validation", "galaxy-validation") else pause(sim, minimum, maximum)
+    if name == "burst-validation":
+        print("BURST: fixed 20/100/250/500/1000 ms coding activity", file=sim.summary, flush=True)
+        session = sim.start_session(); root = sim.start_agent(session)
+        categories = ("read", "search", "edit", "shell", "write", "other")
+        for cycle in range(3):
+            for interval in (.02, .1, .25, .5, 1.0):
+                sim.prompt(session, root); time.sleep(interval)
+                for category in categories:
+                    tool = sim.start_tool(session, root, category)
+                    time.sleep(interval)
+                    sim.finish_tool(tool, failed=category == "shell" and cycle == 1)
+                    time.sleep(interval)
+                child = sim.start_agent(session, root); time.sleep(interval)
+                tools = [sim.start_tool(session, actor, "read" if actor is root else "search")
+                         for actor in (root, child, root, child)]
+                time.sleep(interval)
+                for tool in reversed(tools): sim.finish_tool(tool)
+                time.sleep(interval)
+                sim.finish_agent(session, child)
+        # Session closure itself cleans up unfinished work; no fictitious tool result.
+        sim.start_tool(session, root, "shell")
+        sim.finish_session(session)
+        print("BURST DONE: wait >=55s for natural memory/fade", file=sim.summary, flush=True)
+        return
     if name == "galaxy-validation":
         print("AMBIENT ONLY: 6s", file=sim.summary, flush=True)
         time.sleep(6)

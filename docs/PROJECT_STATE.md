@@ -1,5 +1,8 @@
 # Project state and handoff
 
+> Latest owner feedback (2026-12-24): real Claude events reach the collector and produce operational stars/effects. M07 is functional with visual coverage only partially validated. Targeted rapid-event corrections and counters are implemented/tested; their candidate firmware needs owner LCD review and has not been uploaded. M08 is unchanged and separately pending. See [event coverage findings](EVENT_VISUAL_COVERAGE.md). Earlier notices below are historical.
+
+
 > Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
 
 
@@ -40,7 +43,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 - M01–M03 remain completed with their recorded owner validation.
 - M04 and M05 are COMPLETED. The owner physically approved `abda943`: USB serial event processing, dual-layer visual separation, semantic hues, dynamic clusters, placement/separation, connections/particles, extended visual memory and slow fade.
 - `abda943` remains the approved visual/firmware baseline. Approval was recorded separately in documentation commit `549d6d5`.
-- M06 implements bounded loopback TCP input, allowlisted v1 normalization, a bounded age-limited queue, sole-owner pyserial transport/reconnection, a generic short-timeout forwarder and simulator TCP mode. M07 hook utilities are implemented but not installed in active settings.
+- M06 implements bounded loopback TCP input, allowlisted v1 normalization, a bounded age-limited queue, sole-owner pyserial transport/reconnection, a generic short-timeout forwarder and simulator TCP mode. M07 hook utilities are implemented; the owner now observes real Claude events and LCD effects, with incomplete rapid-event visual coverage.
 - M06 automated tests use real localhost sockets and mocked serial; the actual native firmware parser accepts both collector-normalized scenarios. Owner confirmed collector→USB→LCD; reconnect stress and measured throughput remain unverified.
 - Quantitative MCU render/physics cost, cadence, sprite allocation and flicker are still unmeasured. Owner visual approval does not imply these measurements.
 - Owner expressly authorized M08 before M07 physical approval. M08 is implemented; do not start M09.
@@ -111,7 +114,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 - M03 fixed-step throughput and render cadence have not been measured on the Nano ESP32. The native ten-minute simulation is a host stability check, not an MCU performance result.
 - M03 motion and dynamic graph behavior have owner-confirmed physical validation; measured MCU physics throughput, render cadence, sprite allocation and flicker remain unverified.
 - M05 protocol v1 has no acknowledgements. Simulator write summaries prove only that the host serial API accepted each complete write; inspect optional on-screen counters to establish parser/EventEngine acceptance. CDC backpressure behavior has not been tested on hardware.
-- The M06 collector and M07 Claude Code adapter are implemented; the adapter is not installed or physically approved. The M08 Codex adapter is implemented but not installed or physically approved. No LED effects are implemented.
+- The M06 collector and M07 Claude Code adapter are implemented; real Claude→LCD operation is owner-observed but final visual coverage approval is pending. The M08 Codex adapter is implemented but not installed or physically approved. No LED effects are implemented.
 - LED ring model, wiring and GPIO remain unconfirmed. No LED GPIO is assigned.
 - No touch controller, IMU, audio hardware or persistent settings are established.
 
@@ -140,7 +143,7 @@ M05 and dual-layer DEMO, SERIAL, temporary SERIAL debug, and display-diagnostic 
 
 ## Next recommended task
 
-Owner review of Codex configuration preview, explicit installation/trust when ready, and real CLI/normal-workflow LCD test per CODEX_INTEGRATION.md. Validate IDE/desktop separately on their actual harness versions. M07 remains pending until Claude testing is possible; M08 physical approval remains pending. Do not start M09.
+Owner review of the targeted M07 corrective candidate under real rapid Claude activity, using safe host and SERIAL-debug counters per EVENT_VISUAL_COVERAGE.md. No automatic upload. Measure full-density cadence and heap before considering capacity changes. Keep M08 development/validation separate; do not start M09.
 
 ## Repository and history inspection
 
@@ -204,3 +207,7 @@ Complete Python suite:45 tests PASS, no skips. This includes the existing collec
 No active owner configuration was changed. No approved firmware/config diff from abda943, no upload, no M08. Next task remains owner preview/confirmed hook installation and real M07 Claude→LCD validation; quantitative performance and reconnect stress remain unverified.
 
 Final M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three existing native suites PASS (graph/physics, EventEngine, SerialProtocol). Actual firmware-parser compatibility accepts 71/71 interleaved scenario/provider events, zero invalid/rejected. Bash syntax and whitespace checks PASS. Approved firmware/hardware sources are unchanged. No active provider settings, real model task, USB access or firmware upload; M07 and M08 physical validation remain pending. Next: owner configuration preview and real Codex→LCD validation; no M09.
+
+## M07 rapid-event corrective validation
+
+60 Python tests PASS/no skips, three existing native suites PASS, timed parser/graph burst349/349 accepted with168 nodes created and128 reclaimed; the existing interleaved parser contract remains71/71. Full continuous20ms saturation explicitly rejects38/100 starts while preserving the3s minimum; other tested intervals accept100/100. All four candidate firmware builds PASS (RAM/flash in EVENT_VISUAL_COVERAGE.md). Normal static RAM73,836 bytes, debug73,852; capacities, visual/hardware parameters and optional sprite size unchanged. No upload or active settings changes. Owner real-path feedback is partial M07 evidence, not final visual approval.

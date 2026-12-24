@@ -1,5 +1,8 @@
 # Architecture decisions
 
+> Latest owner feedback (2026-12-24): real Claude events reach the collector and produce operational stars/effects. M07 is functional with visual coverage only partially validated. Targeted rapid-event corrections and counters are implemented/tested; their candidate firmware needs owner LCD review and has not been uploaded. M08 is unchanged and separately pending. See [event coverage findings](EVENT_VISUAL_COVERAGE.md). Earlier notices below are historical.
+
+
 > Explicit owner gate exception (2026-12-24): proceed with M08 although M07 physical validation is unavailable. M07 stays implemented/pending, not approved. M08 native Codex observer is implemented with synthetic validation; real Codex→LCD approval is pending. M01–M06 approvals and firmware abda943 remain preserved. M09 is not started. See CODEX_INTEGRATION.md.
 
 
@@ -198,3 +201,10 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Authorization:** Owner explicitly waived M07 physical completion as a prerequisite to M08. Neither provider is marked physically approved by this implementation.
 - **Decision:** Use verified CLI0.180.0 native hooks for normal interactive observation. Avoid SDK/exec replacement clients, private logs and undocumented app taps. Reuse lifecycle/state/forwarder with a separate Codex namespace; category mapping reads tool names only. Do not infer errors from result text or treat model-request retries as agent failure.
 - **Consequences:** No uniform tool/agent failure telemetry. Native hooks are version/surface dependent; installed older IDE and desktop require real validation. End cleanup is detached because Codex SessionEnd is synchronous. Provider-aware installer preserves Claude defaults and reuses backups/merges; active owner settings stay untouched. M09 remains unstarted.
+
+## ADR-026: Account for rapid telemetry and protect minimum presentation under pressure
+
+- **Decision:** Fix the demonstrated M07 nonwaiting-lock and completion-first losses with bounded background retry and opaque, expiring terminal reconciliation. Await a real start; never infer missing tools or errors. Leave Codex behavior unchanged.
+- **Firmware decision:** A completed node becomes reclaimable only after its3s birth-relative minimum presentation. Prefer eligible oldest history; reject/count if all slots are active or protected. Unlimited20ms arrivals cannot fit fixed40-node storage with a3s minimum. Do not enlarge arrays without MCU measurements.
+- **Accounting:** Separate hook, normalized, queue, unacknowledged write, schema/identity/EventEngine, graph/effect and render-submission evidence. Transient replacement and particle drops are explicit. Numeric diagnostics remain best effort and privacy-safe. Normal artwork has no overlay or new visual parameters.
+- **Status:** Automated/native/four-build checks pass; owner confirms the existing real path but complete M07 coverage and the corrective firmware await physical review. No upload, M08 development or later milestone.

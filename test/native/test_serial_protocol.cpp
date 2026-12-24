@@ -24,6 +24,8 @@ static void testFragmentedAndMultipleLines() {
   feed(protocol, first); feed(protocol, "\n");
   assert(protocol.stats().eventEngineRejected == 1 && protocol.stats().validEvents == 2);
   assert(engine.stats().duplicates == 1);
+  assert(protocol.stats().parserAccepted == 3);
+  assert(protocol.stats().rejectedByReason[17] == 1);
   assert(scene.activeNodeCount() == beforeDuplicate); // Stable event_id is suppressed, not rendered twice.
   assert(strcmp(protocol.lastRejectionReason(), "event_engine_rejected") == 0);
   feed(protocol, "\n\r\n");
@@ -83,6 +85,7 @@ static void testValidationAndRecovery() {
   feed(protocol, "{\"v\":2,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":1}\n");
   feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"future\",\"timestamp\":1}\n");
   assert(strcmp(protocol.lastRejectionReason(), "unknown_event_type") == 0);
+  assert(strcmp(protocol.lastEventType(), "invalid") == 0);
   feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"event\":\"session_start\",\"timestamp\":1,\"payload\":\"secret\"}\n");
   feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"session\":\"s\",\"agent_id\":9,\"event\":\"session_start\",\"timestamp\":1}\n");
   feed(protocol, "{\"v\":1,\"seq\":1,\"event_id\":\"e\",\"agent\":\"p\",\"event\":\"session_start\",\"timestamp\":1}\n");
@@ -158,7 +161,29 @@ static void testSemanticWireToRenderMemory() {
   assert(engine.stats().accepted==14 && protocol.stats().eventEngineRejected==0);
 }
 
+static void testIdentityCapacityAccounting() {
+  ConstellationEngine scene; scene.begin();EventEngine engine(scene);SerialProtocol protocol(engine);
+  char line[384];uint32_t seq=1;
+  for(unsigned s=1;s<=5;++s) {
+    snprintf(line,sizeof(line),"{\"v\":1,\"seq\":%u,\"event_id\":\"e%u\",\"agent\":\"p\",\"session\":\"s%u\",\"event\":\"session_start\",\"timestamp\":1}\n",seq,seq,s);++seq;feed(protocol,line);
+  }
+  assert(protocol.stats().identityCapacity==1 && protocol.stats().rejectedByReason[14]==1);
+  for(unsigned a=1;a<=13;++a) {
+    snprintf(line,sizeof(line),"{\"v\":1,\"seq\":%u,\"event_id\":\"e%u\",\"agent\":\"p\",\"session\":\"s1\",\"agent_id\":\"a%u\",\"event\":\"agent_start\",\"timestamp\":1}\n",seq,seq,a);++seq;feed(protocol,line);
+  }
+  assert(protocol.stats().identityCapacity==2 && protocol.stats().rejectedByReason[15]==1);
+  for(unsigned t=1;t<=17;++t) {
+    snprintf(line,sizeof(line),"{\"v\":1,\"seq\":%u,\"event_id\":\"e%u\",\"agent\":\"p\",\"session\":\"s1\",\"agent_id\":\"a1\",\"tool_id\":\"t%u\",\"event\":\"tool_start\",\"timestamp\":1}\n",seq,seq,t);++seq;feed(protocol,line);
+  }
+  assert(protocol.stats().identityCapacity==3 && protocol.stats().rejectedByReason[16]==1);
+  assert(engine.sessionCount()==4 && engine.agentCount()==12 && engine.toolCount()==16);
+  assert(protocol.stats().parserAccepted==35 && protocol.stats().validEvents==32);
+  feed(protocol,"{\"v\":1,\"seq\":100,\"event_id\":\"end\",\"agent\":\"p\",\"session\":\"s1\",\"event\":\"session_complete\",\"timestamp\":1}\n");
+  assert(engine.toolCount()==0 && engine.agentCount()==0 && engine.sessionCount()==3);
+}
+
 int main() {
+  testIdentityCapacityAccounting();
   testSemanticWireToRenderMemory();
   testFragmentedAndMultipleLines();
   testLifecycleCorrelationAndProviders();

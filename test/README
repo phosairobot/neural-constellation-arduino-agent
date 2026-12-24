@@ -46,3 +46,9 @@ The full Python suite also exercises install-hooks.sh and its M07-backed front e
 ## M08 Codex and cross-provider tests
 
 Full Python discovery now passes54 tests, including sanitized Codex metadata, shared lifecycle correlation, child-agent tools, provider namespaces, concurrent TCP clients, silent collector failure, detached sanitized SessionEnd, temporary provider selection/install/removal and project/global overlap. The actual firmware parser accepts71/71 interleaved events (45 scenarios +13 Claude +13 Codex), including deliberately identical raw provider IDs. All three native suites also pass. No active provider settings, real sessions or hardware access are part of these tests. See docs/CODEX_INTEGRATION.md for version compatibility and manual validation.
+
+## M07 rapid burst regression
+
+Full discovery now passes60 Python tests with no skips, including test_claude_bursts.py. That suite compiles/runs test/native/test_burst_pipeline.cpp:349 timestamped mixed coding events at20/100/250/500/1000ms intervals pass through the actual SerialProtocol/EventEngine/graph with mutation, lifetime and cleanup assertions. It checks12 simultaneous hook transactions, completion-first tools/subagents, deferred expiry/overflow, duplicate/cancellation cleanup, collector failure and1000 bounded turns. Existing interleaved provider compatibility remains71/71.
+
+The existing three native suites also pass. EventEngine adds100 sequential attempts at each interval, minimum-lifetime protection under overflow, actual graph/effect/drop counters and explicit saturation results. SerialProtocol checks identity capacity and independent schema/engine/reason accounting. No USB, active settings, actual provider tasks or LCD rendering is exercised. See docs/EVENT_VISUAL_COVERAGE.md.

@@ -8,6 +8,7 @@ GraphEngine::GraphEngine() : nextNodeId_(1), nextConnectionId_(1) {
 }
 
 void GraphEngine::reset() {
+  stats_ = GraphOperationStats{};
   for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i) nodes_[i] = StarNode{};
   for (uint8_t i = 0; i < visual_config::kMaxConnections; ++i) connections_[i] = Connection{};
   nextNodeId_ = 1;
@@ -61,8 +62,10 @@ NodeId GraphEngine::addNode(const NodeSeed& seed, bool initiallyVisible) {
                  seed.energy, seed.pulsePhase, seed.baseEnergy,
                  initiallyVisible ? 1.0f : 0.0f, 0.0f, 0.0f, -1.0f, seed.position, seed.paletteIndex,
                  seed.clusterId, seed.parentId, seed.role, seed.layer, true, false};
+    if (seed.layer == NodeLayer::OPERATIONAL) ++stats_.nodesCreated;
     return id;
   }
+  if (seed.layer == NodeLayer::OPERATIONAL) ++stats_.nodeCapacityRejected;
   return kNoNodeId;
 }
 
@@ -82,18 +85,28 @@ bool GraphEngine::completeNode(NodeId id, float fadeSeconds) {
   node->completedAgeSeconds = 0;
   node->fadeOutSeconds = fadeSeconds;
   node->removing = true;
+  ++stats_.completed;
   return true;
 }
 
 bool GraphEngine::reclaimOldestCompleted() {
   StarNode* oldest = nullptr;
+  bool protectedHistory = false;
   for (auto& node : nodes_) {
     if (!node.active || node.layer != NodeLayer::OPERATIONAL || node.completedAgeSeconds < 0) continue;
+    if (node.ageSeconds < visual_config::kMinimumActivitySeconds) {
+      protectedHistory = true;
+      continue;
+    }
     if (!oldest || node.completedAgeSeconds > oldest->completedAgeSeconds ||
         (node.completedAgeSeconds == oldest->completedAgeSeconds && node.id < oldest->id)) oldest = &node;
   }
-  if (!oldest) return false;
+  if (!oldest) {
+    if (protectedHistory) ++stats_.minimumLifetimeProtected;
+    return false;
+  }
   eraseNode(*oldest);
+  ++stats_.reclaimed;
   return true;
 }
 
@@ -178,8 +191,10 @@ ConnectionId GraphEngine::addConnection(NodeId sourceId, NodeId destinationId,
     connections_[i] = {id, sourceId, destinationId, energy, energy, phase,
                        sqrtf(dx * dx + dy * dy), temporarySeconds, temporarySeconds,
                        temporary ? 0.0f : 1.0f, source->layer, temporary, true};
+    if (source->layer == NodeLayer::OPERATIONAL) ++stats_.connectionsCreated;
     return id;
   }
+  if (source->layer == NodeLayer::OPERATIONAL) ++stats_.connectionCapacityRejected;
   return kNoConnectionId;
 }
 
@@ -303,6 +318,13 @@ int16_t GraphEngine::findNodeIndex(NodeId id) const {
 uint8_t GraphEngine::activeNodeCount() const {
   uint8_t count = 0;
   for (uint8_t i = 0; i < visual_config::kMaxNodes; ++i) if (nodes_[i].active) ++count;
+  return count;
+}
+
+uint8_t GraphEngine::completedNodeCount() const {
+  uint8_t count = 0;
+  for (const auto& node : nodes_)
+    if (node.active && node.layer == NodeLayer::OPERATIONAL && node.completedAgeSeconds >= 0) ++count;
   return count;
 }
 

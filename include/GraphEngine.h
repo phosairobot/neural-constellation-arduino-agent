@@ -78,6 +78,12 @@ struct TravelingParticle {
   bool oneShot;
 };
 
+struct GraphOperationStats {
+  uint32_t nodesCreated = 0, connectionsCreated = 0, completed = 0, reclaimed = 0;
+  uint32_t nodeCapacityRejected = 0, connectionCapacityRejected = 0;
+  uint32_t minimumLifetimeProtected = 0;
+};
+
 class GraphEngine {
 public:
   GraphEngine();
@@ -112,6 +118,8 @@ public:
   uint8_t activeNodeCount(NodeLayer layer) const;
   uint8_t activeConnectionCount() const;
   uint8_t activeConnectionCount(NodeLayer layer) const;
+  uint8_t completedNodeCount() const;
+  const GraphOperationStats& stats() const { return stats_; }
 
 private:
   void eraseNode(StarNode& node);
@@ -123,4 +131,5 @@ private:
   Connection connections_[visual_config::kMaxConnections];
   NodeId nextNodeId_;
   ConnectionId nextConnectionId_;
+  GraphOperationStats stats_{};
 };

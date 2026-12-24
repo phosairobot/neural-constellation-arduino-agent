@@ -187,6 +187,12 @@ class IntegrationTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len({r["session"] for r in records}),8)
             self.assertNotIn("PRIVATE_SECRET",stream.getvalue())
             self.assertNotIn("{bad}",stream.getvalue())
+            snapshot=self.service.accounting()
+            self.assertEqual(snapshot["collector"]["normalized"],8)
+            self.assertEqual(snapshot["collector"]["queued_session_start"],8)
+            self.assertEqual(snapshot["collector"]["written_session_start"],8)
+            self.assertFalse(snapshot["firmware_ack"])
+            self.assertNotIn("PRIVATE_SECRET",json.dumps(snapshot))
         finally:
             logger.removeHandler(handler)
 
