@@ -24,7 +24,7 @@ The result is ambient generative artwork that makes activity visible without sho
 - Sessions, primary agents, observable subagents and tool activity represented as graph entities.
 - Semantic colors, dynamic graph physics, traveling energy particles, retained visual memory and gradual fading.
 - Optional eight-pixel linear LED energy visualization (separate LED-enabled firmware environments).
-- Local Python TCP event collector that is the sole USB serial owner.
+- Local Python TCP event collector that exclusively accesses USB serial.
 - Interactive, random and named-scenario event simulator; no AI provider needed.
 - Project-level and user-global provider hook installation, preview, status and selective removal.
 - Privacy-preserving normalized metadata; details and limits are in [Privacy](#privacy).
@@ -91,33 +91,37 @@ The optional output is a straight line of eight addressable LEDs on physical D7 
 
 ![Six physical-looking linear eight-LED states: ambient, agent, semantic tool, concurrent, error and completion](docs/assets/led-energy-strip.svg)
 
-The chipset, supply voltage and physical color order have not been confirmed. Check the strip datasheet and [LED guide](docs/LED_STRIP.md) before wiring; firmware brightness settings are not electrical protection. The owner has tested the separate LED diagnostic, while combined LCD and LED operation remains unverified.
+The current wiring connects strip VCC to the Nano ESP32 VUSB (OUT) pin and strip GND to common GND. VUSB exposes USB power and is available only while the board is powered over USB. Its available current depends on the USB source, cable, board path and other loads; check the exact strip datasheet and USB power budget before use. This eight-pixel connection does not establish support for longer strips or higher current loads. An external regulated supply may be needed when the strip's requirements exceed the available USB budget. The strip chipset and color order remain unverified, and integrated LCD-plus-LED operation still requires validation.
 
 ## Hardware
 
 | Part | Required? | Notes |
 |---|---:|---|
-| Arduino Nano ESP32 | Yes | Selected PlatformIO board is `arduino_nano_esp32`. |
+| Arduino Nano ESP32 | Yes | Selected PlatformIO board is `arduino_nano_esp32`. VUSB (OUT), identified as VBUS in Arduino's board documentation, carries USB power only while the board is USB-powered. |
 | ILI9341 SPI TFT | Yes | Native resolution 240 × 320; firmware uses landscape orientation. |
 | USB data cable | Yes | Connects the board for programming and serial event input. |
-| Eight-pixel addressable LED strip | Optional | Linear layout; data pin is physical D7 / GPIO10. Part and electrical requirements are not established here. |
-| Appropriate LED power supply | Optional, with strip | Select from the exact strip datasheet. Do not assume board 3.3 V can power it. |
-| Level conversion and protection components | As required by strip | Follow the verified strip and board electrical specifications; use a common ground where required. |
+| Eight-pixel addressable LED strip | Optional | Linear layout; DIN is physical D7 / GPIO10, VCC connects to VUSB (OUT), and GND connects to common GND. Check the exact strip requirements and available USB current before connecting. |
+| External regulated LED supply | Conditional | Use only if required by the strip's voltage/current needs or if the USB power budget is insufficient. Follow the strip and board guidance; keep grounds common and do not tie power outputs together. |
+| Level conversion and protection components | Conditional | Use only as required by the actual strip input and electrical specifications. No such components are assumed to be installed. |
 | Connecting wires | Yes | For the display and optional strip. |
 | Enclosure | Optional | Mechanical design is up to the builder. |
 
 Verified display GPIO assignments:
 
-| Signal | ESP32-S3 GPIO |
-|---|---:|
-| SPI clock (SCLK) | 48 |
-| SPI data out (MOSI) | 38 |
-| SPI data/command (DC) | 17 |
-| Chip select (CS) | 21 |
-| Display reset (RST) | 18 |
-| SPI data in (MISO) | Not connected |
-| Backlight control | Unassigned; unmanaged |
-| Optional LED data | 10 (physical D7) |
+| Signal | Arduino Nano ESP32 pin | ESP32-S3 GPIO |
+|---|---|---:|
+| LCD SCLK | D13 | 48 |
+| LCD MOSI | D11 | 38 |
+| LCD CS | D10 | 21 |
+| LCD DC | D8 | 17 |
+| LCD RESET | D9 | 18 |
+| LCD MISO | Not connected | — |
+| LCD backlight | Existing unmanaged configuration | — |
+| LED DIN | D7 | 10 |
+| LED VCC | VUSB (OUT) | — |
+| LED GND | Common GND | — |
+
+Arduino documents the Nano ESP32 USB output as VBUS (the board's VUSB/OUT connection): it is powered directly from USB, is inactive when the board is powered through VIN, and follows the USB supply range of 4.4–5.5 V. The datasheet does not define a universal current allowance for an LED strip. Confirm the strip's voltage and worst-case current against the USB source, cable and shared board load. Do not power the strip from a GPIO or assume VUSB supports arbitrary strip length/current. [Arduino Nano ESP32 datasheet](https://docs-content.arduino.cc/resources/datasheets/ABX00083-datasheet.pdf) · [Arduino VUSB/VBUS guidance](https://support.arduino.cc/hc/en-us/articles/360014779679-Supply-USB-power-via-the-VUSB-VBUS-or-5V-pin-on-Nano-boards).
 
 Use the [hardware guide](docs/HARDWARE.md) for the complete fixed LCD configuration and [LED guide](docs/LED_STRIP.md) for the separate optional output.
 
@@ -125,10 +129,10 @@ Use the [hardware guide](docs/HARDWARE.md) for the complete fixed LCD configurat
 
 | Provider / surface | Status |
 |---|---|
-| Claude Code CLI hooks | Implemented and owner-reported working on hardware. Hook behavior depends on the installed Claude Code version and configuration. |
-| OpenAI Codex interactive CLI hooks | Native adapter targets CLI 0.180.0. The owner reports real Codex activity on the display but did not identify the client surface/version. |
-| Codex desktop | Local hook support is described by current provider docs; this installed desktop build has not been validated. |
-| Codex IDE extension | Hook-capable version observed, but IDE runtime/payload behavior is not certified. |
+| Claude Code hooks | Implemented; a corrected integration path has been physically tested. Coverage across installed versions and configurations requires further validation. |
+| OpenAI Codex hooks | Native adapter targets CLI 0.180.0. Real Codex activity has been visualized on the physical display; the client surface and version were not recorded. |
+| Codex desktop | Compatibility with this client surface has not been validated. |
+| Codex IDE extension | Compatibility with IDE runtime and event payload behavior has not been validated. |
 | Remote/cloud agent sessions | Not supported by these local command hooks. |
 | macOS | Host development and integration environment used for validation. |
 | Linux | Not yet certified by this project. The Python collector uses standard local TCP and pyserial; validate your setup. |
@@ -149,7 +153,7 @@ cd neural-constellation-arduino-agent
 
 ### 2. Connect the hardware
 
-Wire the Nano ESP32 and ILI9341 according to the verified table above and [hardware guide](docs/HARDWARE.md). Leave the optional strip disconnected until its exact electrical requirements are known.
+Wire the Nano ESP32 and ILI9341 according to the verified table above and [hardware guide](docs/HARDWARE.md). For the optional eight-pixel strip, connect DIN to D7/GPIO10, VCC to VUSB (OUT), and GND to common GND. Before connecting it, confirm the strip voltage and current requirements against the USB source and board load. Use a separate regulated supply with common ground only when the strip's requirements exceed the available USB budget; do not connect supply outputs together.
 
 ### 3. Build and upload firmware
 
@@ -268,7 +272,7 @@ For example, ask your agent to find where a setting is defined and update its de
 
 ## Demo without an AI provider
 
-With `arduino_nano_esp32` firmware, the display runs its standalone ambient/demo activity. To drive the SERIAL firmware, use the simulator. The collector must be the only USB owner for TCP mode:
+With `arduino_nano_esp32` firmware, the display runs its standalone ambient/demo activity. To drive the SERIAL firmware, use the simulator. The collector must be the only process using USB serial for TCP mode:
 
 ```sh
 # Start collector in one terminal

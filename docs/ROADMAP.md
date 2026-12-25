@@ -1,5 +1,7 @@
 # Neural Constellation roadmap
 
+> Documentation update (2026-12-25): Public README and hardware guides now document the current 8-pixel strip wiring (D7/GPIO10, VUSB (OUT), common GND) and USB-dependent supply limits. Strip current compatibility and integrated LCD+LED validation remain open; no firmware milestone or implementation status changed.
+
 > Documentation update (2026-12-24): Refined the public visual guide and all eleven SVG assets after owner readability feedback. This documentation pass does not advance firmware milestones; integrated LCD+LED validation remains pending.
 
 > Documentation update (2026-12-24): Ignored repository-local `.codex/` state in Git. Milestone scope and status are unchanged.
@@ -136,7 +138,7 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Implementation status:** IMPLEMENTED; diagnostic physically approved by owner; integrated LCD+LED validation pending.
 - **Compilation status:** PASS: fallback DEMO 73,948/535,535; fallback SERIAL 73,948/542,247; SERIAL-debug 73,964/544,575; display diagnostic 73,948/524,819; LED diagnostic 75,836/599,639; LED-enabled DEMO 75,836/600,159; LED-enabled SERIAL 75,836/606,771 bytes static RAM/flash.
 - **Automated tests:** 60 Python tests and four native suites PASS, including new LED energy coverage.
-- **Hardware validation status:** LED diagnostic OWNER CONFIRMED at `3a3d7a5`. Integrated LCD+LED/USB behavior remains PENDING. Actual chipset, supply voltage and color order were not identified by the owner.
+- **Hardware validation status:** The LED diagnostic path was physically tested at `3a3d7a5`. Integrated LCD+LED/USB behavior remains PENDING. The current strip power connection is VUSB (OUT), available only with USB power; actual strip current requirements, chipset and color order remain unverified.
 
 ## M10 - Integration and Optimization
 

@@ -312,3 +312,11 @@ Final M08 validation (2026-12-24): 54 Python tests PASS/no skips; all three exis
 - Updated project state and roadmap; no firmware or milestone changed. Existing unrelated workspace changes were left untouched.
 - Validation: confirmed the ignore rule matches `.codex/`; no build or tests were needed for this Git configuration change.
 - Next recommended task remains the M09 integrated LCD+LED physical validation recorded in `docs/PROJECT_STATE.md`.
+
+### 2026-12-25 - Public README and LED power documentation
+
+- Revised README wording to remove project-owner/internal references, distinguish implemented functionality from physical validation and unverified client compatibility, and state current LED wiring.
+- Updated the wiring tables with Arduino pin labels and GPIOs: LCD D13/48, D11/38, D10/21, D8/17, D9/18; LED D7/10, VUSB (OUT), common GND. LCD backlight remains unmanaged.
+- Checked Arduino's Nano ESP32 datasheet and VUSB/VBUS guidance. VUSB/VBUS is powered from USB, inactive when powered via VIN, and follows a 4.4–5.5 V USB line range. No universal LED-strip current allowance is specified, so compatibility remains conditional on the strip datasheet and actual USB source/load budget. No assumed chipset, color order, installed protection part or converter was added.
+- Updated `docs/HARDWARE.md`, `docs/LED_STRIP.md`, `docs/PROJECT_STATE.md` and `docs/ROADMAP.md`. Firmware, collector, GPIO assignments and brightness/current settings are unchanged. Existing validation history remains recorded internally; integrated LCD+LED validation is pending.
+- Validation: README owner-reference scan, all 55 README link/anchor checks, wiring consistency review, XML validation of all 11 SVG assets and `git diff --check` PASS. No build, automated test, physical test or firmware upload was performed. Next recommended task remains integrated LCD+LED hardware validation.

@@ -1,5 +1,24 @@
 # Hardware
 
+## Current physical wiring
+
+The verified LCD wiring and unmanaged backlight configuration are fixed. The 8-pixel linear LED strip is connected with DIN to Arduino D7 / ESP32 GPIO10, VCC to VUSB (OUT), and GND to common GND. Arduino's Nano ESP32 documentation calls the USB 5 V output VBUS. It is powered directly from USB and is inactive when the board is powered through VIN. Arduino's USB guidance gives 4.4–5.5 V for that supply line; the board documentation does not set a universal current allowance for LED strips. Check the actual strip voltage/current requirements against the USB source, cable, board path and all other loads. This connection does not imply support for arbitrary strip length or current. Use a suitable external regulated supply only when required by the strip specifications or available USB budget; keep grounds common and do not connect positive supply outputs together. The strip chipset and color order remain unverified. No level converter or protection component is documented as installed.
+
+| Function | Arduino Nano ESP32 pin | ESP32-S3 GPIO / setting |
+|---|---|---:|
+| LCD SCLK | D13 | GPIO48 |
+| LCD MOSI | D11 | GPIO38 |
+| LCD CS | D10 | GPIO21 |
+| LCD DC | D8 | GPIO17 |
+| LCD RESET | D9 | GPIO18 |
+| LCD MISO | Not connected | Disabled (`-1`) |
+| LCD backlight | Existing unmanaged configuration | No GPIO (`-1`) |
+| LED DIN | D7 | GPIO10 |
+| LED VCC | VUSB (OUT) | USB-powered 5 V output (VBUS) |
+| LED GND | Common GND | — |
+
+References: [Arduino Nano ESP32 datasheet](https://docs-content.arduino.cc/resources/datasheets/ABX00083-datasheet.pdf) and [Arduino VUSB/VBUS guidance](https://support.arduino.cc/hc/en-us/articles/360014779679-Supply-USB-power-via-the-VUSB-VBUS-or-5V-pin-on-Nano-boards).
+
 > Latest owner report (2026-12-24): M01–M07 are completed and real Codex activity has produced visible LCD states. The owner physically tested the LED diagnostic at baseline `3a3d7a5` and confirmed that it works. This diagnostic approval is separate from integrated LCD+LED operation. The strip remains 8 LEDs at physical D7 / GPIO10; actual chipset, supply voltage and color order are not explicitly confirmed.
 
 
@@ -28,16 +47,16 @@
 
 The project owner physically verified the ILI9341 module and wiring. The LCD foundation has since run on the Nano ESP32 and shown its centered title. The owner has physically validated and approved the current M02 constellation appearance, including the `NEURAL_ENERGY` palette, and reports that M03 works correctly on hardware. Quantitative physics timing, frame cadence, sprite allocation and flicker remain unmeasured.
 
-| LCD signal / setting | ESP32-S3 GPIO / value |
-|---|---:|
-| SPI SCLK | GPIO48 (occupied by LCD SPI clock) |
-| SPI MOSI | GPIO38 |
-| SPI MISO | Not connected; disabled (`-1`) |
-| SPI data/command | GPIO17 |
-| SPI chip select | GPIO21 |
-| Panel reset | GPIO18 |
-| Panel busy | Disabled (`-1`) |
-| LCD backlight | No PWM GPIO assigned (`-1`); unmanaged |
+| LCD signal / setting | Arduino pin | ESP32-S3 GPIO / value |
+|---|---|---|
+| SPI SCLK | D13 | GPIO48 (occupied by LCD SPI clock) |
+| SPI MOSI | D11 | GPIO38 |
+| SPI MISO | Not connected | Disabled (`-1`) |
+| SPI data/command | D8 | GPIO17 |
+| SPI chip select | D10 | GPIO21 |
+| Panel reset | D9 | GPIO18 |
+| Panel busy | — | Disabled (`-1`) |
+| LCD backlight | Existing unmanaged configuration | No PWM GPIO assigned (`-1`) |
 | SPI host | `SPI2_HOST` |
 | SPI mode | 0 |
 | Write frequency | 40 MHz |
@@ -58,7 +77,7 @@ LovyanGFX bus and panel settings are centralized in `include/BoardDisplayConfig.
 
 - The active PlatformIO environment is named `arduino_nano_esp32`, but the exact physical Nano ESP32 board/revision has not been independently recorded here. Keep the PlatformIO board selection under review against the actual board.
 - Backlight wiring/control is unknown. The confirmed configuration assigns no GPIO and must remain so until verified.
-- LED strip: 8 linear pixels, physical Arduino D7 mapped to ESP32 GPIO10 with `BOARD_USES_HW_GPIO_NUMBERS`. The owner approved the diagnostic's visible operation at `3a3d7a5`; no chipset, supply voltage or color order was identified in that report. Firmware retains the existing WS2812B/GRB FastLED configuration, 40/255 brightness cap and FastLED 3.10.8. Integrated LCD+LED behavior remains pending owner validation. See [LED_STRIP.md](LED_STRIP.md).
+- LED strip: 8 linear pixels, D7/GPIO10 data, VUSB (OUT) power and common GND. The USB output is inactive under VIN power; available strip current depends on the USB source and shared loads. Exact strip current requirement, chipset and color order remain unverified. Firmware retains the existing WS2812B-compatible/GRB FastLED configuration, 40/255 brightness cap and FastLED 3.10.8. The LED diagnostic path was physically tested; integrated LCD+LED behavior remains pending validation. See [LED_STRIP.md](LED_STRIP.md).
 - Touch hardware/controller and wiring have not been established in this project snapshot; no touch driver is configured.
 - No IMU, audio output, or persistent configuration has been established for this display milestone.
 

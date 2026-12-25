@@ -2,21 +2,26 @@
 
 ## Hardware report and open checks
 
-The owner specified a straight strip with 8 LEDs. On the Arduino Nano ESP32 board, physical header pin D7 maps to ESP32 GPIO10 when `BOARD_USES_HW_GPIO_NUMBERS` is active. The LCD uses GPIO48, 38, 17, 21 and 18; GPIO10 is not in that set. LCD assignments are unchanged, and the backlight remains unmanaged.
+The current physical connection is a straight, 8-pixel strip: DIN to Arduino D7 / ESP32 GPIO10, VCC to Nano ESP32 VUSB (OUT), and GND to common GND. `BOARD_USES_HW_GPIO_NUMBERS` maps the D7 label to GPIO10. The LCD continues to use GPIO48, 38, 17, 21 and 18; its existing backlight configuration remains unmanaged.
 
-At baseline `3a3d7a5`, the owner physically tested the LED diagnostic firmware and confirmed it works. This is diagnostic hardware approval only. It does not confirm the LED part number, supply voltage, actual color order, current draw or simultaneous operation with normal LCD rendering, graph physics and USB CDC. Those integrated checks remain pending.
+At baseline `3a3d7a5`, the LED diagnostic was physically tested and reported working. This is diagnostic-path validation only. The strip part number, color order and measured current draw remain unverified. Simultaneous operation with normal LCD rendering, graph physics and USB CDC remains pending validation.
 
 | Setting | Firmware value | Status |
 |---|---:|---|
-| Physical data pin | D7 | Owner-proposed |
-| ESP32 data GPIO | 10 | Owner-proposed board mapping |
-| Pixel count | 8 | Owner-confirmed layout |
+| Physical data pin | D7 | Current physical connection |
+| ESP32 data GPIO | 10 | Board mapping enabled by `BOARD_USES_HW_GPIO_NUMBERS` |
+| Pixel count | 8 | Current strip |
+| LED power | VUSB (OUT) | USB-powered board output; exact strip voltage/current compatibility must be checked |
+| Ground | Common GND | Current physical connection |
 | Pixel chipset | WS2812B-compatible driver | Firmware configuration; actual strip part not identified |
-| Color order | GRB default, RGB option | Firmware configuration; actual strip order not owner-confirmed |
-| LED supply voltage and wiring | Not configured/assumed | Owner must verify against actual strip |
-| Normal output | Disabled | Compile-time gate is off in every existing environment |
+| Color order | GRB default, RGB option | Firmware configuration; actual strip order unverified |
+| Normal output | Build-dependent | Dedicated LED DEMO/SERIAL and diagnostic environments enable output; fallback environments keep it disabled |
 
-Before connecting power, verify the strip's exact part, required supply, input logic requirements, ground reference and wiring from its datasheet. Do not feed strip power from the board's 3.3 V output or infer that the board pin can source strip current. The software brightness ceiling is not an electrical protection device. A configurable 250 mA FastLED software estimate is recorded, but is not applied until the supply voltage and strip type are confirmed; no physical current budget is claimed.
+Arduino identifies the Nano ESP32's USB output as VBUS. It is connected directly to the USB source, is available only while the board is powered over USB, and is inactive when the board is powered through VIN. Arduino's USB guidance gives a 4.4–5.5 V supply range. The documentation does not specify a universal LED-strip current allowance for this pin. Confirm the strip's required voltage and worst-case current against the USB source, cable, board power path and other loads. Eight pixels do not imply that longer strips or higher-current loads are supported. If requirements exceed the available USB budget, use an appropriately rated regulated external supply, keep grounds common, and do not tie its positive output to VUSB. Check the strip's data-input voltage requirements; use level conversion only if its specifications require it. No converter or protection component is asserted to be installed.
+
+Do not feed strip power from a GPIO or assume the board's 3.3 V output is the strip supply. The software brightness ceiling and 250 mA FastLED software estimate are not electrical protection or a supply rating. The current software brightness remains 40/255 and the existing current-limit setting is unchanged; neither establishes a physical current budget.
+
+References: [Arduino Nano ESP32 datasheet](https://docs-content.arduino.cc/resources/datasheets/ABX00083-datasheet.pdf) and [Arduino VUSB/VBUS guidance](https://support.arduino.cc/hc/en-us/articles/360014779679-Supply-USB-power-via-the-VUSB-VBUS-or-5V-pin-on-Nano-boards).
 
 ## Library choice
 
@@ -48,7 +53,7 @@ PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms
 
 The distinct diagnostic environment defines `NC_LED_ENABLED=1` and `NC_LED_DIAGNOSTIC=1`; it does not depend on display diagnostic mode. `arduino_nano_esp32_demo_led` and `arduino_nano_esp32_serial_led` enable LED effects in normal DEMO and SERIAL operation. Their existing `arduino_nano_esp32` and `arduino_nano_esp32_serial` counterparts remain LED-disabled fallbacks; SERIAL-debug and display-diagnostic also remain unchanged and disabled. All LED-enabled environments retain the FastLED brightness cap of 40/255. The diagnostic cycles through individual-index, red, green, blue, white, forward/reverse travel, multiple packets, ambient breathing, error and completion phases.
 
-Only after the owner has identified the strip and verified its electrical wiring, a manual upload command is:
+Only after the strip's electrical requirements and wiring have been checked, a manual upload command is:
 
 ```sh
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run -e arduino_nano_esp32_led_diagnostic -t upload
@@ -66,13 +71,13 @@ Build the integrated SERIAL image with:
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run -e arduino_nano_esp32_serial_led
 ```
 
-The exact SERIAL upload command for a manual owner-run integrated check is:
+The exact SERIAL upload command for a manual integrated check is:
 
 ```sh
 PLATFORMIO_CORE_DIR=.pio/platformio-core PLATFORMIO_PLATFORMS_DIR=.pio/platforms PLATFORMIO_PACKAGES_DIR=.pio/packages pio run -e arduino_nano_esp32_serial_led -t upload
 ```
 
-No upload is performed by this task. The LED-enabled environments preserve the current 40/255 brightness cap and FastLED configuration. This build-time activation does not mean combined LCD+LED operation has been owner-validated.
+No upload is performed by this task. The LED-enabled environments preserve the current 40/255 brightness cap and FastLED configuration. Build-time activation does not establish combined LCD+LED operation; that validation remains pending.
 
 ## Physical validation checklist
 
@@ -81,7 +86,7 @@ No upload is performed by this task. The LED-enabled environments preserve the c
 3. Check red/green/blue/white channel order and that measured supply current stays within the verified supply and wiring limits.
 4. Observe forward/reverse packets, overlap, ambient breathing, error and completion for smoothness and no abrupt flashes.
 5. Confirm the LCD retains its verified orientation/colors and remains near its existing 25 FPS target while physics remains at 30 Hz; exercise USB CDC reception in SERIAL mode and check for dropped or malformed events.
-6. Record measured transmission overhead, LCD cadence, strip supply behavior and any peripheral conflicts. The owner's diagnostic approval is already recorded; keep integrated M09 validation pending until the owner reports combined LCD+LED results.
+6. Record measured transmission overhead, LCD cadence, strip supply behavior and any peripheral conflicts. The diagnostic path has been physically tested; keep integrated M09 validation pending until combined LCD+LED results are recorded.
 
 ## Current validation boundary
 

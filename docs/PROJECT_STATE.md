@@ -1,5 +1,7 @@
 # Project state and handoff
 
+> Documentation update (2026-12-25): Public README tone and validation wording were revised, and the current 8-pixel strip wiring was recorded as D7/GPIO10 data, VUSB (OUT) power and common GND. Arduino documentation confirms USB-dependent 4.4–5.5 V availability and no universal strip-current allowance; strip current compatibility and integrated LCD+LED operation remain unverified. LCD pin assignments, firmware and brightness/current settings are unchanged. Link, Markdown, SVG and whitespace checks were performed; no build, automated test, hardware test or upload was performed.
+
 > Documentation update (2026-12-24): Reworked all eleven README SVG illustrations for stronger luminous hierarchy, 4:3 layouts, corrected node-edge geometry, and clearer mobile labels. Replaced the visual-state Markdown table with standalone image sections, documented the configured lifecycle timings, and replaced the clone placeholder with the repository URL. Quick Look PNG previews were rendered at 320, 400, and 750 px and inspected. No firmware or collector behavior changed; no hardware validation was performed.
 
 > Documentation update (2026-12-24): Added the repository-local `.codex/` directory to `.gitignore` so local Codex state is not tracked. No firmware, milestone, or hardware status changed.
@@ -44,7 +46,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 
 ## Current milestone
 
-**M01–M07 COMPLETED; M08 owner-reported physical activity confirmed; M09 diagnostic hardware validated, integrated LED operation pending.**
+**M01–M07 COMPLETED; M08 physical activity observed on an unspecified client surface; M09 diagnostic path physically tested, integrated LED operation pending.**
 
 - M01–M03 remain completed with their recorded owner validation.
 - M04 and M05 are COMPLETED. The owner physically approved `abda943`: USB serial event processing, dual-layer visual separation, semantic hues, dynamic clusters, placement/separation, connections/particles, extended visual memory and slow fade.
@@ -53,7 +55,7 @@ Build Neural Constellation: a generative-art display that visualizes AI coding a
 - M06 automated tests use real localhost sockets and mocked serial; the actual native firmware parser accepts both collector-normalized scenarios. Owner confirmed collector→USB→LCD; reconnect stress and measured throughput remain unverified.
 - Quantitative MCU render/physics cost, cadence, sprite allocation and flicker are still unmeasured. Owner visual approval does not imply these measurements.
 - Owner reports real Codex activity produced visible LCD states. The exact surface/version was not supplied; CLI, IDE, desktop and concurrency claims remain unverified unless separately recorded.
-- M09's LED diagnostic was physically tested and approved by the owner at `3a3d7a5`. Separate LED-enabled DEMO and SERIAL environments are implemented; existing disabled fallbacks and diagnostic mode remain distinct. All seven firmware environments compile. The diagnostic report did not identify chipset, supply voltage or actual color order, and did not validate integrated LCD+LED behavior.
+- M09's LED diagnostic was physically tested at `3a3d7a5`. Separate LED-enabled DEMO and SERIAL environments are implemented; existing disabled fallbacks and diagnostic mode remain distinct. All seven firmware environments compile. Current physical strip wiring is D7/GPIO10 DIN, VUSB (OUT) VCC and common GND. The USB output is USB-dependent; available current depends on the source, cable, board path and shared loads. Exact strip current requirements, chipset and color order remain unverified, and integrated LCD+LED behavior has not been validated.
 
 ## Latest implementation summary
 
