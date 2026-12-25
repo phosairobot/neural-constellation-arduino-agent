@@ -176,3 +176,7 @@ M06 end-to-end approval is owner-confirmed. M07 now provides optional Claude Cod
 ## M07 rapid-event accounting update
 
 Collector.accounting() returns numeric collector/queue totals, queue depth and firmware_ack=false. Normalization, enqueue and USB-write totals are counted separately by verified event type. Add --diagnostics-interval 5 to collector run for periodic safe snapshots (0 disables); shutdown also logs a snapshot. Queue suffix/overflow/expiry counts are separate operations and can overlap. USB success is not parser/EventEngine acceptance. See EVENT_VISUAL_COVERAGE.md for comparison against firmware and hook counters.
+
+## Antigravity provider adapter
+
+The host provider layer now includes `integrations/antigravity/` alongside Claude Code and Codex. Its native hook worker calls the existing `collector.forwarder.forward_batch` path through the established hook transaction helper; it never opens serial. Sanitized events from all three providers share the bounded collector queue and the unchanged M05 parser/EventEngine capacities. A failed or ambiguous TCP send may drop a record, and a successful host write does not prove firmware acceptance. See [ANTIGRAVITY_INTEGRATION.md](ANTIGRAVITY_INTEGRATION.md) for native schema, privacy, lifecycle mapping and runtime limits.

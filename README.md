@@ -8,10 +8,11 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python)](https://www.python.org/)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-hooks_supported-d97757)](https://docs.anthropic.com/en/docs/claude-code/hooks)
 [![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-hooks_supported-111111)](https://learn.chatgpt.com/docs/hooks)
+[![Google Antigravity](https://img.shields.io/badge/Google_Antigravity-native_hooks-4285F4)](https://antigravity.google/docs/hooks/)
 
 ![Neural Constellation concept: a violet agent star and colorful tool stars form a glowing constellation](docs/assets/hero.svg)
 
-Neural Constellation is an open hardware and software project that turns observable AI coding-agent activity into a living, physical constellation of light. As you work with Claude Code or OpenAI Codex, local provider hooks send a small set of sanitized event metadata to an Arduino Nano ESP32. Its display draws sessions, agents, tools and their relationships as stars, luminous connections and traveling particles. An optional straight strip of eight addressable LEDs expresses system energy.
+Neural Constellation is an open hardware and software project that turns observable AI coding-agent activity into a living, physical constellation of light. As you work with Claude Code, OpenAI Codex or Google Antigravity, local provider hooks send a small set of sanitized event metadata to an Arduino Nano ESP32. Its display draws sessions, agents, tools and their relationships as stars, luminous connections and traveling particles. An optional straight strip of eight addressable LEDs expresses system energy.
 
 The result is ambient generative artwork that makes activity visible without showing prompts, code or terminal output. Provider hooks are optional; the firmware also includes a standalone visual demo and an event simulator.
 
@@ -19,7 +20,7 @@ The result is ambient generative artwork that makes activity visible without sho
 
 ## Features
 
-- Claude Code and OpenAI Codex local hook adapters, with provider-specific coverage limits.
+- Claude Code, OpenAI Codex and Google Antigravity local hook adapters, with provider-specific coverage limits.
 - Persistent ambient artwork plus a separate event-driven operational layer.
 - Sessions, primary agents, observable subagents and tool activity represented as graph entities.
 - Semantic colors, dynamic graph physics, traveling energy particles, retained visual memory and gradual fading.
@@ -129,10 +130,10 @@ Use the [hardware guide](docs/HARDWARE.md) for the complete fixed LCD configurat
 
 | Provider / surface | Status |
 |---|---|
-| Claude Code hooks | Implemented; a corrected integration path has been physically tested. Coverage across installed versions and configurations requires further validation. |
-| OpenAI Codex hooks | Native adapter targets CLI 0.180.0. Real Codex activity has been visualized on the physical display; the client surface and version were not recorded. |
-| Codex desktop | Compatibility with this client surface has not been validated. |
-| Codex IDE extension | Compatibility with IDE runtime and event payload behavior has not been validated. |
+| Claude Code hooks | Implemented and physically tested; compatibility across versions and configurations requires further validation. |
+| OpenAI Codex hooks | Implemented; Codex activity has been visualized on the physical display. Compatibility with individual client surfaces and versions remains unverified. |
+| Google Antigravity native hooks | Implemented and automatically validated with sanitized fixtures and the firmware parser. Physical validation and individual client/version compatibility remain pending. |
+| Antigravity App, CLI, standalone IDE and documented ACP-based IDE integrations | Native hook locations and execution model are documented by Google; project runtime versions and physical behavior have not been individually validated. |
 | Remote/cloud agent sessions | Not supported by these local command hooks. |
 | macOS | Host development and integration environment used for validation. |
 | Linux | Not yet certified by this project. The Python collector uses standard local TCP and pyserial; validate your setup. |
@@ -215,9 +216,9 @@ python -m collector run --serial-port /dev/cu.usbmodemXXXX
 
 Linux device names commonly look like `/dev/ttyACM0`; select the actual device shown by `ports`. Keep the collector running in this terminal. It owns USB serial, accepts local TCP events on `127.0.0.1:8765`, and reconnects if the device disconnects.
 
-### 7. Start Claude Code or Codex
+### 7. Start a configured provider
 
-In another terminal, enter the configured project and launch the provider normally. Work as usual; observed lifecycle/tool events appear on the LCD. Hook installation does not start the collector or change provider permissions. For Codex, review the configured hooks through the provider's normal trust flow.
+In another terminal, enter the configured project and launch Claude Code, Codex or Antigravity normally. Work as usual; observed lifecycle and tool events appear on the LCD. Hook installation does not start the collector or change provider permissions. Review project hooks through the provider's normal trust and hook-management interface.
 
 ## Provider installation
 
@@ -227,19 +228,23 @@ The installer supports interactive selection or explicit CLI options. Project in
 # Interactive menu
 ./install-hooks.sh
 
-# Explicit providers: claude, codex or both
+# Explicit providers: claude, codex, antigravity, both (Claude + Codex), or all
 ./install-hooks.sh --provider claude --project "$PWD" --dry-run
 ./install-hooks.sh --provider codex --project "$PWD" --dry-run
+./install-hooks.sh --provider antigravity --project "$PWD" --dry-run
 ./install-hooks.sh --provider both --project "$PWD" --dry-run
+./install-hooks.sh --provider all --project "$PWD" --dry-run
 
 # Install after reviewing the preview
 ./install-hooks.sh --provider claude --project "$PWD"
 ./install-hooks.sh --provider codex --project "$PWD"
+./install-hooks.sh --provider antigravity --project "$PWD"
 ./install-hooks.sh --provider both --project "$PWD"
+./install-hooks.sh --provider all --project "$PWD"
 
 # User-global configuration
-./install-hooks.sh --provider both --global --dry-run
-./install-hooks.sh --provider both --global
+./install-hooks.sh --provider all --global --dry-run
+./install-hooks.sh --provider all --global
 
 # Inspect status and remove only this installer's marked hooks
 ./install-hooks.sh --provider both --project "$PWD" --status
@@ -255,7 +260,7 @@ Example for a separate codebase:
 ./install-hooks.sh --provider claude --project "$HOME/src/my-app"
 ```
 
-Claude project settings are stored in `.claude/settings.local.json`; Codex project hooks use `.codex/hooks.json`. Global locations and scope precedence are provider-specific. The installer uses absolute paths to this checkout and its selected Python interpreter, so rerun installation after moving either. Read [Claude integration](docs/CLAUDE_CODE_INTEGRATION.md) and [Codex integration](docs/CODEX_INTEGRATION.md) for exact scope and event behavior.
+Claude project settings are stored in `.claude/settings.local.json`; Codex project hooks use `.codex/hooks.json`; Antigravity native hooks use `.agents/hooks.json`. Antigravity global hooks use `~/.gemini/config/hooks.json`. Global locations and scope precedence are provider-specific. The installer uses absolute paths to this checkout and its selected Python interpreter, so rerun installation after moving either. Read the [Claude](docs/CLAUDE_CODE_INTEGRATION.md), [Codex](docs/CODEX_INTEGRATION.md) and [Antigravity](docs/ANTIGRAVITY_INTEGRATION.md) guides for exact scope and event behavior.
 
 ## Daily usage
 
@@ -263,7 +268,7 @@ After setup, normal use is:
 
 1. Connect the Arduino.
 2. Start the collector: `python -m collector run --serial-port /dev/cu.usbmodemXXXX`.
-3. Launch your configured Claude Code or Codex project.
+3. Launch your configured Claude Code, Codex or Antigravity project.
 4. Work normally.
 
 Stop the collector with **Ctrl+C**. To identify a port, run `python -m collector ports`; close other serial monitors because only one process should own the USB device.
@@ -298,7 +303,7 @@ Direct serial simulation and the collector must never open the same USB port at 
 
 ## How it works
 
-![Architecture from Claude Code and Codex integrations through Python collection, USB serial and embedded processing to LCD and optional LED outputs](docs/assets/architecture.svg)
+![Architecture from Claude Code, OpenAI Codex and Google Antigravity through Python collection, USB serial and embedded processing to LCD and optional LED outputs](docs/assets/architecture.svg)
 
 Provider adapters normalize a small allowlist of event fields into provider-independent JSON Lines. A local Python collector validates events, keeps a bounded in-memory queue and exclusively owns USB serial. Firmware parses accepted records into bounded session/agent/tool graph entities; physics and rendering update the ambient and operational layers independently. The optional LED energy engine consumes accepted activity events without driving graph layout.
 
@@ -322,7 +327,7 @@ For example, choose a palette preset by changing `visual_config::kActivePaletteP
 
 The device receives sanitized event metadata such as opaque session/agent/tool identifiers, lifecycle event types and selected tool categories. The integrations do not need to transmit raw prompts, source code, file contents, terminal output, tool arguments/results or credentials to the collector or device. Provider adapters inspect only the fields needed for their supported event mapping; the collector validates an explicit normalized schema and logs fixed status/counter information rather than payloads.
 
-This is a local telemetry path, not a claim that Claude or Codex runs locally. Hook callbacks and the collector run on your machine, but the AI provider may process requests under its own service model. Local TCP is loopback-only and has no authentication; use it only with trusted local processes. Hook availability, delivery and lifecycle ordering vary by provider/version, and protocol v1 has no end-to-end acknowledgement. Review provider permissions and configuration before installing hooks.
+Hook callbacks and the collector run on your machine, while each AI provider may process requests under its own service model. Local TCP is loopback-only and has no authentication; use it only with trusted local processes. Hook availability, delivery and lifecycle ordering vary by provider and version, and protocol v1 has no end-to-end acknowledgement. Review provider permissions and configuration before installing hooks.
 
 ## Troubleshooting
 
@@ -333,7 +338,7 @@ This is a local telemetry path, not a claim that Claude or Codex runs locally. H
 - **LED colors are wrong:** verify the actual strip model and color order; the current GRB setting is provisional. See [LED troubleshooting](docs/LED_STRIP.md).
 - **Wrong firmware mode:** base environment is standalone DEMO; `_serial` reads event input. Use the exact environment names listed above.
 
-See [Collector](docs/COLLECTOR.md), [Claude integration](docs/CLAUDE_CODE_INTEGRATION.md), [Codex integration](docs/CODEX_INTEGRATION.md), and [hardware diagnostics](docs/HARDWARE.md) for more detail.
+See [Collector](docs/COLLECTOR.md), the [Claude](docs/CLAUDE_CODE_INTEGRATION.md), [Codex](docs/CODEX_INTEGRATION.md) and [Antigravity](docs/ANTIGRAVITY_INTEGRATION.md) integration guides, and [hardware diagnostics](docs/HARDWARE.md) for more detail.
 
 ## Development and contributing
 
@@ -380,6 +385,7 @@ Native protocol and test boundaries are in [`test/README`](test/README). Contrib
 - [Local collector](docs/COLLECTOR.md)
 - [Claude Code integration](docs/CLAUDE_CODE_INTEGRATION.md)
 - [OpenAI Codex integration](docs/CODEX_INTEGRATION.md)
+- [Google Antigravity integration](docs/ANTIGRAVITY_INTEGRATION.md)
 - [Optional LED strip](docs/LED_STRIP.md)
 - [Development roadmap](docs/ROADMAP.md)
 

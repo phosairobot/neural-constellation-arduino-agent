@@ -1,5 +1,7 @@
 # Neural Constellation roadmap
 
+> Provider expansion update (2026-12-25): Added Google Antigravity native hooks as a separate provider expansion after the existing M08 Codex work. Automated validation and physical validation are recorded separately in `docs/PROJECT_STATE.md`. This addition does not change completed milestone history or mark M10 complete.
+
 > Documentation update (2026-12-25): Public README and hardware guides now document the current 8-pixel strip wiring (D7/GPIO10, VUSB (OUT), common GND) and USB-dependent supply limits. Strip current compatibility and integrated LCD+LED validation remain open; no firmware milestone or implementation status changed.
 
 > Documentation update (2026-12-24): Refined the public visual guide and all eleven SVG assets after owner readability feedback. This documentation pass does not advance firmware milestones; integrated LCD+LED validation remains pending.
@@ -149,3 +151,12 @@ The repository's initial local Git baseline captures the current LCD foundation 
 - **Implementation status:** PLANNED.
 - **Compilation status:** NOT STARTED.
 - **Hardware validation status:** NOT STARTED.
+
+## Provider expansion - Google Antigravity (separate from M10)
+
+- **Objective:** Observe documented native Antigravity lifecycle/tool metadata through the existing collector and firmware protocol.
+- **Implementation status:** Implemented on `feature/antigravity-integration`; no active Antigravity configuration is installed.
+- **Automated validation:** Sanitized hook fixtures, lifecycle and privacy tests, installer tests, bounded spool tests and three-provider interleaving through the actual M05 parser.
+- **Client compatibility:** Google documents native hooks for App, CLI, standalone IDE and ACP-based IDE integrations. No installed Antigravity version was available during implementation; individual client/version runtime compatibility is unverified.
+- **Physical validation:** Pending real Antigravity activity through collector, LCD and optional LED strip.
+- **Limitations:** No prompt submission event is exposed by the native schema; nested subagent parent metadata is incomplete; async native hook execution is not documented; protocol v1 has no firmware acknowledgement. Existing firmware capacities apply across providers.

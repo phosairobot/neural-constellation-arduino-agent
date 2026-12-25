@@ -1,5 +1,7 @@
 # Architecture decisions
 
+> Provider expansion update (2026-12-25): ADR-029 records the Antigravity native-hook adapter and its automated-only validation state. No firmware or collector protocol decision changed.
+
 > Latest owner report (2026-12-24): M01–M07 are completed and real Codex activity has produced visible LCD states. Exact Codex interface/version is unspecified; concurrent-provider, multi-agent and runtime checks remain unverified. M09 implements a disabled-by-default 8-LED linear energy path with chipset/electrical validation pending.
 
 
@@ -222,3 +224,10 @@ Lightweight decision records. A future design decision marked **Accepted (planne
 - **Context:** The owner approved the LED diagnostic hardware test and requested LED operation for normal DEMO and SERIAL, while preserving known LED-disabled fallback builds.
 - **Decision:** Add separate `arduino_nano_esp32_demo_led` and `arduino_nano_esp32_serial_led` environments. Both opt into `NC_LED_ENABLED=1` and the existing pinned FastLED configuration. Keep the existing DEMO/SERIAL and display diagnostic environments disabled, and keep `NC_LED_DIAGNOSTIC=1` only in the dedicated LED diagnostic.
 - **Consequences:** Output remains bounded by the existing brightness configuration. Successful compilation does not prove combined LCD/LED/USB behavior; integrated M09 validation remains pending owner review. No hardware details are inferred from the diagnostic report.
+
+## ADR-029: Observe Antigravity through native hooks and bounded sanitized forwarding
+
+- **Status:** Implemented; automated validation only; physical and runtime-version validation pending.
+- **Context:** Google documents native command hooks for lifecycle and tool events, with synchronous execution and fail-open user/workspace hook failures. The selected schema has no dedicated user prompt-submission event, and root conversation metadata does not provide complete nested-parent depth.
+- **Decision:** Use the native `.agents/hooks.json` workspace and `~/.gemini/config/hooks.json` global locations. Allowlist only documented lifecycle, opaque conversation/tool identity, tool name, error presence and Stop metadata. Reuse the provider lifecycle core and protocol-v1 collector path. A bounded private FIFO spool moves forwarding to a detached worker; installed handlers return no-op responses and never change Antigravity policy or content.
+- **Consequences:** Parsing, queueing and worker launch remain a small synchronous hook cost. Queue overflow, worker failure, collector outage and ambiguous writes may lose observations; no retry or firmware acknowledgement is claimed. `PreInvocation`/`PostInvocation` never create `prompt_received`. Root sessions close only at fully idle Stop; resumed activity creates a new visual generation. Subagents attach to the root primary agent when nested parent identity is unavailable. Firmware, collector, visual capacities and LED configuration remain unchanged.

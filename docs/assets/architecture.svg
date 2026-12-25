@@ -1,10 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
-  <title id="t">Neural Constellation software architecture</title><desc id="d">Claude Code and OpenAI Codex provider integrations feed a Python event collector, USB serial transport and embedded event processing, which branches to the LCD renderer and optional LED energy engine.</desc>
-  <defs><linearGradient id="box" x2="0" y2="1"><stop stop-color="#171d35"/><stop offset="1" stop-color="#0a0e1b"/></linearGradient><marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 12 6 0 12z" fill="#9daaff"/></marker><radialGradient id="node"><stop stop-color="#fff"/><stop offset=".35" stop-color="#b52bff"/><stop offset="1" stop-color="#b52bff" stop-opacity="0"/></radialGradient></defs>
-  <path fill="#000" d="M0 0h800v600H0z"/>
-  <g fill="url(#box)" stroke="#6572b0" stroke-width="2"><rect x="55" y="30" width="320" height="66" rx="16"/><rect x="425" y="30" width="320" height="66" rx="16"/><rect x="130" y="124" width="540" height="55" rx="15"/><rect x="130" y="209" width="540" height="76" rx="17"/><rect x="130" y="309" width="540" height="58" rx="15"/><rect x="130" y="392" width="540" height="60" rx="15"/><rect x="55" y="488" width="340" height="80" rx="18"/><rect x="405" y="488" width="340" height="80" rx="18"/></g>
-  <g fill="none" stroke="#9daaff" stroke-width="3" marker-end="url(#arrow)"><path d="M215 96v28M585 96v28M400 179v30M400 285v24M400 367v25M400 452v21"/></g>
-  <g fill="none" stroke="#9daaff" stroke-width="3"><path d="M400 473 225 488M400 473 575 488"/></g><g fill="#aeb8ff"><path d="m225 488 17-11v22z"/><path d="m575 488-17-11v22z"/></g>
-  <g font-family="Arial,sans-serif" text-anchor="middle" font-weight="700" letter-spacing=".7"><text x="215" y="72" fill="#f2eaff" font-size="30">Claude Code</text><text x="585" y="72" fill="#f2eaff" font-size="30">OpenAI Codex</text><text x="400" y="161" fill="#e2d9ff" font-size="28">Provider hooks and adapters</text><text x="400" y="255" fill="#ffffff" font-size="30">Python event collector</text><text x="400" y="347" fill="#c9f8ff" font-size="28">USB serial transport</text><text x="400" y="430" fill="#e7ddff" font-size="25">Nano ESP32 · event processing</text><text x="225" y="537" fill="#d5a5ff" font-size="24">LCD + graph physics</text><text x="575" y="537" fill="#8ff3ff" font-size="24">Optional LED energy</text></g>
-  <g><circle cx="400" cy="180" r="6" fill="url(#node)"/><circle cx="400" cy="286" r="6" fill="url(#node)"/><circle cx="400" cy="368" r="6" fill="url(#node)"/><circle cx="400" cy="453" r="6" fill="url(#node)"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" role="img" aria-labelledby="title desc">
+  <title id="title">Neural Constellation software architecture</title>
+  <desc id="desc">Claude Code, OpenAI Codex and Google Antigravity hooks feed provider adapters and a local Python collector. USB serial sends normalized events to the Arduino Nano ESP32 EventEngine, graph and physics engine, LCD renderer and optional LED Energy Engine.</desc>
+  <defs>
+    <linearGradient id="box" x2="0" y2="1"><stop stop-color="#1a2040"/><stop offset="1" stop-color="#0a0e1b"/></linearGradient>
+    <linearGradient id="provider" x2="0" y2="1"><stop stop-color="#242b50"/><stop offset="1" stop-color="#10162a"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#9daaff"/></marker>
+    <radialGradient id="node"><stop stop-color="#fff"/><stop offset=".35" stop-color="#bd47ff"/><stop offset="1" stop-color="#bd47ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="#050711" d="M0 0h1000v780H0z"/>
+  <g fill="url(#provider)" stroke="#6572b0" stroke-width="2">
+    <rect x="40" y="28" width="290" height="76" rx="17"/>
+    <rect x="355" y="28" width="290" height="76" rx="17"/>
+    <rect x="670" y="28" width="290" height="76" rx="17"/>
+  </g>
+  <g fill="url(#box)" stroke="#6572b0" stroke-width="2">
+    <rect x="80" y="150" width="840" height="68" rx="17"/>
+    <rect x="145" y="258" width="710" height="68" rx="17"/>
+    <rect x="145" y="366" width="710" height="68" rx="17"/>
+    <rect x="145" y="474" width="710" height="82" rx="18"/>
+    <rect x="145" y="596" width="710" height="68" rx="17"/>
+    <rect x="70" y="696" width="400" height="64" rx="17"/>
+    <rect x="530" y="696" width="400" height="64" rx="17"/>
+  </g>
+  <g fill="none" stroke="#9daaff" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M185 104v45"/><path d="M500 104v45"/><path d="M815 104v45"/>
+    <path d="M500 218v39"/><path d="M500 326v39"/><path d="M500 434v39"/><path d="M500 556v39"/>
+    <path d="M500 664v15H270v16"/><path d="M500 664v15H730v16"/>
+  </g>
+  <g font-family="Arial,sans-serif" text-anchor="middle" font-weight="700" letter-spacing=".3">
+    <text x="185" y="76" fill="#f2eaff" font-size="25">Claude Code</text>
+    <text x="500" y="76" fill="#f2eaff" font-size="25">OpenAI Codex</text>
+    <text x="815" y="76" fill="#f2eaff" font-size="23">Google Antigravity</text>
+    <text x="500" y="193" fill="#e2d9ff" font-size="25">Provider hooks and adapters · sanitized protocol v1</text>
+    <text x="500" y="301" fill="#ffffff" font-size="28">Local Python Event Collector</text>
+    <text x="500" y="409" fill="#c9f8ff" font-size="26">USB serial · collector is sole serial owner</text>
+    <text x="500" y="509" fill="#eee5ff" font-size="25">Arduino Nano ESP32 · EventEngine</text>
+    <text x="500" y="540" fill="#bac6ff" font-size="19">bounded event lifecycle</text>
+    <text x="500" y="639" fill="#e9ddff" font-size="25">Graph and physics engine</text>
+    <text x="270" y="736" fill="#d5a5ff" font-size="24">LCD renderer</text>
+    <text x="730" y="736" fill="#8ff3ff" font-size="24">Optional LED Energy Engine</text>
+  </g>
+  <g><circle cx="500" cy="219" r="5" fill="url(#node)"/><circle cx="500" cy="327" r="5" fill="url(#node)"/><circle cx="500" cy="435" r="5" fill="url(#node)"/><circle cx="500" cy="557" r="5" fill="url(#node)"/></g>
 </svg>
