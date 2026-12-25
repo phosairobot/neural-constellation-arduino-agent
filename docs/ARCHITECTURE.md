@@ -1,5 +1,7 @@
 # Architecture
 
+> Provider expansion update (2026-12-25): Three optional provider adapters now feed the existing collector and firmware path. Antigravity support is automatically validated only; no client version was installed and physical validation remains pending. Firmware, collector, graph capacities and LED configuration are unchanged.
+
 ## M09 LED energy path
 
 `EventEngine` invokes a small accepted-event callback only after schema, identity, lifecycle and capacity checks succeed. `LedEnergyEngine` consumes those normalized events and current active agent/tool counts; it does not own lifecycle state and does not depend on LCD rendering. It composes a low blue-violet ambient layer, semantic traveling activity effects and short priority effects in six fixed slots. `LedDriver` samples at 30 Hz and transmits an eight-pixel frame using FastLED. `LedConfig.h` separates board pin/count and output gates from animation tuning. The original DEMO/SERIAL builds remain output-disabled fallbacks; dedicated LED-enabled DEMO/SERIAL and LED diagnostic environments opt in. Owner approval covers the LED diagnostic only, while combined LCD+LED operation awaits integrated validation. See [LED_STRIP.md](LED_STRIP.md).
@@ -97,21 +99,18 @@ Normal rendering uses the graph's explicit star role, so M02 primary, secondary 
 
 The sprite is 320 × 240 × 2 bytes = 153,600 bytes and uses internal RAM only. Allocation is attempted once at startup only if free heap is at least the buffer size plus 48 KiB; the return value is checked. No PSRAM is assumed. The direct-draw path remains available after either failed check.
 
-## Planned future architecture
+## Provider-independent ingestion path
 
-The following components are roadmap design, not implemented modules:
-
-- **Python collector:** Implemented in M06; see the host section below.
-- **Claude Code adapter:** Implemented in M07 under integrations/claude_code; active hook installation and real-session validation remain pending.
-- **OpenAI Codex adapter:** Provider-specific source using verified supported mechanisms and normalized provider events.
-- **LedEnergyEngine / LedDriver:** Implemented bounded ambient and accepted-event effects for the 8-LED linear strip. Separate LED-enabled DEMO/SERIAL environments run normal event integration; disabled fallbacks and the LED diagnostic remain separate. Diagnostic hardware approval is recorded; integrated LCD+LED operation remains pending.
-
-M04 implements the EventEngine and the in-process synthetic source. M05 adds the firmware SerialProtocol and development senders; M06 now implements the host collector. M07 implements Claude Code metadata observation; M08 remains planned.
+The host now includes three optional provider adapters. Each adapter validates its provider-native hook payload, emits only normalized protocol-v1 events and forwards them through `collector.forwarder`; none opens USB serial. The collector remains the sole host serial owner. Accepted firmware events continue through the existing EventEngine, graph, physics, LCD and optional LED Energy Engine without provider-specific rendering or firmware behavior.
 
 ```mermaid
 flowchart LR
-  Claude[Implemented observational Claude adapter] --> Collector[Implemented Python collector]
-  Codex[Planned Codex adapter] --> Collector
+  Claude[Claude Code native hooks] --> ClaudeAdapter[Claude adapter]
+  Codex[Codex native hooks] --> CodexAdapter[Codex adapter]
+  Antigravity[Antigravity native hooks] --> AntigravityAdapter[Antigravity adapter]
+  ClaudeAdapter --> Collector[Python Event Collector]
+  CodexAdapter --> Collector
+  AntigravityAdapter --> Collector
   Collector --> Protocol[Implemented USB SerialProtocol]
   Protocol --> Events[Implemented firmware EventEngine]
   Events --> Graph[Implemented GraphEngine]
@@ -120,32 +119,34 @@ flowchart LR
   Render --> Display[Implemented DisplayDriver]
   Events --> LedEnergy[Implemented LedEnergyEngine]
   LedEnergy --> LedDriver[Implemented LedDriver / FastLED]
-  LedDriver --> Strip[8-LED linear strip, hardware pending]
+  LedDriver --> Strip[8-LED linear strip]
 ```
 
-The future Python collector is intended to be the single host serial-port owner. Provider adapters should emit only approved minimal normalized metadata. The current firmware protocol accepts normalized metadata from a development utility; no collector or provider adapter is present.
+Claude Code and Codex retain their own documented scope and lifecycle limitations. Antigravity targets Google’s native `.agents/hooks.json` workspace and `~/.gemini/config/hooks.json` global schema. Its source events are SessionStart, PreToolUse, PostToolUse, PreInvocation, PostInvocation and Stop. Invocation boundaries are not treated as user prompt events; a root visual session closes only when Stop reports `fullyIdle: true`. Child conversations are correlated through documented rootConversationId and attach to the primary agent because native hook metadata does not supply a complete nested-parent chain. See the provider guides for exact event mappings and client compatibility limits.
 
 ## Implemented M06 host service
 
 `collector/` is a standard-library asyncio service with pyserial confined to `serial_transport.py`. Configuration validates capacities/timeouts/loopback binding. TCP handlers validate an explicit metadata allowlist, assign sequence IDs and enqueue bounded FIFO records without awaiting between normalization and insertion. One worker owns USB and performs timeout-bounded writes in a thread. Queue age is monotonic; default overflow/expiry invalidates a provider/session's queued suffix. Recovery is best effort because protocol v1 has no acknowledgements.
 
-`forwarder.py` sends one sanitized event with a short deadline. `tools/event_simulator.py --transport tcp` reuses all existing modes without opening serial. Dry run never opens USB. No real provider adapters or hooks exist. COLLECTOR.md documents module boundaries, queue limitations, concurrency, diagnostics, restart/reset and owner validation. The approved firmware remains unchanged.
+`forwarder.py` sends sanitized events and short ordered batches with bounded deadlines. `tools/event_simulator.py --transport tcp` reuses all existing modes without opening serial. Dry run never opens USB. Provider adapters forward only normalized events. COLLECTOR.md documents module boundaries, queue limitations, concurrency, diagnostics and restart/reset behavior. The firmware remains unchanged by provider expansion.
 
 ## M07 observational hook path
 
-Official async command callbacks invoke integrations/claude_code/hook.py. The adapter extracts only correlation metadata and known tool names, maintains a bounded mode0600 opaque-ID state under a nonwaiting lock, and emits protocol-compatible batches via collector.forwarder.forward_batch. One TCP connection per batch preserves structural initialization ordering. The original forward(event) API and the collector/firmware behavior remain compatible. The hook never opens serial, prints model context, changes permissions or reads transcripts. Configuration tooling previews by default and touches active settings only through a manual --apply; tests use temporary settings only.
+Official command callbacks invoke integrations/claude_code/hook.py. The adapter extracts only correlation metadata and known tool names, maintains bounded mode-0600 opaque-ID state under a bounded lock, and emits protocol-compatible batches via collector.forwarder.forward_batch. One TCP connection per batch preserves structural initialization ordering. The original forward(event) API and collector/firmware behavior remain compatible. The hook never opens serial, prints model context, changes permissions or reads transcripts. Configuration tooling previews by default and writes only after explicit confirmation; tests use temporary settings only.
 
 ## M07 thin installation utility
 
-Root install-hooks.sh resolves its own repository/interpreter and delegates to integrations/claude_code/setup.py, which only selects scopes/menu/status and invokes the existing M07 configuration editor for preview/apply/remove. Backups and all configuration merges live in that editor. scope.py provides configuration-only runtime precedence: project over global, with legacy safety handling and stale-callback suppression. Activity content remains excluded; cwd is read solely to locate applicable settings. No setup daemon, collector lifecycle management, permission changes or embedded modifications are introduced.
+Root install-hooks.sh resolves its own repository/interpreter and delegates to integrations.setup, which selects provider, scope, status and preview/apply/remove actions. The shared settings editor provides atomic updates and private backups. Provider-specific configuration guards prevent duplicate project/global forwarding where supported. Activity content remains excluded; cwd is read solely to locate applicable settings. No setup daemon, collector lifecycle management, permission changes or embedded modifications are introduced.
 
 ## M08 Codex provider
 
 Native trusted local hooks invoke integrations/codex/hook.py; no custom session client, serial access or log scraper. The adapter sanitizes a narrow identity/name allowlist and reuses the bounded M07 lifecycle core with an explicit provider namespace and category map. Default Claude behavior is unchanged. Normal callbacks are asynchronous; the synchronous Codex SessionEnd callback delegates only sanitized metadata to a detached bounded worker.
 
-Owner reports real Codex activity producing visible LCD states. The tested client surface/version was not specified; the documented CLI and IDE version support rows remain compatibility research rather than surface-specific physical test claims. Concurrent-provider, multi-agent and runtime-performance checks remain unverified.
+Codex uses its supported native local hook callbacks and the shared bounded lifecycle/forwarder path. Its surface-specific compatibility limits and physical evidence are recorded in CODEX_INTEGRATION.md. The installer preserves `both` as Claude Code + Codex and uses `all` for all three providers. All providers share the collector and existing firmware capacities.
 
-install-hooks.sh delegates through a provider selector, retaining Claude as default. The Codex backend injects only its event/marker/script parameters into the existing merge/backup/atomic editor; hooks.json scopes get runtime precedence guards. No notify/TOML/permission/trust changes are made. Both providers use the same collector with independent provider/session scopes and existing global firmware capacities. See CODEX_INTEGRATION.md for actual interface/version support and unavailable telemetry.
+## Antigravity provider
+
+Google Antigravity native callbacks invoke `integrations/antigravity/hook.py`. The adapter allowlists opaque conversation and tool-call IDs, documented tool names, the presence of a tool error, and documented Stop fields. A private bounded spool allows the hook to return without waiting on the collector; input parsing, enqueue and worker launch still have a small synchronous cost because Antigravity documents command hooks as synchronous. The detached worker forwards sanitized records in order through the existing collector forwarder. Failed or ambiguous sends are dropped; no protocol acknowledgement or retry is claimed. Native hook definitions are merged into the named Antigravity configuration without modifying permissions, workspace trust, prompts, tool arguments or tool results. See [ANTIGRAVITY_INTEGRATION.md](ANTIGRAVITY_INTEGRATION.md).
 
 ## M07 rapid-event correction boundary
 

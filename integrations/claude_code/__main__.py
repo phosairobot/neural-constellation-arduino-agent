@@ -51,7 +51,8 @@ def merge(settings, command, remove=False, *, ownership=managed, hook_names=HOOK
     return result
 
 
-def main(argv=None, *, hook_names=HOOKS, marker=MARKER, merger=None, hook_script=None, scope_style="claude"):
+def main(argv=None, *, hook_names=HOOKS, marker=MARKER, merger=None, hook_script=None,
+         scope_style="claude", redirect_output=True):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=("install","remove"))
     parser.add_argument("--settings",type=Path,required=True)
@@ -78,7 +79,10 @@ def main(argv=None, *, hook_names=HOOKS, marker=MARKER, merger=None, hook_script
             global_settings=args.global_settings or Path.home()/".claude"/"settings.json"
             scope_args=["--settings-path",str(args.settings.absolute()),"--global-settings",str(global_settings.absolute())]
             if scope_style=="claude":scope_args=["--scope",args.scope,*scope_args]
-        command=shlex.join([str(executable),str(script),"--state-dir",str(args.state_dir.absolute()),"--host",args.host,"--port",str(args.port),*scope_args])+" >/dev/null 2>&1 "+marker
+        command=shlex.join([str(executable),str(script),"--state-dir",str(args.state_dir.absolute()),"--host",args.host,"--port",str(args.port),*scope_args])
+        if redirect_output:
+            command += " >/dev/null 2>&1"
+        command += " " + marker
         original=args.settings.read_bytes() if args.settings.exists() else b"{}"
         settings=json.loads(original)
         if not isinstance(settings,dict):

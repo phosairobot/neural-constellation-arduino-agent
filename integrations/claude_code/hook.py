@@ -53,10 +53,13 @@ def diagnostics(folder, increments):
         pass  # Diagnostics can never affect the provider or expose an exception.
 
 
-def run(state_dir, payload, sender=forward_batch, host="127.0.0.1", port=8765, processor=process):
+def run(state_dir, payload, sender=forward_batch, host="127.0.0.1", port=8765, processor=process,
+        lock_timeout=None, record_diagnostics=None):
     folder = Path(state_dir)
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     claude = processor is process
+    wait_for_lock = (.75 if claude else 0) if lock_timeout is None else lock_timeout
+    keep_diagnostics = claude if record_diagnostics is None else record_diagnostics
     counts = {"hook_invocations": 1}
     try:
         with (folder / "state.lock").open("a") as lock:
@@ -64,7 +67,7 @@ def run(state_dir, payload, sender=forward_batch, host="127.0.0.1", port=8765, p
             # Claude hooks are installed async. Serialize their short transactions
             # with a bounded wait instead of silently losing every overlap.
             # M08's injected processor retains its original nonwaiting behavior.
-            if not acquire(lock, .75 if claude else 0):
+            if not acquire(lock, wait_for_lock):
                 counts["lock_timeout"] = 1
                 return
             path = folder / "metadata.json"
@@ -93,7 +96,7 @@ def run(state_dir, payload, sender=forward_batch, host="127.0.0.1", port=8765, p
         counts["io_or_delivery_failure"] = 1
         raise
     finally:
-        if claude: diagnostics(folder, counts)
+        if keep_diagnostics: diagnostics(folder, counts)
 
 
 class SilentParser(argparse.ArgumentParser):

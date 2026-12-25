@@ -59,6 +59,10 @@ The full Python suite also exercises install-hooks.sh and its M07-backed front e
 
 Full Python discovery now passes54 tests, including sanitized Codex metadata, shared lifecycle correlation, child-agent tools, provider namespaces, concurrent TCP clients, silent collector failure, detached sanitized SessionEnd, temporary provider selection/install/removal and project/global overlap. The actual firmware parser accepts71/71 interleaved events (45 scenarios +13 Claude +13 Codex), including deliberately identical raw provider IDs. All three native suites also pass. No active provider settings, real sessions or hardware access are part of these tests. See docs/CODEX_INTEGRATION.md for version compatibility and manual validation.
 
+## Google Antigravity provider expansion
+
+`test_antigravity.py` exercises native event sanitization, root/child and resumed lifecycle mapping, tool categories/correlation, duplicate and out-of-order callbacks, privacy canaries, concurrent bounded spool enqueue, unavailable collector handling, no-op hook responses and project/global installer preview, backup, overlap, idempotence and selective removal. Full discovery currently passes72 Python tests. The actual firmware parser accepts63/63 lines in the interleaved provider contract (45 collector scenario lines plus one concurrently active session and one matched tool transaction for each of Claude Code, Codex and Antigravity). All four standalone native suites and the timed burst suite pass. These are automated results; no Antigravity client or physical display/LED test is included.
+
 ## M07 rapid burst regression
 
 Full discovery now passes60 Python tests with no skips, including test_claude_bursts.py. That suite compiles/runs test/native/test_burst_pipeline.cpp:349 timestamped mixed coding events at20/100/250/500/1000ms intervals pass through the actual SerialProtocol/EventEngine/graph with mutation, lifetime and cleanup assertions. It checks12 simultaneous hook transactions, completion-first tools/subagents, deferred expiry/overflow, duplicate/cancellation cleanup, collector failure and1000 bounded turns. Existing interleaved provider compatibility remains71/71.

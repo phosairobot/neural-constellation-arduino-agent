@@ -8,10 +8,11 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python)](https://www.python.org/)
 [![Claude Code](https://img.shields.io/badge/Claude_Code-hooks_supported-d97757)](https://docs.anthropic.com/en/docs/claude-code/hooks)
 [![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-hooks_supported-111111)](https://learn.chatgpt.com/docs/hooks)
+[![Google Antigravity](https://img.shields.io/badge/Google_Antigravity-native_hooks-4285F4)](https://antigravity.google/docs/hooks/)
 
 ![Neural Constellation concept: a violet agent star and colorful tool stars form a glowing constellation](docs/assets/hero.svg)
 
-Neural Constellation is an open hardware and software project that turns observable AI coding-agent activity into a living, physical constellation of light. As you work with Claude Code or OpenAI Codex, local provider hooks send a small set of sanitized event metadata to an Arduino Nano ESP32. Its display draws sessions, agents, tools and their relationships as stars, luminous connections and traveling particles. An optional straight strip of eight addressable LEDs expresses system energy.
+Neural Constellation is an open hardware and software project that turns observable AI coding-agent activity into a living, physical constellation of light. As you work with Claude Code, OpenAI Codex or Google Antigravity, local provider hooks send a small set of sanitized event metadata to an Arduino Nano ESP32. Its display draws sessions, agents, tools and their relationships as stars, luminous connections and traveling particles. An optional straight strip of eight addressable LEDs expresses system energy.
 
 The result is ambient generative artwork that makes activity visible without showing prompts, code or terminal output. Provider hooks are optional; the firmware also includes a standalone visual demo and an event simulator.
 
@@ -19,12 +20,12 @@ The result is ambient generative artwork that makes activity visible without sho
 
 ## Features
 
-- Claude Code and OpenAI Codex local hook adapters, with provider-specific coverage limits.
+- Claude Code, OpenAI Codex and Google Antigravity local hook adapters, with provider-specific coverage limits.
 - Persistent ambient artwork plus a separate event-driven operational layer.
 - Sessions, primary agents, observable subagents and tool activity represented as graph entities.
 - Semantic colors, dynamic graph physics, traveling energy particles, retained visual memory and gradual fading.
 - Optional eight-pixel linear LED energy visualization (separate LED-enabled firmware environments).
-- Local Python TCP event collector that is the sole USB serial owner.
+- Local Python TCP event collector that exclusively accesses USB serial.
 - Interactive, random and named-scenario event simulator; no AI provider needed.
 - Project-level and user-global provider hook installation, preview, status and selective removal.
 - Privacy-preserving normalized metadata; details and limits are in [Privacy](#privacy).
@@ -91,33 +92,37 @@ The optional output is a straight line of eight addressable LEDs on physical D7 
 
 ![Six physical-looking linear eight-LED states: ambient, agent, semantic tool, concurrent, error and completion](docs/assets/led-energy-strip.svg)
 
-The chipset, supply voltage and physical color order have not been confirmed. Check the strip datasheet and [LED guide](docs/LED_STRIP.md) before wiring; firmware brightness settings are not electrical protection. The owner has tested the separate LED diagnostic, while combined LCD and LED operation remains unverified.
+The current wiring connects strip VCC to the Nano ESP32 VUSB (OUT) pin and strip GND to common GND. VUSB exposes USB power and is available only while the board is powered over USB. Its available current depends on the USB source, cable, board path and other loads; check the exact strip datasheet and USB power budget before use. This eight-pixel connection does not establish support for longer strips or higher current loads. An external regulated supply may be needed when the strip's requirements exceed the available USB budget. The strip chipset and color order remain unverified, and integrated LCD-plus-LED operation still requires validation.
 
 ## Hardware
 
 | Part | Required? | Notes |
 |---|---:|---|
-| Arduino Nano ESP32 | Yes | Selected PlatformIO board is `arduino_nano_esp32`. |
+| Arduino Nano ESP32 | Yes | Selected PlatformIO board is `arduino_nano_esp32`. VUSB (OUT), identified as VBUS in Arduino's board documentation, carries USB power only while the board is USB-powered. |
 | ILI9341 SPI TFT | Yes | Native resolution 240 × 320; firmware uses landscape orientation. |
 | USB data cable | Yes | Connects the board for programming and serial event input. |
-| Eight-pixel addressable LED strip | Optional | Linear layout; data pin is physical D7 / GPIO10. Part and electrical requirements are not established here. |
-| Appropriate LED power supply | Optional, with strip | Select from the exact strip datasheet. Do not assume board 3.3 V can power it. |
-| Level conversion and protection components | As required by strip | Follow the verified strip and board electrical specifications; use a common ground where required. |
+| Eight-pixel addressable LED strip | Optional | Linear layout; DIN is physical D7 / GPIO10, VCC connects to VUSB (OUT), and GND connects to common GND. Check the exact strip requirements and available USB current before connecting. |
+| External regulated LED supply | Conditional | Use only if required by the strip's voltage/current needs or if the USB power budget is insufficient. Follow the strip and board guidance; keep grounds common and do not tie power outputs together. |
+| Level conversion and protection components | Conditional | Use only as required by the actual strip input and electrical specifications. No such components are assumed to be installed. |
 | Connecting wires | Yes | For the display and optional strip. |
 | Enclosure | Optional | Mechanical design is up to the builder. |
 
 Verified display GPIO assignments:
 
-| Signal | ESP32-S3 GPIO |
-|---|---:|
-| SPI clock (SCLK) | 48 |
-| SPI data out (MOSI) | 38 |
-| SPI data/command (DC) | 17 |
-| Chip select (CS) | 21 |
-| Display reset (RST) | 18 |
-| SPI data in (MISO) | Not connected |
-| Backlight control | Unassigned; unmanaged |
-| Optional LED data | 10 (physical D7) |
+| Signal | Arduino Nano ESP32 pin | ESP32-S3 GPIO |
+|---|---|---:|
+| LCD SCLK | D13 | 48 |
+| LCD MOSI | D11 | 38 |
+| LCD CS | D10 | 21 |
+| LCD DC | D8 | 17 |
+| LCD RESET | D9 | 18 |
+| LCD MISO | Not connected | — |
+| LCD backlight | Existing unmanaged configuration | — |
+| LED DIN | D7 | 10 |
+| LED VCC | VUSB (OUT) | — |
+| LED GND | Common GND | — |
+
+Arduino documents the Nano ESP32 USB output as VBUS (the board's VUSB/OUT connection): it is powered directly from USB, is inactive when the board is powered through VIN, and follows the USB supply range of 4.4–5.5 V. The datasheet does not define a universal current allowance for an LED strip. Confirm the strip's voltage and worst-case current against the USB source, cable and shared board load. Do not power the strip from a GPIO or assume VUSB supports arbitrary strip length/current. [Arduino Nano ESP32 datasheet](https://docs-content.arduino.cc/resources/datasheets/ABX00083-datasheet.pdf) · [Arduino VUSB/VBUS guidance](https://support.arduino.cc/hc/en-us/articles/360014779679-Supply-USB-power-via-the-VUSB-VBUS-or-5V-pin-on-Nano-boards).
 
 Use the [hardware guide](docs/HARDWARE.md) for the complete fixed LCD configuration and [LED guide](docs/LED_STRIP.md) for the separate optional output.
 
@@ -125,10 +130,10 @@ Use the [hardware guide](docs/HARDWARE.md) for the complete fixed LCD configurat
 
 | Provider / surface | Status |
 |---|---|
-| Claude Code CLI hooks | Implemented and owner-reported working on hardware. Hook behavior depends on the installed Claude Code version and configuration. |
-| OpenAI Codex interactive CLI hooks | Native adapter targets CLI 0.180.0. The owner reports real Codex activity on the display but did not identify the client surface/version. |
-| Codex desktop | Local hook support is described by current provider docs; this installed desktop build has not been validated. |
-| Codex IDE extension | Hook-capable version observed, but IDE runtime/payload behavior is not certified. |
+| Claude Code hooks | Implemented and physically tested; compatibility across versions and configurations requires further validation. |
+| OpenAI Codex hooks | Implemented; Codex activity has been visualized on the physical display. Compatibility with individual client surfaces and versions remains unverified. |
+| Google Antigravity native hooks | Implemented and automatically validated with sanitized fixtures and the firmware parser. Physical validation and individual client/version compatibility remain pending. |
+| Antigravity App, CLI, standalone IDE and documented ACP-based IDE integrations | Native hook locations and execution model are documented by Google; project runtime versions and physical behavior have not been individually validated. |
 | Remote/cloud agent sessions | Not supported by these local command hooks. |
 | macOS | Host development and integration environment used for validation. |
 | Linux | Not yet certified by this project. The Python collector uses standard local TCP and pyserial; validate your setup. |
@@ -149,7 +154,7 @@ cd neural-constellation-arduino-agent
 
 ### 2. Connect the hardware
 
-Wire the Nano ESP32 and ILI9341 according to the verified table above and [hardware guide](docs/HARDWARE.md). Leave the optional strip disconnected until its exact electrical requirements are known.
+Wire the Nano ESP32 and ILI9341 according to the verified table above and [hardware guide](docs/HARDWARE.md). For the optional eight-pixel strip, connect DIN to D7/GPIO10, VCC to VUSB (OUT), and GND to common GND. Before connecting it, confirm the strip voltage and current requirements against the USB source and board load. Use a separate regulated supply with common ground only when the strip's requirements exceed the available USB budget; do not connect supply outputs together.
 
 ### 3. Build and upload firmware
 
@@ -211,9 +216,9 @@ python -m collector run --serial-port /dev/cu.usbmodemXXXX
 
 Linux device names commonly look like `/dev/ttyACM0`; select the actual device shown by `ports`. Keep the collector running in this terminal. It owns USB serial, accepts local TCP events on `127.0.0.1:8765`, and reconnects if the device disconnects.
 
-### 7. Start Claude Code or Codex
+### 7. Start a configured provider
 
-In another terminal, enter the configured project and launch the provider normally. Work as usual; observed lifecycle/tool events appear on the LCD. Hook installation does not start the collector or change provider permissions. For Codex, review the configured hooks through the provider's normal trust flow.
+In another terminal, enter the configured project and launch Claude Code, Codex or Antigravity normally. Work as usual; observed lifecycle and tool events appear on the LCD. Hook installation does not start the collector or change provider permissions. Review project hooks through the provider's normal trust and hook-management interface.
 
 ## Provider installation
 
@@ -223,19 +228,23 @@ The installer supports interactive selection or explicit CLI options. Project in
 # Interactive menu
 ./install-hooks.sh
 
-# Explicit providers: claude, codex or both
+# Explicit providers: claude, codex, antigravity, both (Claude + Codex), or all
 ./install-hooks.sh --provider claude --project "$PWD" --dry-run
 ./install-hooks.sh --provider codex --project "$PWD" --dry-run
+./install-hooks.sh --provider antigravity --project "$PWD" --dry-run
 ./install-hooks.sh --provider both --project "$PWD" --dry-run
+./install-hooks.sh --provider all --project "$PWD" --dry-run
 
 # Install after reviewing the preview
 ./install-hooks.sh --provider claude --project "$PWD"
 ./install-hooks.sh --provider codex --project "$PWD"
+./install-hooks.sh --provider antigravity --project "$PWD"
 ./install-hooks.sh --provider both --project "$PWD"
+./install-hooks.sh --provider all --project "$PWD"
 
 # User-global configuration
-./install-hooks.sh --provider both --global --dry-run
-./install-hooks.sh --provider both --global
+./install-hooks.sh --provider all --global --dry-run
+./install-hooks.sh --provider all --global
 
 # Inspect status and remove only this installer's marked hooks
 ./install-hooks.sh --provider both --project "$PWD" --status
@@ -251,7 +260,7 @@ Example for a separate codebase:
 ./install-hooks.sh --provider claude --project "$HOME/src/my-app"
 ```
 
-Claude project settings are stored in `.claude/settings.local.json`; Codex project hooks use `.codex/hooks.json`. Global locations and scope precedence are provider-specific. The installer uses absolute paths to this checkout and its selected Python interpreter, so rerun installation after moving either. Read [Claude integration](docs/CLAUDE_CODE_INTEGRATION.md) and [Codex integration](docs/CODEX_INTEGRATION.md) for exact scope and event behavior.
+Claude project settings are stored in `.claude/settings.local.json`; Codex project hooks use `.codex/hooks.json`; Antigravity native hooks use `.agents/hooks.json`. Antigravity global hooks use `~/.gemini/config/hooks.json`. Global locations and scope precedence are provider-specific. The installer uses absolute paths to this checkout and its selected Python interpreter, so rerun installation after moving either. Read the [Claude](docs/CLAUDE_CODE_INTEGRATION.md), [Codex](docs/CODEX_INTEGRATION.md) and [Antigravity](docs/ANTIGRAVITY_INTEGRATION.md) guides for exact scope and event behavior.
 
 ## Daily usage
 
@@ -259,7 +268,7 @@ After setup, normal use is:
 
 1. Connect the Arduino.
 2. Start the collector: `python -m collector run --serial-port /dev/cu.usbmodemXXXX`.
-3. Launch your configured Claude Code or Codex project.
+3. Launch your configured Claude Code, Codex or Antigravity project.
 4. Work normally.
 
 Stop the collector with **Ctrl+C**. To identify a port, run `python -m collector ports`; close other serial monitors because only one process should own the USB device.
@@ -268,7 +277,7 @@ For example, ask your agent to find where a setting is defined and update its de
 
 ## Demo without an AI provider
 
-With `arduino_nano_esp32` firmware, the display runs its standalone ambient/demo activity. To drive the SERIAL firmware, use the simulator. The collector must be the only USB owner for TCP mode:
+With `arduino_nano_esp32` firmware, the display runs its standalone ambient/demo activity. To drive the SERIAL firmware, use the simulator. The collector must be the only process using USB serial for TCP mode:
 
 ```sh
 # Start collector in one terminal
@@ -294,7 +303,7 @@ Direct serial simulation and the collector must never open the same USB port at 
 
 ## How it works
 
-![Architecture from Claude Code and Codex integrations through Python collection, USB serial and embedded processing to LCD and optional LED outputs](docs/assets/architecture.svg)
+![Architecture from Claude Code, OpenAI Codex and Google Antigravity through Python collection, USB serial and embedded processing to LCD and optional LED outputs](docs/assets/architecture.svg)
 
 Provider adapters normalize a small allowlist of event fields into provider-independent JSON Lines. A local Python collector validates events, keeps a bounded in-memory queue and exclusively owns USB serial. Firmware parses accepted records into bounded session/agent/tool graph entities; physics and rendering update the ambient and operational layers independently. The optional LED energy engine consumes accepted activity events without driving graph layout.
 
@@ -318,7 +327,7 @@ For example, choose a palette preset by changing `visual_config::kActivePaletteP
 
 The device receives sanitized event metadata such as opaque session/agent/tool identifiers, lifecycle event types and selected tool categories. The integrations do not need to transmit raw prompts, source code, file contents, terminal output, tool arguments/results or credentials to the collector or device. Provider adapters inspect only the fields needed for their supported event mapping; the collector validates an explicit normalized schema and logs fixed status/counter information rather than payloads.
 
-This is a local telemetry path, not a claim that Claude or Codex runs locally. Hook callbacks and the collector run on your machine, but the AI provider may process requests under its own service model. Local TCP is loopback-only and has no authentication; use it only with trusted local processes. Hook availability, delivery and lifecycle ordering vary by provider/version, and protocol v1 has no end-to-end acknowledgement. Review provider permissions and configuration before installing hooks.
+Hook callbacks and the collector run on your machine, while each AI provider may process requests under its own service model. Local TCP is loopback-only and has no authentication; use it only with trusted local processes. Hook availability, delivery and lifecycle ordering vary by provider and version, and protocol v1 has no end-to-end acknowledgement. Review provider permissions and configuration before installing hooks.
 
 ## Troubleshooting
 
@@ -329,7 +338,7 @@ This is a local telemetry path, not a claim that Claude or Codex runs locally. H
 - **LED colors are wrong:** verify the actual strip model and color order; the current GRB setting is provisional. See [LED troubleshooting](docs/LED_STRIP.md).
 - **Wrong firmware mode:** base environment is standalone DEMO; `_serial` reads event input. Use the exact environment names listed above.
 
-See [Collector](docs/COLLECTOR.md), [Claude integration](docs/CLAUDE_CODE_INTEGRATION.md), [Codex integration](docs/CODEX_INTEGRATION.md), and [hardware diagnostics](docs/HARDWARE.md) for more detail.
+See [Collector](docs/COLLECTOR.md), the [Claude](docs/CLAUDE_CODE_INTEGRATION.md), [Codex](docs/CODEX_INTEGRATION.md) and [Antigravity](docs/ANTIGRAVITY_INTEGRATION.md) integration guides, and [hardware diagnostics](docs/HARDWARE.md) for more detail.
 
 ## Development and contributing
 
@@ -376,6 +385,7 @@ Native protocol and test boundaries are in [`test/README`](test/README). Contrib
 - [Local collector](docs/COLLECTOR.md)
 - [Claude Code integration](docs/CLAUDE_CODE_INTEGRATION.md)
 - [OpenAI Codex integration](docs/CODEX_INTEGRATION.md)
+- [Google Antigravity integration](docs/ANTIGRAVITY_INTEGRATION.md)
 - [Optional LED strip](docs/LED_STRIP.md)
 - [Development roadmap](docs/ROADMAP.md)
 

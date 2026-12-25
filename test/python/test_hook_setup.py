@@ -110,9 +110,10 @@ class SetupTests(unittest.TestCase):
         relative_python=subprocess.run([str(SCRIPT),'--project','project with spaces','--dry-run'],cwd=self.home,env=env,capture_output=True,text=True,timeout=5)
         self.assertEqual(relative_python.returncode,0,relative_python.stderr)
         env['NC_PYTHON']=sys.executable
-        menu=subprocess.run([str(SCRIPT)],input='7\n',cwd=self.project,env=env,capture_output=True,text=True,timeout=5)
+        menu=subprocess.run([str(SCRIPT)],input='1\n7\n',cwd=self.project,env=env,capture_output=True,text=True,timeout=5)
         self.assertEqual(menu.returncode,0)
-        self.assertIn('Installa globalmente',menu.stdout)
+        self.assertIn('Select providers',menu.stdout)
+        self.assertIn('Select scope or action',menu.stdout)
 
     def test_new_hook_execution_is_cwd_independent_and_guarded(self):
         self.call(global_scope=True);self.call()
